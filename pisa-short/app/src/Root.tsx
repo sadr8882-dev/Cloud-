@@ -10,6 +10,8 @@ import { DadShort } from "./videos/dad/Dad";
 import { SmileShort } from "./videos/smile/Smile";
 import { DURS as SDURS } from "./videos/smile/story";
 import { DURS as DDURS } from "./videos/dad/story";
+import { CureShort } from "./videos/cure/Cure";
+import { DURS as CDURS } from "./videos/cure/story";
 import { FlightShort, FLIGHT_FRAMES } from "./videos/flight/Flight";
 
 export const RemotionRoot: React.FC = () => (
@@ -25,5 +27,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="SmilePart2" component={SmileShort} durationInFrames={SDURS[2]} fps={30} width={1080} height={1920} defaultProps={{ part: 2 }} />
     <Composition id="DadPart1" component={DadShort} durationInFrames={DDURS[1]} fps={30} width={1080} height={1920} defaultProps={{ part: 1 }} />
     <Composition id="DadPart2" component={DadShort} durationInFrames={DDURS[2]} fps={30} width={1080} height={1920} defaultProps={{ part: 2 }} />
+    <Composition id="CureEp1" component={CureShort} durationInFrames={CDURS[1]} fps={30} width={1080} height={1920} defaultProps={{ part: 1 }} />
   </>
 );
