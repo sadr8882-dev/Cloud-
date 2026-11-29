@@ -59,9 +59,9 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
-    sat: new HueSaturationEffect({ saturation: 0.26 }),
-    con: new BrightnessContrastEffect({ brightness: 0.1, contrast: 0.06 }),
-    vig: new VignetteEffect({ offset: 0.6, darkness: 0.1 }),
+    sat: new HueSaturationEffect({ saturation: 0.02 }),
+    con: new BrightnessContrastEffect({ brightness: -0.02, contrast: 0.16 }),
+    vig: new VignetteEffect({ offset: 0.32, darkness: 0.62 }),
     ao: (() => { const p = new N8AOPostPass(scene, camera, 540, 960); p.configuration.aoRadius = 1.6; p.configuration.distanceFalloff = 1.0; p.configuration.intensity = 1.3; p.configuration.halfRes = true; p.configuration.denoiseSamples = 4; p.configuration.aoSamples = 10; p.configuration.gammaCorrection = false; return p; })(),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default (inputProps post.grain): the reference measures no grain and it quadruples the file size
@@ -119,7 +119,7 @@ export const CureShort: React.FC<{ part?: number }> = () => {
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   const audio = (getInputProps() as { audio?: boolean }).audio;
   return (
-    <AbsoluteFill style={{ background: "#cfe3f2" }}>
+    <AbsoluteFill style={{ background: "#000000" }}>
       {audio ? <Audio src={staticFile("cure/mix.wav")} /> : null}
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}

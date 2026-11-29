@@ -150,7 +150,7 @@ const homeBack = () => ctex("duskBack", 1024, 512, (g, r) => {
 
 const BLD_COLS = ["#c8ccd4", "#a8b4c0", "#d8cfc0", "#8a9aaa", "#b8a898", "#9aa8a0"];
 
-type ShotLook = { hemi: string; hemiI: number; sun: string; sunI: number; a?: [V3, string, number]; b?: [V3, string, number]; alarm?: boolean };
+type ShotLook = { hemi: string; hemiI: number; sun: string; sunI: number; a?: [V3, string, number]; b?: [V3, string, number]; alarm?: boolean; dim?: number };
 
 export class World {
   root = new THREE.Group();
@@ -167,10 +167,11 @@ export class World {
   private rigs: Blocky[] = [];
   private panelMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.25, 1.3, 1.35) });
   private beaconMat = new THREE.MeshBasicMaterial({ color: "#5a1010" });
-  private vialMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.6, 0.9) });
+  private vialMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.45, 2.2, 0.8) });
   private spillMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 1.7, 0.55), transparent: true, opacity: 0.92, depthWrite: false });
   private screens = new THREE.Group(); private after = new THREE.Group(); private before = new THREE.Group();
   private mist = new THREE.Group(); private beaconGlow = new THREE.Group();
+  private panels: THREE.Mesh[] = []; private black = new THREE.Color(0, 0, 0);
   private ductWall!: THREE.Mesh; private ductTop!: THREE.Mesh;
   private drone = new THREE.Group(); private rotors: THREE.Mesh[] = [];
   private frustum = new THREE.Frustum();
@@ -214,7 +215,8 @@ export class World {
     const white = C("White", "#eef0f2"), grey = C("Grey", "#8a9098"), dark = C("Dark", "#2a2e34"), steel = C("Steel", "#b8c0c8"), black = C("Black", "#16181c");
     const green = C("Green", "#2ecc71"), yellow = C("Yellow", "#f2c230"), red = C("Red", "#c8302c"), wood = lam("cWood", () => ({ map: plankTex("w", "#9a6a44") }));
     const plane = (tex: THREE.Texture, w: number, h: number, p: V3, ry = 0, basic = false, grp: THREE.Object3D = R) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ map: tex, toneMapped: true }) : twoTone(new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.05 })));
+      const tint = tex === glassTex() ? 0.42 : 1;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ map: tex, toneMapped: true, color: new THREE.Color(tint, tint, tint) }) : twoTone(new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.05 })));
       m.position.set(...p); m.rotation.y = ry; m.receiveShadow = !basic; grp.add(m); return m;
     };
     const ceiling = (x0: number, z0: number, x1: number, z1: number, y: number, matl: THREE.Material) => { const m = new THREE.Mesh(boxGeo(V(x0, y, z0), V(x1, y + 0.15, z1), 2, true), matl); m.castShadow = false; m.receiveShadow = false; R.add(m); };
@@ -279,7 +281,7 @@ export class World {
       b.add(uvBox(cx - W - 0.2, -0.1, z1, cx + W + 0.2, 0.0, z0 + 6, 1.2), floor);
       b.add(uvBox(cx - W - 0.2, 0, z1, cx - W, H, z0 + 6, 2.2), wall); b.add(uvBox(cx + W, 0, z1, cx + W + 0.2, H, z0 + 6, 2.2), wall);
       ceiling(cx - W - 0.2, z1, cx + W + 0.2, z0 + 6, H, C("Ceil", "#dfe2e4"));
-      for (let z = z0 + 4; z > z1; z -= 3) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.04, 1.6).translate(cx, H - 0.02, z), this.panelMat); R.add(m); }
+      for (let z = z0 + 4; z > z1; z -= 3) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.04, 1.6).translate(cx, H - 0.02, z), this.panelMat); R.add(m); this.panels.push(m); }
       // doors left and right with a wire-glass window and a sign; biohazard, extinguisher, notice board, clock, beacons
       const labels = ["LAB 1", "LAB 2", "LAB 3", "STORAGE", "LAB 4", "COLD ROOM", "LAB 5", "SERVER"];
       for (let i = 0; i < 8; i++) {
@@ -316,7 +318,7 @@ export class World {
       b.add(uvBox(lx - W - 0.2, 0, lz - D, lx - W, H, lz + D, 2.2), wall); b.add(uvBox(lx + W, 0, lz - D, lx + W + 0.2, H, lz + D, 2.2), wall);
       b.add(uvBox(lx - W, 0, lz + D, lx + W, H, lz + D + 0.2, 2.2), wall);
       ceiling(lx - W - 0.2, lz - D - 0.2, lx + W + 0.2, lz + D + 0.2, H, C("Ceil", "#dfe2e4"));
-      for (const [x, z] of [[-3, -2], [0, -2], [3, -2], [-3, 2], [0, 2], [3, 2]] as const) R.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9).translate(lx + x, H - 0.02, lz + z), this.panelMat));
+      for (const [x, z] of [[-3, -2], [0, -2], [3, -2], [-3, 2], [0, 2], [3, 2]] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9).translate(lx + x, H - 0.02, lz + z), this.panelMat); R.add(m); this.panels.push(m); }
       // two island benches with microscopes, racks of coloured tubes, beakers, monitors with the DNA screen
       const bench = (x: number, z: number) => {
         b.add(uvBox(x - 2.0, 0, z - 0.6, x + 2.0, 0.85, z + 0.6, 1), C("Cab", "#dfe4e8")); b.add(uvBox(x - 2.05, 0.85, z - 0.65, x + 2.05, 0.92, z + 0.65, 1), black);
@@ -413,6 +415,7 @@ export class World {
       const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 12).rotateY(-Math.PI / 2).translate(wx + 6, 2.4, wz), new THREE.MeshBasicMaterial({ map: homeBack(), fog: false })); back.layers.set(NOINK); R.add(back);
       for (const s of [-1, 1]) b.add(uvBox(wx - 0.12, 0.6, wz + s * 1.25 - 0.25, wx - 0.08, 2.5, wz + s * 1.25 + 0.25, 1), C("Curtain", "#6a3a3a"));
       ceiling(hx - W - 0.2, hz - D - 0.2, hx + W + 0.2, hz + D + 3, H, C("CeilH", "#e8e0d4"));
+      b.add(uvBox(hx - W - 0.2, 0, hz + D + 3, hx + W + 0.2, H, hz + D + 3.2, 2), wall); b.add(uvBox(hx - 0.6, 0, hz + D + 2.95, hx + 0.4, 2.1, hz + D + 3.0, 1), C("Door", "#4a6a8a"));
       // couch, coffee table with chips and soda, TV on a low cabinet, lamp, bookshelf, photo, plant, rug, wall clock
       const sofa = C("Sofa", "#3a5a7a");
       b.add(new RoundedBoxGeometry(2.6, 0.45, 0.95, 3, 0.08).translate(hx - 0.4, 0.3, hz + 1.2), sofa); b.add(new RoundedBoxGeometry(2.6, 0.75, 0.25, 3, 0.08).translate(hx - 0.4, 0.75, hz + 1.62), sofa);
@@ -473,14 +476,14 @@ export class World {
   private look(id: number): ShotLook {
     const [cx, , cz] = COR, [lx, , lz] = LAB, [dx, , dz] = DUCT, [sx, , sz] = SEC, [hx, , hz] = HOME;
     switch (id) {
-      case 3: return { hemi: "#e8eef4", hemiI: 0.55, sun: "#f4f8ff", sunI: 0.9, a: [[cx, 2.7, cz - 3], "#f4f8ff", 6], b: [[cx, 2.7, cz - 9], "#f4f8ff", 5] };
-      case 4: return { hemi: "#e8eef4", hemiI: 0.6, sun: "#f4f8ff", sunI: 1.0, a: [[lx + 1, 2.9, lz + 1], "#f4f8ff", 8], b: [[CAB[0], 1.5, CAB[2] + 0.8], "#7affa8", 4] };
-      case 5: return { hemi: "#8a94a4", hemiI: 0.9, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.6, dz + 1.8], "#ffe8c8", 5], b: [[dx + 0.9, 0.7, dz - 2.4], "#c8dcff", 3] };
-      case 6: case 8: return { hemi: "#6a5a64", hemiI: 0.55, sun: "#ffd8d0", sunI: 0.5, a: [[CAB[0] + 0.3, 0.5, CAB[2] + 1.2], "#5aff8a", 4], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 7], alarm: true };
-      case 7: return { hemi: "#5a4a54", hemiI: 0.5, sun: "#ffd8d0", sunI: 0.45, a: [[cx, 2.6, cz - 12], "#ff2a1a", 8], b: [[cx, 2.6, cz - 5], "#e8f0ff", 5], alarm: true };
-      case 9: return { hemi: "#3a4a60", hemiI: 0.7, sun: "#8aa4c8", sunI: 0.5, a: [[sx, 1.9, sz - 1.4], "#8ac0ff", 14], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 6] };
-      case 10: return { hemi: "#c8a088", hemiI: 0.9, sun: "#ffb070", sunI: 1.4, a: [[hx - 2.3, 1.6, hz + 1.5], "#ffc880", 6], b: [[hx - 0.5, 1.1, hz - 1.4], "#8ab0ff", 6] };
-      default: return { hemi: "#9cc4ff", hemiI: 2.1, sun: "#ffe6c0", sunI: 4.7 };
+      case 3: return { hemi: "#8a9aa8", hemiI: 0.22, sun: "#c8d8e8", sunI: 0.35, a: [[cx, 2.7, cz - 4.5], "#d8ecf0", 3.2], b: [[cx, 2.7, cz - 10], "#c8f0d8", 2.0], dim: 0.55 };
+      case 4: return { hemi: "#7a8a94", hemiI: 0.2, sun: "#c8d8e8", sunI: 0.3, a: [[lx + 2.5, 2.9, lz + 0.5], "#d8e8f0", 3.0], b: [[CAB[0], 1.5, CAB[2] + 0.8], "#7affa8", 4.5], dim: 0.4 };
+      case 5: return { hemi: "#4a5464", hemiI: 0.35, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.7, dz + 1.2], "#ffe8c8", 3.5], b: [[dx, 0.8, dz - 2.6], "#c8dcff", 2.4] };
+      case 6: case 8: return { hemi: "#3a2a30", hemiI: 0.22, sun: "#ffd8d0", sunI: 0.15, a: [[CAB[0] + 0.3, 0.5, CAB[2] + 1.2], "#5aff8a", 3.2], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 6], alarm: true, dim: 0.15 };
+      case 7: return { hemi: "#3a2c34", hemiI: 0.3, sun: "#ffd8d0", sunI: 0.15, a: [[cx, 2.6, cz - 12], "#ff2a1a", 7], b: [[cx + 0.7, 2.0, cz - 10.5], "#c8d8f0", 5.0], alarm: true, dim: 0.12 };
+      case 9: return { hemi: "#1a2430", hemiI: 0.2, sun: "#8aa4c8", sunI: 0.1, a: [[sx, 1.9, sz - 1.4], "#8ac0ff", 7], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 2.5] };
+      case 10: return { hemi: "#3a3040", hemiI: 0.2, sun: "#ff9a60", sunI: 0.25, b: [[hx - 0.5, 1.1, hz - 1.2], "#8ab0ff", 5.5] };
+      default: return { hemi: "#7a8494", hemiI: 0.9, sun: "#c8ccd4", sunI: 1.3 };
     }
   }
 
@@ -510,18 +513,19 @@ export class World {
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     const su = this.skyMat.uniforms;
-    const SKY = ["#c8e4f6", "#9ccff2", "#6ab4ec", "#4294e2", "#2a74d6"];
+    const SKY = ["#8a9098", "#7a828c", "#69727e", "#5a6270", "#4a5260"]; // overcast, heavy
     SKY.forEach((h, i) => untone(h, su["c" + i].value));
     const e = K.sky.e.map((dg) => THREE.MathUtils.degToRad(dg));
     su.e.value.set(e[1], e[2], e[3], e[4]); su.stars.value = 0;
     this.sky.position.copy(cam.position); this.sky.visible = !inside;
     this.ductTop.visible = id !== 5; // the duct shot is a cutaway from above
-    untone("#bcdaf2", this.fog.color); this.fog.near = 80; this.fog.far = 560;
-    scene.fog = inside || CLEAR_SHOTS.includes(id) ? null : this.fog; scene.background = null; this.sun.castShadow = Lk.sunI > 0.3;
-    for (let i = 0; i < this.clouds.length; i++) { const m = this.clouds[i]; m.visible = !inside; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps.day[i % 4]; }
+    untone("#8a9098", this.fog.color); this.fog.near = 14; this.fog.far = 150;
+    scene.fog = inside || CLEAR_SHOTS.includes(id) ? null : this.fog; scene.background = inside ? this.black : null; this.sun.castShadow = Lk.sunI > 0.3;
+    for (let i = 0; i < this.clouds.length; i++) { const m = this.clouds[i]; m.visible = !inside; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps.night[i % 4]; }
     // ceiling panels flicker in the alarm; red beacons pulse; the vials glow; the spill and mist breathe
-    const flick = alarm ? (Math.sin(t * 31) > 0.85 ? 0.25 : 0.55) : 1;
-    this.panelMat.color.setRGB(1.25 * flick, 1.3 * flick, 1.35 * flick);
+    const buzz = Math.sin(t * 23) * Math.sin(t * 7.1) > 0.55 ? 0.35 : 1, flick = (Lk.dim ?? 1) * (alarm ? (Math.sin(t * 31) > 0.85 ? 0.5 : 1) : buzz);
+    this.panelMat.color.setRGB(1.25 * flick, 1.32 * flick, 1.3 * flick);
+    this.panels.forEach((m, i) => { m.visible = !(inside && (i % 3 === 1 || (alarm && i % 2 === 0))); });
     this.beaconMat.color.set(alarm ? new THREE.Color(3.2 * (0.25 + pulse), 0.25, 0.15) : new THREE.Color("#5a1010"));
     this.beaconGlow.visible = alarm; this.beaconGlow.children.forEach((g) => { (g as THREE.Sprite).material.opacity = 0.2 + 0.8 * pulse; });
     const after = AFTER.includes(id); this.after.visible = after; this.before.visible = !after; this.mist.visible = after;
