@@ -12,7 +12,7 @@
 | `marketing-psychology` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | 50+ psychology principles (loss aversion, pricing tricks) applied to marketing |
 | `last30days` | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | What people said about a topic in the last 30 days on Reddit, X, YouTube, TikTok. Needs python3 and node; more sources with optional API keys (SCRAPECREATORS_API_KEY etc.). Demo media in `assets/` removed |
 
-## Chief of Staff (Clawd HQ) — plugin, install yourself
+## Chief of Staff (Clawd HQ) — plugin, enabled in .claude/settings.json
 
 [vedant-shah/clawd-hq](https://github.com/vedant-shah/clawd-hq) is a Claude Code plugin with hooks and a side panel, not a skill folder, so it is not copied here. Install it in Claude Code (v2.1.287+):
 

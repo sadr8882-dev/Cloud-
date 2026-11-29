@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "clawd-hq": {
+      "source": { "source": "github", "repo": "vedant-shah/clawd-hq" }
+    }
+  },
+  "enabledPlugins": {
+    "clawd-hq@clawd-hq": true
+  }
+}
