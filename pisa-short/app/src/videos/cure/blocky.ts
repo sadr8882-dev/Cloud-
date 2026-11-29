@@ -44,7 +44,7 @@ const skinMat = (skin: string, blood: number, bite = false) => {
   const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d")!;
   g.fillStyle = skin; g.fillRect(0, 0, 256, 256);
   if (blood > 0) bloodOn(g, blood, skin.length * 31 + Math.round(blood * 10));
-  if (bite) { g.fillStyle = "rgba(120,10,12,0.95)"; g.beginPath(); g.ellipse(128, 120, 70, 46, 0, 0, 7); g.fill(); g.fillStyle = "#3a0a0c"; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.beginPath(); g.ellipse(128 + Math.cos(a) * 52, 120 + Math.sin(a) * 32, 7, 10, a, 0, 7); g.fill(); } g.fillStyle = "rgba(60,90,40,0.55)"; g.fillRect(80, 160, 14, 96); g.fillRect(150, 150, 10, 106); }
+  if (bite) { g.fillStyle = "rgba(120,10,12,0.95)"; g.beginPath(); g.ellipse(128, 120, 70, 46, 0, 0, 7); g.fill(); g.fillStyle = "#3a0a0c"; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.beginPath(); g.ellipse(128 + Math.cos(a) * 52, 120 + Math.sin(a) * 32, 7, 10, a, 0, 7); g.fill(); } g.strokeStyle = "rgba(18,16,20,0.85)"; g.lineCap = "round"; for (let k = 0; k < 9; k++) { const x0 = 70 + k * 15, w = 3 + (k % 3) * 2; g.lineWidth = w; g.beginPath(); g.moveTo(x0, 150); g.lineTo(x0 + ((k * 13) % 20) - 10, 190); g.lineTo(x0 + ((k * 7) % 24) - 12, 256); g.stroke(); } g.fillStyle = "rgba(10,8,10,0.6)"; g.beginPath(); g.ellipse(128, 120, 58, 36, 0, 0, 7); g.fill(); }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   m = twoTone(new THREE.MeshLambertMaterial({ map: tex })); skins.set(key, m); return m;
 };

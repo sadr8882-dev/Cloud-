@@ -15,7 +15,7 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Blocky, bloodOn } from "./blocky";
 import {
-  FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, ALARM, AFTER, HELIX, BUS, COR, COR_W, COR_H, COR_L, LAB, CAB, VENT_IN, DUCT, SEC, HOME, smooth, clamp01, ryanRun,
+  FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, ALARM, AFTER, HELIX, BUS, COR, COR_W, COR_H, COR_L, LAB, CAB, VENT_IN, DUCT, SEC, HOME, smooth, clamp01, ryanRun, kindOf, SPILL, GUARD_DOWN, COR_VENT, PHONE,
 } from "./story";
 
 export const loadKit = async (): Promise<Kit> => ({});
@@ -178,7 +178,7 @@ export class World {
   private screens = new THREE.Group(); private after = new THREE.Group(); private before = new THREE.Group();
   private mist = new THREE.Group(); private beaconGlow = new THREE.Group();
   private panels: THREE.Mesh[] = []; private black = new THREE.Color(0, 0, 0);
-  private ductWall!: THREE.Mesh; private ductTop!: THREE.Mesh;
+  private ductWall!: THREE.Mesh; private ventGrate!: THREE.Group; private phone!: THREE.Group; private ductTop!: THREE.Mesh;
   private drone = new THREE.Group(); private rotors: THREE.Mesh[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -458,6 +458,27 @@ export class World {
       this.drone.visible = false; R.add(this.drone);
     }
 
+    { // the corridor ceiling vent: a dark hole, its grate hanging open on one hinge
+      const [vx, vy, vz] = COR_VENT;
+      R.add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.02, 0.7).translate(vx, vy - 0.005, vz), new THREE.MeshBasicMaterial({ color: "#050607" })));
+      b.add(uvBox(vx - 0.38, vy - 0.04, vz - 0.38, vx + 0.38, vy - 0.01, vz - 0.33, 1), steel); b.add(uvBox(vx - 0.38, vy - 0.04, vz + 0.33, vx + 0.38, vy - 0.01, vz + 0.38, 1), steel);
+      const gr = new THREE.Group(); for (let k = 0; k < 6; k++) gr.add(new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.05).translate(0, 0, 0.05 + k * 0.11), twoTone(new THREE.MeshLambertMaterial({ color: "#b8c0c8" }))));
+      gr.position.set(vx, vy - 0.03, vz - 0.33); gr.rotation.x = 1.25; this.ventGrate = gr; R.add(gr);
+    }
+    { // Ryan's phone: black slab, the lock screen with the message
+      const scr = ctex("phoneScr", 256, 512, (g) => {
+        const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#1a2240"); gr.addColorStop(1, "#06080e"); g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
+        g.fillStyle = "#e8ecf4"; g.textAlign = "center"; g.font = "300 66px 'DejaVu Sans', sans-serif"; g.fillText("21:47", 128, 110); g.font = "16px 'DejaVu Sans', sans-serif"; g.fillText("Friday, Day 1", 128, 138);
+        g.fillStyle = "rgba(235,240,250,0.92)"; g.beginPath(); g.roundRect(14, 190, 228, 110, 16); g.fill();
+        g.fillStyle = "#2a2e38"; g.textAlign = "left"; g.font = "700 15px 'DejaVu Sans', sans-serif"; g.fillText("UNKNOWN NUMBER", 30, 220); g.font = "13px 'DejaVu Sans', sans-serif"; g.fillStyle = "#6a6e78"; g.fillText("now", 200, 220);
+        g.fillStyle = "#14161c"; g.font = "700 22px 'DejaVu Sans', sans-serif"; g.fillText("Nice flying,", 30, 256); g.fillText("Ryan.", 30, 284);
+        g.fillStyle = "rgba(255,255,255,0.5)"; g.beginPath(); g.roundRect(88, 486, 80, 6, 3); g.fill();
+      });
+      const ph = new THREE.Group(); ph.add(new THREE.Mesh(new RoundedBoxGeometry(0.085, 0.01, 0.17, 2, 0.006), twoTone(new THREE.MeshLambertMaterial({ color: "#121418" }))));
+      const sm = new THREE.Mesh(new THREE.PlaneGeometry(0.077, 0.16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: scr, color: new THREE.Color(1.15, 1.15, 1.15) })); sm.position.y = 0.0055; sm.rotation.y = Math.PI; ph.add(sm);
+      ph.position.set(...PHONE); ph.rotation.set(-0.35, 0, 0); ph.visible = false; this.phone = ph; R.add(ph);
+      const pg = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex(), color: new THREE.Color(0.25, 0.3, 0.45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); pg.scale.setScalar(0.5); pg.position.y = 0.05; pg.layers.set(NOINK); ph.add(pg);
+    }
     R.add(this.after, this.before, this.mist, this.beaconGlow);
     b.build(R);
   }
@@ -481,14 +502,15 @@ export class World {
   /** per-shot interior light: sky fill, the (overhead) sun, and two movable point lights */
   private look(id: number): ShotLook {
     const [cx, , cz] = COR, [lx, , lz] = LAB, [dx, , dz] = DUCT, [sx, , sz] = SEC, [hx, , hz] = HOME;
-    switch (id) {
-      case 3: return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.6, a: [[cx + 1.0, 2.5, cz - 4.2], "#cfeee8", 10], b: [[cx, 2.7, cz - 15], "#a8f0c8", 6], dim: 0.85 };
-      case 4: return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.5, a: [[lx + 2.4, 2.9, lz + 0.4], "#cfeee8", 8], b: [[CAB[0], 1.4, CAB[2] + 1.0], "#7affa8", 7], dim: 0.75 };
-      case 5: return { hemi: "#6a7888", hemiI: 0.5, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.7, dz + 1.2], "#ffe8c8", 5], b: [[dx, 0.8, dz - 2.6], "#c8dcff", 3.5] };
-      case 6: case 8: return { hemi: "#604850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.35, a: [[CAB[0] + 0.7, 0.25, CAB[2] + 2.6], "#5aff8a", 7], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 10], alarm: true, dim: 0.35 };
-      case 7: return { hemi: "#5a4850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.3, a: [[cx, 2.6, cz - 13], "#ff2a1a", 10], b: [[cx + 0.7, 2.1, cz - 10.5], "#cfe0f8", 8], alarm: true, dim: 0.35 };
-      case 9: return { hemi: "#3a4a60", hemiI: 0.45, sun: "#8aa4c8", sunI: 0.3, a: [[sx, 1.9, sz - 1.2], "#8ac0ff", 13], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 3] };
-      case 10: return { hemi: "#5a5068", hemiI: 0.45, sun: "#ff9a60", sunI: 0.5, a: [[hx - 2.3, 1.7, hz + 1.8], "#ffb070", 3], b: [[hx - 0.5, 1.1, hz - 1.1], "#8ab0ff", 10] };
+    switch (kindOf(id)) {
+      case "cor": return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.6, a: [[cx + 1.0, 2.5, cz - 4.2], "#cfeee8", 10], b: [[cx, 2.7, cz - 15], "#a8f0c8", 6], dim: 0.85 };
+      case "lab": return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.5, a: [[lx + 2.4, 2.9, lz + 0.4], "#cfeee8", 8], b: [[CAB[0], 1.4, CAB[2] + 1.0], "#7affa8", 7], dim: 0.75 };
+      case "duct": return { hemi: "#6a7888", hemiI: 0.5, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.7, dz + 1.2], "#ffe8c8", 5], b: [[dx, 0.8, dz - 2.6], "#c8dcff", 3.5] };
+      case "labG": return { hemi: "#4a6050", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.3, a: [[SPILL[0] + 0.4, 0.3, SPILL[2] + 1.4], "#5aff8a", 8], b: [[lx + 2.4, 2.9, lz + 0.4], "#cfeee8", 5], dim: 0.4 };
+      case "labA": return { hemi: "#604850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.35, a: [[GUARD_DOWN[0] + 0.8, 0.4, GUARD_DOWN[2] + 1.2], "#5aff8a", 5], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 10], alarm: true, dim: 0.35 };
+      case "corA": return { hemi: "#5a4850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.3, a: [[cx, 2.6, cz - 13], "#ff2a1a", 10], b: [[cx + 0.7, 2.1, cz - 9], "#cfe0f8", 8], alarm: true, dim: 0.35 };
+      case "sec": return { hemi: "#3a4a60", hemiI: 0.45, sun: "#8aa4c8", sunI: 0.3, a: [[sx, 1.9, sz - 1.2], "#8ac0ff", 13], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 3] };
+      case "home": return { hemi: "#5a5068", hemiI: 0.45, sun: "#ff9a60", sunI: 0.5, a: [[hx - 2.3, 1.7, hz + 1.8], "#ffb070", 3], b: [[hx - 0.5, 1.1, hz - 1.1], "#8ab0ff", 10] };
       default: return { hemi: "#8a96a0", hemiI: 1.4, sun: "#d8dce4", sunI: 2.4 };
     }
   }
@@ -508,7 +530,7 @@ export class World {
       if (!q) { pl.intensity = 0; continue; }
       pl.position.set(...q[0]); pl.color.set(q[1]); pl.intensity = q[2] * (alarm && q[1] === "#ff2a1a" ? 0.3 + 1.0 * pulse : 1);
     }
-    if (id === 7) this.pB.position.set(COR[0] + 0.6, 2.0, ryanRun((f - s.a) / FPS)[2] + 1.6); // the white key travels in front of Ryan
+    if (id === 12) this.pB.position.set(COR[0] + 0.6, 2.0, ryanRun((f - s.a) / FPS)[2] + 1.6); // the white key travels in front of Ryan
     let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
     if (dist > 30) Rr = Math.max(Rr, 70);
     this.sun.position.copy(focus).addScaledVector(sunDir, 260); this.sun.target.position.copy(focus);
@@ -525,7 +547,7 @@ export class World {
     const e = K.sky.e.map((dg) => THREE.MathUtils.degToRad(dg));
     su.e.value.set(e[1], e[2], e[3], e[4]); su.stars.value = 0;
     this.sky.position.copy(cam.position); this.sky.visible = !inside;
-    this.ductTop.visible = id !== 5; // the duct shot is a cutaway from above
+    this.ductTop.visible = kindOf(id) !== "duct"; // the duct shot is a cutaway from above
     untone("#94a0a4", this.fog.color); this.fog.near = 25; this.fog.far = 220;
     scene.fog = inside || CLEAR_SHOTS.includes(id) ? null : this.fog; scene.background = inside ? this.black : null; this.sun.castShadow = Lk.sunI > 0.3;
     for (let i = 0; i < this.clouds.length; i++) { const m = this.clouds[i]; m.visible = !inside; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps.night[i % 4]; }
@@ -543,6 +565,7 @@ export class World {
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    this.phone.visible = id === 17;
     this.drone.visible = !!st.drone;
     if (st.drone) { this.drone.position.set(...st.drone.p); this.drone.rotation.set(st.drone.pitch ?? 0.08, st.drone.yaw, st.drone.roll ?? 0); this.rotors.forEach((r, i) => { r.rotation.y = t * 60 + i; }); }
     let ai = 0, ri = 0;

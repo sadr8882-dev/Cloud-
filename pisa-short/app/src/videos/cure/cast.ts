@@ -2,7 +2,7 @@
 // the guard, and the infected ("Rotters": grey-green, glowing eyes, blood). Detailed 3D blocky rigs placed per shot.
 import * as THREE from "three";
 import { Pen, bodyFront, Outfit, Expr, FrontOpts, SKINS } from "./toon";
-import { OBST, SHOTS, FPS, V3, SC, BUS, HELIX, COR, LAB, CAB, DUCT, SEC, HOME, RYAN_EXT, LINEUP_Z, droneLab, ryanRun, smooth, clamp01, lin } from "./story";
+import { OBST, SHOTS, FPS, V3, SC, BUS, HELIX, COR, LAB, CAB, DUCT, SEC, HOME, RYAN_EXT, LINEUP_Z, droneLab, droneUp, ryanRun, SPILL, KANE_LAB, GUARD_DOWN, smooth, clamp01, lin } from "./story";
 import * as X from "./fx";
 import { NOINK } from "./ink";
 import type { RigOpts } from "./blocky";
@@ -193,6 +193,12 @@ const separate = (ps: Place[]) => {
 };
 
 type TC = (p: V3) => number;
+const seated = (ex: Mood, fo: Extra, o: Outfit) => ryan(ex, { mode: "sit", yaw: Math.PI, y: -0.25, blink: lidAt(TNOW, 1), breathe: 2, ...fo }, [HOME[0] - 0.6, -0.25, HOME[2] + 1.15], o).nosep = true;
+/** a body on its back, rising stiffly from the floor (pivoting on its heels) once k > 0 */
+const riser = (i: number, o: Outfit, p: V3, k: number, yaw: number) => {
+  const pl = put(200 + i, o, [p[0], 0.18 * (1 - k), p[2]], 1, "neutral", { mode: k < 1 ? "stand" : "lurch", lean: -88 * (1 - k), yaw, blink: 0, look: 0, headRoll: 25 * Math.sin(TNOW * 2 + i) * k, phase: TNOW * 0.9, prop: k > 0.6 ? "reach" : null, y: 0.18 * (1 - k) });
+  pl.nosep = true;
+};
 const shots = (id: number, t: number, toCam: TC) => {
   switch (id) {
     case 1: { // the class walks from the bus to the Helix doors; Ryan flies his drone over them
@@ -213,54 +219,81 @@ const shots = (id: number, t: number, toCam: TC) => {
       put(12, KIDS[2], [RYAN_EXT[0] - 2.2, 0, RYAN_EXT[2] - 2.6], SC.hero, "grin", { yaw: yawTo([RYAN_EXT[0] - 2.2, 0, RYAN_EXT[2] - 2.6], RYAN_EXT) });
       break;
     }
-    case 3: { // the cast, before: Ryan, Mom, Dr. Kane, the guard, the teacher, two classmates
+    case 3: { // the corridor: Mom waves to her son, Dr. Kane with his notes, the guard, the teacher
       const z = LINEUP_Z, cx = COR[0];
       const row = (i: number, o: Outfit, x: number, dz: number, ex: Mood, fo: Extra = {}, sc = 1) => { const p: V3 = [cx + x, 0, z + dz]; put(i, o, p, sc, ex, { yaw: toCam(p), breathe: 1, ...fo }).nosep = true; };
       row(30, TEACH, -0.55, -1.9, "smile"); row(31, GUARD, 0.55, -2.0, "stern");
-      row(33, MOM, -1.0, -1.3, "smile"); row(34, KANE, 1.0, -1.35, "neutral", { prop: "notebook" });
-      row(1, RYAN, 0, 0, "smile", { prop: "remote" }, SC.hero);
+      row(33, MOM, -1.0, -1.3, "smile", { wave: 0.5 + 0.5 * Math.sin(t * 5) }); row(34, KANE, 1.0, -1.35, "neutral", { prop: "notebook" });
+      row(1, RYAN, 0, 0, t < 1.2 ? "nervous" : "smile", { prop: "remote" }, SC.hero);
       break;
     }
-    case 4: { // LAB 3: the drone drifts in from the vent towards the cabinet; Dr. Kane at the microscope, back turned
-      const d = droneLab(t), nx = droneLab(t + 0.1);
-      OUT.drone = { p: d, yaw: Math.atan2(nx[0] - d[0], nx[2] - d[2]), pitch: 0.18, roll: 0.15 * Math.sin(t * 3) };
-      put(34, KANE, [LAB[0] + 0.5, 0, LAB[2] - 1.6], 1, "think", { yaw: 0.3, headTilt: 22, prop: "notebook" });
+    case 4: { // LAB 3: Dr. Kane at the cabinet; the class (backs to us) listens
+      put(34, KANE, [CAB[0] - 0.45, 0, CAB[2] + 1.5], 1, t < 3 ? "neutral" : "stern", { yaw: 0.25, prop: t < 2.6 ? "notebook" : "point", look: -0.3 }).nosep = true;
+      ([[-1.7, 3.3, 0], [1.9, 3.6, 1], [-0.7, 4.1, 4]] as const).forEach(([dx, dz, k]) => { const p: V3 = [CAB[0] + dx, 0, CAB[2] + dz]; put(12 + k, KIDS[k], p, SC.hero, "neutral", { yaw: yawTo(p, [CAB[0] - 0.5, 0, CAB[2]]) }).nosep = true; });
+      ryan("neutral", { yaw: yawTo([CAB[0] + 2.7, 0, CAB[2] + 2.4], [CAB[0], 0, CAB[2]]), prop: "remote" }, [CAB[0] + 2.7, 0, CAB[2] + 2.4]).nosep = true;
       break;
     }
-    case 5: { // in the duct: Ryan crawls towards the light, remote in his teeth (well, in his hand)
-      const z = DUCT[2] - 3.3 + t * 0.35;
+    case 5: { // the drone rises off on its own, into the ceiling vent; Ryan stares up, thumbs on the dead sticks
+      const p: V3 = [COR[0] + 0.3, 0, LINEUP_Z + 0.6], d = droneUp(t), d2 = droneUp(t + 0.1);
+      ryan(t < 0.7 ? "neutral" : "shock", { yaw: 0.15, prop: "remote", headTilt: -12 - 28 * smooth((t - 0.6) / 2), blink: 0, breathe: 2 }, p);
+      OUT.drone = { p: d, yaw: Math.atan2(d2[0] - d[0], d2[2] - d[2]) + t * 0.6, pitch: 0.1, roll: 0.1 * Math.sin(t * 5) };
+      put(11, KIDS[1], [COR[0] - 1.0, 0, LINEUP_Z - 1.0], SC.hero, "shock", { yaw: Math.PI * 0.9, headTilt: -30 * smooth((t - 1.2) / 1.5) });
+      break;
+    }
+    case 6: { // in the duct: Ryan crawls towards the light
+      const z = DUCT[2] - 3.4 + t * 0.4;
       ryan("nervous", { mode: "crawl", phase: t * 0.9, yaw: 0, headTilt: -78, blink: lidAt(t, 1), y: 0.2 }, [DUCT[0], 0.2, z]).nosep = true;
       break;
     }
-    case 6: { // after: Dr. Kane has turned; he lurches out of the green mist, the guard dead in his blood
-      const p: V3 = [CAB[0] + 0.6, 0, CAB[2] + 1.1 + t * 0.3];
-      zomb(0, Z_KANE, p, { yaw: toCam(p), prop: "reach" });
-      put(40, DEAD_GUARD, [LAB[0] - 0.9, 0.18, LAB[2] - 1.2], 1, "dazed", { mode: "lie", yaw: 1.2, blink: 1, y: 0.18 }).nosep = true;
+    case 7: { // LAB 3: out of the vent, a drift, then the dive into the cabinet; Dr. Kane at the bench, back turned
+      const d = droneLab(t), nx = droneLab(t + 0.05);
+      OUT.drone = { p: d, yaw: Math.atan2(nx[0] - d[0], nx[2] - d[2]), pitch: 0.18 + 0.5 * smooth((t - 2) / 1.2), roll: 0.15 * Math.sin(t * 3) };
+      put(34, KANE, [LAB[0] + 0.5, 0, LAB[2] - 1.6], 1, "think", { yaw: 0.3 + 2.6 * smooth((t - 2.6) / 0.5), headTilt: 22 * (1 - smooth((t - 2.6) / 0.5)), prop: "notebook" });
       break;
     }
-    case 7: { // the corridor: Ryan runs at the lens, the infected pour after him; one kneels over a body
+    case 8: { // glass, green mist; Dr. Kane soaked, screaming, clawing at his face
+      put(34, { ...KANE, blood: 0 }, KANE_LAB, 1, "shout", { yaw: toCam(KANE_LAB), prop: t < 1.6 ? "holdup" : "cover", headTilt: -15 + 10 * Math.sin(t * 7), lean: 6 * Math.sin(t * 5) }).nosep = true;
+      OUT.drone = { p: [SPILL[0] - 0.5, 0.06, SPILL[2] + 0.4], yaw: 1.2, pitch: 0.2, roll: 2.4 }; // the wreck on the floor
+      break;
+    }
+    case 9: { // ...and then he stopped screaming: the head drops; it comes back up wrong
+      const turned = t > 1.15, up = smooth((t - 1.25) / 0.25);
+      if (!turned) put(34, KANE, KANE_LAB, 1, "shout", { yaw: toCam(KANE_LAB), headTilt: -12 + 62 * smooth((t - 0.75) / 0.35), prop: "cover" }).nosep = true;
+      else zomb(0, Z_KANE, KANE_LAB, { mode: "stand", yaw: toCam(KANE_LAB), headTilt: 50 - 46 * up, headRoll: 22 * up * Math.sin(t * 9) * (1 - smooth((t - 1.6) / 0.4)) + 12, prop: up > 0.5 ? "reach" : null }).nosep = true;
+      break;
+    }
+    case 10: { // he tears into the guard
+      put(40, DEAD_GUARD, [GUARD_DOWN[0], 0.18, GUARD_DOWN[2]], 1, "shock", { mode: "lie", yaw: -1.3, blink: 0, y: 0.18, prop: t < 1.2 ? "holdup" : null }).nosep = true;
+      zomb(0, Z_KANE, [GUARD_DOWN[0] + 0.1, 0, GUARD_DOWN[2] + 1.15], { mode: "stand", yaw: Math.PI + 0.15, headTilt: 50 + 10 * Math.sin(t * 11), prop: "reach", lean: 38 + 6 * Math.sin(t * 9) }).nosep = true;
+      break;
+    }
+    case 11: { // the alarms, and everyone he bit gets back up
+      riser(1, { ...Z_KIDS[4], blood: 1 }, [COR[0] - 0.6, 0, COR[2] - 11.6], smooth((t - 0.4) / 1.3), 0.2);
+      riser(2, { ...Z_GUARD, blood: 1 }, [COR[0] + 0.7, 0, COR[2] - 13.6], smooth((t - 1.3) / 1.3), -0.3);
+      zomb(3, Z_KIDS[3], [COR[0] - 0.1, 0, COR[2] - 17 + 0.6 * t], { yaw: 0, prop: "reach" });
+      break;
+    }
+    case 12: { // I ran.
       const r = ryanRun(t);
-      ryan("scared", { mode: "run", phase: t * 2.6, yaw: 0, blink: 0, headYaw: t > 1.0 && t < 1.5 ? 60 : 0 }, r, RYAN_BIT);
+      ryan("scared", { mode: "run", phase: t * 2.6, yaw: 0, blink: 0 }, r);
       [[-0.9, -2.2], [0.8, -2.8], [0.0, -3.6], [-0.6, -4.6], [1.0, -5.2]].forEach(([dx, dz], i) => { const p: V3 = [COR[0] + dx, 0, r[2] + dz]; zomb(i, i === 1 ? Z_GUARD : Z_KIDS[i % Z_KIDS.length], p, { yaw: 0, mode: "run", phase: t * 2.2 + i * 0.3, prop: "reach", headRoll: 14 * Math.sin(t * 3 + i) }); });
-      put(41, { ...KIDS[4], blood: 1 }, [COR[0] - 0.8, 0.18, COR[2] - 14.2], SC.hero, "dazed", { mode: "lie", yaw: -1.4, blink: 1, y: 0.18 }).nosep = true;
-      zomb(9, Z_KIDS[3], [COR[0] - 0.2, 0, COR[2] - 13.7], { mode: "sit", yaw: -Math.PI / 2, headTilt: 40, prop: "reach", y: -0.4 }).nosep = true;
       break;
     }
-    case 8: { // the face of the infected
-      const p: V3 = [CAB[0] + 0.9, 0, CAB[2] + 2.2];
-      zomb(0, Z_KANE, p, { mode: "stand", yaw: toCam(p), prop: "reach", headRoll: 16 * Math.sin(t * 1.1), headTilt: 4 });
+    case 13: { // one of them got my hand: a face lunging at the lens
+      const p: V3 = [COR[0] - 0.1, 0, COR[2] - 10.4 + 1.2 * smooth(t / 0.5)];
+      zomb(0, { ...Z_KIDS[0], blood: 1 }, p, { mode: "stand", yaw: toCam(p), prop: "reach", headTilt: -10, headRoll: 20 * Math.sin(t * 8), lean: 18 * smooth(t / 0.4) });
+      zomb(1, Z_KIDS[2], [COR[0] + 0.9, 0, COR[2] - 12.5], { yaw: toCam([COR[0] + 0.9, 0, COR[2] - 12.5]), prop: "reach" });
       break;
     }
-    case 9: { // the security room: Ryan holds his bitten hand, stares at CAM 03 - his drone
-      const p: V3 = [SEC[0] - 0.6, 0, SEC[2] - 0.3];
+    case 14: { // the security room: Ryan holds his bitten hand, stares at the monitor wall
+      const p: V3 = [SEC[0] - 0.6, 0, SEC[2] - 0.3 + 0.4 * (1 - smooth(t / 1.5))];
       ryan("shock", { yaw: Math.PI + 0.1, prop: "cover", blink: 0, breathe: 3 }, p, RYAN_BIT);
       break;
     }
-    default: { // home, the news: CITY IN LOCKDOWN; the bite on his hand
-      const p: V3 = [HOME[0] - 0.6, -0.25, HOME[2] + 1.15];
-      ryan("nervous", { mode: "sit", yaw: Math.PI, prop: "cover", y: -0.25, blink: lidAt(t, 1), breathe: 2 }, p, RYAN_HOME).nosep = true;
-      break;
-    }
+    case 15: break; // CAM 03, close
+    case 16: seated("nervous", { prop: "cover" }, RYAN_HOME); break;
+    case 17: seated("shock", { prop: "phone", headTilt: 30 }, RYAN_HOME); break;
+    default: seated(t < 2.4 ? "nervous" : "shock", { prop: "phone", headTilt: 24, look: -0.4 }, RYAN_HOME); break;
   }
 };
 
