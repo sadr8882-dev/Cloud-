@@ -15,11 +15,17 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Blocky, bloodOn } from "./blocky";
 import {
-  FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, ALARM, AFTER, HELIX, BUS, COR, COR_W, COR_H, COR_L, LAB, CAB, VENT_IN, DUCT, SEC, HOME, smooth, clamp01,
+  FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, ALARM, AFTER, HELIX, BUS, COR, COR_W, COR_H, COR_L, LAB, CAB, VENT_IN, DUCT, SEC, HOME, smooth, clamp01, ryanRun,
 } from "./story";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
+const beamTex = () => ctex("beamGrad", 64, 256, (g) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.5, "rgba(255,255,255,0.35)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+});
+const BEAM_MAT = new THREE.MeshBasicMaterial({ map: beamTex(), color: new THREE.Color(0.55, 0.75, 0.72), transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const beamUnder = (m: THREE.Mesh, x: number, y: number, z: number, h: number) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.9, h, 20, 1, true).translate(x, y - h / 2, z), BEAM_MAT); c.layers.set(NOINK); m.add(c); };
 const softTex = () => ctex("softDisc", 128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
@@ -281,7 +287,7 @@ export class World {
       b.add(uvBox(cx - W - 0.2, -0.1, z1, cx + W + 0.2, 0.0, z0 + 6, 1.2), floor);
       b.add(uvBox(cx - W - 0.2, 0, z1, cx - W, H, z0 + 6, 2.2), wall); b.add(uvBox(cx + W, 0, z1, cx + W + 0.2, H, z0 + 6, 2.2), wall);
       ceiling(cx - W - 0.2, z1, cx + W + 0.2, z0 + 6, H, C("Ceil", "#dfe2e4"));
-      for (let z = z0 + 4; z > z1; z -= 3) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.04, 1.6).translate(cx, H - 0.02, z), this.panelMat); R.add(m); this.panels.push(m); }
+      for (let z = z0 + 4; z > z1; z -= 3) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.04, 1.6).translate(cx, H - 0.02, z), this.panelMat); R.add(m); this.panels.push(m); beamUnder(m, cx, H - 0.04, z, H - 0.1); }
       // doors left and right with a wire-glass window and a sign; biohazard, extinguisher, notice board, clock, beacons
       const labels = ["LAB 1", "LAB 2", "LAB 3", "STORAGE", "LAB 4", "COLD ROOM", "LAB 5", "SERVER"];
       for (let i = 0; i < 8; i++) {
@@ -318,7 +324,7 @@ export class World {
       b.add(uvBox(lx - W - 0.2, 0, lz - D, lx - W, H, lz + D, 2.2), wall); b.add(uvBox(lx + W, 0, lz - D, lx + W + 0.2, H, lz + D, 2.2), wall);
       b.add(uvBox(lx - W, 0, lz + D, lx + W, H, lz + D + 0.2, 2.2), wall);
       ceiling(lx - W - 0.2, lz - D - 0.2, lx + W + 0.2, lz + D + 0.2, H, C("Ceil", "#dfe2e4"));
-      for (const [x, z] of [[-3, -2], [0, -2], [3, -2], [-3, 2], [0, 2], [3, 2]] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9).translate(lx + x, H - 0.02, lz + z), this.panelMat); R.add(m); this.panels.push(m); }
+      for (const [x, z] of [[-3, -2], [0, -2], [3, -2], [-3, 2], [0, 2], [3, 2]] as const) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9).translate(lx + x, H - 0.02, lz + z), this.panelMat); R.add(m); this.panels.push(m); beamUnder(m, lx + x, H - 0.04, lz + z, H - 0.1); }
       // two island benches with microscopes, racks of coloured tubes, beakers, monitors with the DNA screen
       const bench = (x: number, z: number) => {
         b.add(uvBox(x - 2.0, 0, z - 0.6, x + 2.0, 0.85, z + 0.6, 1), C("Cab", "#dfe4e8")); b.add(uvBox(x - 2.05, 0.85, z - 0.65, x + 2.05, 0.92, z + 0.65, 1), black);
@@ -476,14 +482,14 @@ export class World {
   private look(id: number): ShotLook {
     const [cx, , cz] = COR, [lx, , lz] = LAB, [dx, , dz] = DUCT, [sx, , sz] = SEC, [hx, , hz] = HOME;
     switch (id) {
-      case 3: return { hemi: "#8a9aa8", hemiI: 0.22, sun: "#c8d8e8", sunI: 0.35, a: [[cx, 2.7, cz - 4.5], "#d8ecf0", 3.2], b: [[cx, 2.7, cz - 10], "#c8f0d8", 2.0], dim: 0.55 };
-      case 4: return { hemi: "#7a8a94", hemiI: 0.2, sun: "#c8d8e8", sunI: 0.3, a: [[lx + 2.5, 2.9, lz + 0.5], "#d8e8f0", 3.0], b: [[CAB[0], 1.5, CAB[2] + 0.8], "#7affa8", 4.5], dim: 0.4 };
-      case 5: return { hemi: "#4a5464", hemiI: 0.35, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.7, dz + 1.2], "#ffe8c8", 3.5], b: [[dx, 0.8, dz - 2.6], "#c8dcff", 2.4] };
-      case 6: case 8: return { hemi: "#3a2a30", hemiI: 0.22, sun: "#ffd8d0", sunI: 0.15, a: [[CAB[0] + 0.3, 0.5, CAB[2] + 1.2], "#5aff8a", 3.2], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 6], alarm: true, dim: 0.15 };
-      case 7: return { hemi: "#3a2c34", hemiI: 0.3, sun: "#ffd8d0", sunI: 0.15, a: [[cx, 2.6, cz - 12], "#ff2a1a", 7], b: [[cx + 0.7, 2.0, cz - 10.5], "#c8d8f0", 5.0], alarm: true, dim: 0.12 };
-      case 9: return { hemi: "#1a2430", hemiI: 0.2, sun: "#8aa4c8", sunI: 0.1, a: [[sx, 1.9, sz - 1.4], "#8ac0ff", 7], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 2.5] };
-      case 10: return { hemi: "#3a3040", hemiI: 0.2, sun: "#ff9a60", sunI: 0.25, b: [[hx - 0.5, 1.1, hz - 1.2], "#8ab0ff", 5.5] };
-      default: return { hemi: "#7a8494", hemiI: 0.9, sun: "#c8ccd4", sunI: 1.3 };
+      case 3: return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.6, a: [[cx + 1.0, 2.5, cz - 4.2], "#cfeee8", 10], b: [[cx, 2.7, cz - 15], "#a8f0c8", 6], dim: 0.85 };
+      case 4: return { hemi: "#9ab0b8", hemiI: 0.5, sun: "#d8ecf0", sunI: 0.5, a: [[lx + 2.4, 2.9, lz + 0.4], "#cfeee8", 8], b: [[CAB[0], 1.4, CAB[2] + 1.0], "#7affa8", 7], dim: 0.75 };
+      case 5: return { hemi: "#6a7888", hemiI: 0.5, sun: "#ffffff", sunI: 0.0, a: [[dx, 0.7, dz + 1.2], "#ffe8c8", 5], b: [[dx, 0.8, dz - 2.6], "#c8dcff", 3.5] };
+      case 6: case 8: return { hemi: "#604850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.35, a: [[CAB[0] + 0.7, 0.25, CAB[2] + 2.6], "#5aff8a", 7], b: [[lx + 2, 2.8, lz + 1], "#ff2a1a", 10], alarm: true, dim: 0.35 };
+      case 7: return { hemi: "#5a4850", hemiI: 0.45, sun: "#d8e8f0", sunI: 0.3, a: [[cx, 2.6, cz - 13], "#ff2a1a", 10], b: [[cx + 0.7, 2.1, cz - 10.5], "#cfe0f8", 8], alarm: true, dim: 0.35 };
+      case 9: return { hemi: "#3a4a60", hemiI: 0.45, sun: "#8aa4c8", sunI: 0.3, a: [[sx, 1.9, sz - 1.2], "#8ac0ff", 13], b: [[sx + 1.5, 2.6, sz + 1], "#ff3a2a", 3] };
+      case 10: return { hemi: "#5a5068", hemiI: 0.45, sun: "#ff9a60", sunI: 0.5, a: [[hx - 2.3, 1.7, hz + 1.8], "#ffb070", 3], b: [[hx - 0.5, 1.1, hz - 1.1], "#8ab0ff", 10] };
+      default: return { hemi: "#8a96a0", hemiI: 1.4, sun: "#d8dce4", sunI: 2.4 };
     }
   }
 
@@ -502,6 +508,7 @@ export class World {
       if (!q) { pl.intensity = 0; continue; }
       pl.position.set(...q[0]); pl.color.set(q[1]); pl.intensity = q[2] * (alarm && q[1] === "#ff2a1a" ? 0.3 + 1.0 * pulse : 1);
     }
+    if (id === 7) this.pB.position.set(COR[0] + 0.6, 2.0, ryanRun((f - s.a) / FPS)[2] + 1.6); // the white key travels in front of Ryan
     let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
     if (dist > 30) Rr = Math.max(Rr, 70);
     this.sun.position.copy(focus).addScaledVector(sunDir, 260); this.sun.target.position.copy(focus);
@@ -513,19 +520,20 @@ export class World {
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     const su = this.skyMat.uniforms;
-    const SKY = ["#8a9098", "#7a828c", "#69727e", "#5a6270", "#4a5260"]; // overcast, heavy
+    const SKY = ["#9aa2a8", "#8a949c", "#78848e", "#687482", "#586474"]; // overcast, heavy
     SKY.forEach((h, i) => untone(h, su["c" + i].value));
     const e = K.sky.e.map((dg) => THREE.MathUtils.degToRad(dg));
     su.e.value.set(e[1], e[2], e[3], e[4]); su.stars.value = 0;
     this.sky.position.copy(cam.position); this.sky.visible = !inside;
     this.ductTop.visible = id !== 5; // the duct shot is a cutaway from above
-    untone("#8a9098", this.fog.color); this.fog.near = 14; this.fog.far = 150;
+    untone("#94a0a4", this.fog.color); this.fog.near = 25; this.fog.far = 220;
     scene.fog = inside || CLEAR_SHOTS.includes(id) ? null : this.fog; scene.background = inside ? this.black : null; this.sun.castShadow = Lk.sunI > 0.3;
     for (let i = 0; i < this.clouds.length; i++) { const m = this.clouds[i]; m.visible = !inside; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).map = this.cloudMaps.night[i % 4]; }
     // ceiling panels flicker in the alarm; red beacons pulse; the vials glow; the spill and mist breathe
     const buzz = Math.sin(t * 23) * Math.sin(t * 7.1) > 0.55 ? 0.35 : 1, flick = (Lk.dim ?? 1) * (alarm ? (Math.sin(t * 31) > 0.85 ? 0.5 : 1) : buzz);
     this.panelMat.color.setRGB(1.25 * flick, 1.32 * flick, 1.3 * flick);
     this.panels.forEach((m, i) => { m.visible = !(inside && (i % 3 === 1 || (alarm && i % 2 === 0))); });
+    BEAM_MAT.color.setRGB(alarm ? 0.9 : 0.55, alarm ? 0.3 : 0.75, alarm ? 0.28 : 0.72); BEAM_MAT.opacity = 0.09 * flick / (Lk.dim ?? 1) * (Lk.dim ?? 1 > 0.5 ? 1 : 1.6);
     this.beaconMat.color.set(alarm ? new THREE.Color(3.2 * (0.25 + pulse), 0.25, 0.15) : new THREE.Color("#5a1010"));
     this.beaconGlow.visible = alarm; this.beaconGlow.children.forEach((g) => { (g as THREE.Sprite).material.opacity = 0.2 + 0.8 * pulse; });
     const after = AFTER.includes(id); this.after.visible = after; this.before.visible = !after; this.mist.visible = after;
