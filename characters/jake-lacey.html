@@ -80,6 +80,8 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
         <div class="seg" id="style"><button type="button" data-v="cartoon">Мультяшный</button><button type="button" data-v="blocky">Блочный</button></div>
         <h3>Шейдеры</h3>
         <div class="seg" id="fx"><button type="button" data-v="on">Включены</button><button type="button" data-v="off">Выключены</button></div>
+        <h3>Второй персонаж</h3>
+        <div class="seg" id="girl"><button type="button" data-v="on">Показать</button><button type="button" data-v="off">Скрыть</button></div>
         <h3>Эмоции</h3>
         <div class="seg" id="emo"></div>
         <p class="say" id="say"></p>
@@ -133,6 +135,7 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
   <div class="sw" id="sw"></div>
   <p class="foot">С шейдерами: мягкие тени, отражения окружения и кинематографичная цветокоррекция. Без шейдеров: плоский тун-шейдинг с чёрным контуром.</p>
   <p class="foot">Модель причёски: <a href="https://sketchfab.com/3d-models/anime-style-short-hair-c396587aee6a4e63a6476c1400b613eb">«anime style short hair»</a>, автор slowpoly (setiawan.sigit1234), лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Цвет и масштаб изменены.</p>
+  <p class="foot">Второй персонаж: <a href="https://sketchfab.com/3d-models/crimson-confidence-f4b84ae8d1424ad98db914d919e90290">«Crimson Confidence»</a>, автор restore50, лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Модель облегчена и масштабирована.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -174,8 +177,8 @@ const lines={
   oops:{label:"Ой!",say:"«Ой. Ой-ой. Ой-ой-ой!»"},
   confused:{label:"Растерянность",say:"«Подождите… а это куда вставлять?»"}
 };
-const state={style:'cartoon',fx:'on',face:'calm'};
-const emo=document.getElementById('emo'),say=document.getElementById('say'),styleEl=document.getElementById('style'),fxEl=document.getElementById('fx');
+const state={style:'cartoon',fx:'on',face:'calm',girl:'off'};
+const emo=document.getElementById('emo'),say=document.getElementById('say'),styleEl=document.getElementById('style'),fxEl=document.getElementById('fx'),girlEl=document.getElementById('girl');
 emo.innerHTML=Object.entries(lines).map(([k,f])=>`<button type="button" data-v="${k}">${f.label}</button>`).join('');
 const press=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 const sw=[["#1f2f5a","Худи","тёмно-синий"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белые"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#1c1c22","Волосы","чёрные"]];
@@ -183,10 +186,11 @@ document.getElementById('sw').innerHTML=sw.map(([c,n,d])=>`<div class="chip"><i 
 const views=[["Спереди",0],["3/4",-0.6],["Сбоку",-Math.PI/2],["Сзади",Math.PI]];
 const vEl=document.getElementById('views');
 vEl.innerHTML=views.map(([n],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}">${n}</button>`).join('');
-const sync=()=>{press(styleEl,state.style);press(fxEl,state.fx);press(emo,state.face);say.textContent=lines[state.face].say};
-let rebuild=()=>{},refaceFn=()=>{};
+const sync=()=>{press(styleEl,state.style);press(fxEl,state.fx);press(girlEl,state.girl);press(emo,state.face);say.textContent=lines[state.face].say};
+let rebuild=()=>{},refaceFn=()=>{},showPair=()=>{};
 styleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.style=b.dataset.v;sync();rebuild()}});
 fxEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.fx=b.dataset.v;sync();rebuild()}});
+girlEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.girl=b.dataset.v;sync();showPair()}});
 emo.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.face=b.dataset.v;sync();refaceFn()}});
 sync();
 
@@ -359,8 +363,16 @@ rebuild=()=>{dispose(fig);root.remove(fig);Object.values(mats).forEach(m=>m.disp
   scene.environment=fx?envMap:null;
   amb.intensity=fx?0:.5;hemi.intensity=fx?.55:0;key.intensity=fx?1.9:.75;key.castShadow=fx;rim.intensity=fx?1.1:0;
   blob.visible=!fx;floor.visible=fx;
-  fig=new T.Group();root.add(fig);face=new T.Group();fig.add(face);
-  (state.style==='blocky'?blocky:cartoon)();fig.scale.setScalar(state.style==='blocky'?.84:1);refaceFn()};
+  fig=new T.Group();root.add(fig);fig.position.x=state.girl==='on'?(state.style==='blocky'?-1.2:-.9):0;face=new T.Group();fig.add(face);
+  girlShadows();(state.style==='blocky'?blocky:cartoon)();fig.scale.setScalar(state.style==='blocky'?.84:1);refaceFn()};
+// second character: "Crimson Confidence" (CC BY 4.0, restore50 on Sketchfab), loaded on demand
+let girlObj=null,girlLoading=false;
+const girlShadows=()=>{if(girlObj)girlObj.traverse(n=>{if(n.isMesh){n.castShadow=state.fx==='on';n.receiveShadow=state.fx==='on'}})};
+const onGirl=g=>{const o=g.scene,s=4.05/1.9;o.scale.setScalar(s);o.position.set(.95,.95*s,0);o.rotation.y=-.25;girlObj=o;root.add(o);girlShadows();girlLoading=false;showPair()};
+showPair=()=>{const on=state.girl==='on';fig.position.x=on?(state.style==='blocky'?-1.2:-.9):0;if(girlObj)girlObj.visible=on;size();
+  if(on&&!girlObj&&!girlLoading&&T.GLTFLoader){girlLoading=true;say.textContent='Загружаю второго персонажа…';const sc=document.createElement('script');sc.src='assets/crimson-confidence.glb.js';
+    sc.onload=()=>{try{const bin=atob(window.CRIMSON_GLB_B64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);new T.GLTFLoader().parse(buf.buffer,'',g=>{onGirl(g);sync()},()=>{girlLoading=false})}catch(e){girlLoading=false}};
+    sc.onerror=()=>{girlLoading=false;say.textContent='Не удалось загрузить второго персонажа.'};document.head.appendChild(sc)}};
 rebuild();
 const onHair=g=>{g.scene.updateMatrixWorld(true);let m;g.scene.traverse(n=>{if(n.isMesh&&!m)m=n});if(!m)return;
   const geo=m.geometry.clone().applyMatrix4(m.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.max.y,-(b.min.z+b.max.z)/2);
@@ -372,7 +384,7 @@ vEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 sheet.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,t:target};sheet.setPointerCapture(e.pointerId);sheet.style.cursor='grabbing'});
 sheet.addEventListener('pointermove',e=>{if(!drag)return;target=drag.t+(e.clientX-drag.x)*.012;vEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'))});
 const end=()=>{drag=null;sheet.style.cursor=''};sheet.addEventListener('pointerup',end);sheet.addEventListener('pointercancel',end);
-const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(5.4,5.4*.62/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,2.45,d);cam.lookAt(0,2.3,0);cam.updateProjectionMatrix()};
+const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(5.4,(state.girl==='on'?4.9:3.35)/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,2.45,d);cam.lookAt(0,2.3,0);cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(size);ro.observe(sheet);size();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock=new T.Clock();
