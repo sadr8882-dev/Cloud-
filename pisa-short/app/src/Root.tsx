@@ -12,6 +12,8 @@ import { DURS as SDURS } from "./videos/smile/story";
 import { DURS as DDURS } from "./videos/dad/story";
 import { CureShort } from "./videos/cure/Cure";
 import { CureShort as Cure2Short } from "./videos/cure2/Cure";
+import { CureShort as AloneShort } from "./videos/alone/Cure";
+import { DURS as ADURS } from "./videos/alone/story";
 import { DURS as C2DURS } from "./videos/cure2/story";
 import { DURS as CDURS } from "./videos/cure/story";
 import { FlightShort, FLIGHT_FRAMES } from "./videos/flight/Flight";
@@ -31,5 +33,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="DadPart2" component={DadShort} durationInFrames={DDURS[2]} fps={30} width={1080} height={1920} defaultProps={{ part: 2 }} />
     <Composition id="CureEp1" component={CureShort} durationInFrames={CDURS[1]} fps={30} width={1080} height={1920} defaultProps={{ part: 1 }} />
     <Composition id="CureEp2" component={Cure2Short} durationInFrames={C2DURS[1]} fps={30} width={1080} height={1920} defaultProps={{ part: 1 }} />
+    <Composition id="LeoAlone" component={AloneShort} durationInFrames={ADURS[1]} fps={30} width={1080} height={1920} defaultProps={{ part: 1 }} />
   </>
 );
