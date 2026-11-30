@@ -150,18 +150,18 @@ const yawTo = (a: V3, b: V3) => Math.atan2(b[0] - a[0], b[2] - a[2]);
 
 // ---------------- outfits ----------------
 const SK = ["#f6c99f", "#efb98c", "#d9a074", "#a8704a", "#e8bf9a"]; void SKINS;
-const LEO: Outfit = { jacket: "#e8742a", stripes: "plain", pants: "#3d5a8a", boots: "#f4f4f2", sole: "#c8302c", hat: "hair", hairStyle: "spiky", hair: "#6a3a1e", skin: SK[0], handsome: true, hood: "#c85a1a" };
-const LEO_PJ: Outfit = { ...LEO, jacket: "#5a8ad8", stripes: "stripe", pants: "#5a8ad8", hood: undefined, boots: "#e8e0d0", sole: "#e8e0d0" };
-const TALL: Outfit = { jacket: "#4a4a52", stripes: "plain", pants: "#2a2a30", boots: "#16181c", hat: "cap", cap: "#2a2a30", skin: SK[1], moustache: "#3a2a1e" };
-const TALL_P: Outfit = { ...TALL, jacket: "#3a7ad8", cap: "#3a7ad8", skin: "#86b4f2", moustache: "#2a5aaa", pants: "#3a7ad8" };
-const SHORTY: Outfit = { jacket: "#8a5a3a", stripes: "plaid", pants: "#3a3a44", boots: "#3a2a1e", hat: "capback", cap: "#c8302c", skin: SK[2], build: "stout", blush: true };
-const SHORTY_P: Outfit = { ...SHORTY, jacket: "#f2c230", stripes: "plain", pants: "#f2c230", cap: "#f2c230", skin: "#f6dc7a" };
+const LEO: Outfit = { jacket: "#b8202a", stripes: "plain", pants: "#3d5a8a", boots: "#f4f4f2", sole: "#e8e8e4", hat: "hair", hairStyle: "side", hair: "#e8c070", skin: SK[0], handsome: true, collar: "#f4f1ea" };
+const LEO_PJ: Outfit = { ...LEO, jacket: "#3a7a4a", stripes: "plaid", pants: "#3a7a4a", collar: undefined, boots: "#e8e0d0", sole: "#e8e0d0" };
+const TALL: Outfit = { jacket: "#8a6a4a", stripes: "plain", pants: "#4a4038", boots: "#3a2a1e", hat: "hair", hairStyle: "mop", hair: "#5a3a22", skin: SK[0], raincoat: "#b8925a", collar: "#e8dcc0" };
+const TALL_P: Outfit = { ...TALL, jacket: "#3a7ad8", raincoat: "#3a7ad8", hair: "#2a5aaa", skin: "#86b4f2", pants: "#3a7ad8", collar: "#3a7ad8" };
+const SHORTY: Outfit = { jacket: "#2a3040", stripes: "plain", pants: "#3a3a44", boots: "#1e1a18", hat: "cap", cap: "#1e1e24", skin: SK[1], build: "stout", moustache: "#2a1e18", raincoat: "#3a3e4a" };
+const SHORTY_P: Outfit = { ...SHORTY, jacket: "#f2c230", raincoat: "#f2c230", pants: "#f2c230", cap: "#f2c230", skin: "#f6dc7a" };
 const THIRD: Outfit = { jacket: "#1a1a1e", stripes: "plain", pants: "#1a1a1e", boots: "#16181c", hat: "cap", cap: "#c8302c", skin: SK[3], moustache: "#1a1410" };
 const MOM: Outfit = { jacket: "#7a3a8a", pants: "#3b3f52", boots: "#4a3426", hat: "hair", hairStyle: "long", hair: "#6a3a1e", dress: "#7a3a8a", skin: SK[0], lashes: true, raincoat: "#c8a070" };
 const DAD: Outfit = { jacket: "#2a6a4a", stripes: "plaid", pants: "#2e3a52", boots: "#2a2420", hat: "hair", hairStyle: "side", hair: "#4a2a1a", skin: SK[0], glasses: "#241726", raincoat: "#3a3a44" };
 const SIS: Outfit = { jacket: "#e07a9a", pants: "#3b3f52", boots: "#f4f1ea", hat: "hair", hairStyle: "pigtails", hair: "#6a3a1e", dress: "#c8302c", skin: SK[0], lashes: true };
 const COP: Outfit = { jacket: "#1e2a4a", stripes: "plain", pants: "#1e2636", boots: "#141414", hat: "cap", cap: "#1e2a4a", skin: SK[3], buttons: "#e9c24a", pocket: true, waist: "#141414" };
-const KS = 0.74, TS = 1.1, SS = 0.86;
+const KS = 0.74, TS = 1.16, SS = 0.84;
 
 // ---------------- staging ----------------
 const leo = (ex: Mood, fo: Extra, p: V3, o: Outfit = LEO) => put(1, o, p, KS, ex, fo);

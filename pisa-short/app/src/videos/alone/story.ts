@@ -73,7 +73,7 @@ const camP = (id: number, k: number, f: number, t: number): Cam => {
     case 7: return { pos: [RX - 0.6, 1.9, RZ - 0.2 + k * 0.3], look: [RX + 1.4, 0.9, RZ + 3.0], fov: 56, roll: 0 };
     case 8: return { pos: [2.6, 1.4, -6.4], look: [0, 0.6, -9.2], fov: 50, roll: 0 };
     case 9: { const j = shake(f, t > 1.0 ? 1.4 * Math.exp(-(t - 1.0) * 2) : 0); return { pos: [3.2 + j, 1.8 + j, -5.6], look: [0.2, 0.7, -8.4], fov: 52, roll: j * 0.03 }; }
-    case 10: return { pos: [DOOR[0] - 0.6, 1.4, DOOR[2] - 2.8], look: [DOOR[0], 1.5, DOOR[2]], fov: 54, roll: 0 };
+    case 10: return { pos: [DOOR[0] - 0.7, 1.7, DOOR[2] - 4.1], look: [DOOR[0], 1.75, DOOR[2] - 0.3], fov: 54, roll: 0 };
     case 11: return { pos: [DOOR[0] - 1.9, 0.9, DOOR[2] - 2.6], look: [DOOR[0] - 0.3, 0.8, DOOR[2] - 1.0], fov: 54, roll: 0 };
     case 12: return { pos: [RX + 0.6, 1.8, RZ + 2.6], look: [RX - 2.4, 1.7, RZ - 0.3], fov: 58, roll: 0 };
     case 13: return { pos: [RX + 2.6, 1.9, RZ + 2.7], look: [RX + 0.4, 0.5, RZ + 0.7], fov: 54, roll: 0 };
