@@ -81,7 +81,7 @@ const camP = (id: number, k: number, f: number, t: number): Cam => {
     case 13: return { pos: [RX - 1.3, 1.8, RZ + 3.0], look: [RX + 1.2, 0.6, RZ + 1.2], fov: 56, roll: 0 };
     case 14: return { pos: [5.5, 1.6, -2.4], look: [0.5, 1.1, -6.4], fov: 52, roll: 0 };
     case 15: return { pos: [4.4, 1.9, -3.9], look: [0.7, 1.0, -7.9], fov: 52, roll: 0 };
-    case 17: return { pos: [RX - 0.6 - k * 0.3, 1.6, RZ + 2.2 - k * 0.5], look: [RX - 2.3, 1.6, RZ + 0.6], fov: 52, roll: 0.06 * k };
+    case 17: return { pos: [RX + 1.0 - k * 0.3, 1.8, RZ + 2.2 - k * 0.3], look: [RX - 2.6, 1.6, RZ + 1.3], fov: 58, roll: 0.06 * k };
     default: return { pos: [RX - 0.4, 1.3, RZ - 0.4 + k * 0.3], look: [RX - 1.0, 1.0, RZ + 3.4], fov: 50, roll: 0 };
   }
 };
@@ -92,5 +92,6 @@ export const camAt = (id: number, f: number): Cam => {
 export const SUN_SHOT: Record<number, { az?: number; el?: number }> = {};
 export const CLEAR_SHOTS: number[] = [];
 export const NO_FOGCARDS: number[] = [];
-export const dofAt = (_f: number) => ({ cInf: 0, focus: undefined as undefined | ((f: number) => V3) });
+/** a soft film lens: background blur on everything but the wides */
+export const dofAt = (f: number) => { const id = shotAt(f).id; return { cInf: [1, 5, 14].includes(id) ? 0 : 4, focus: undefined as undefined | ((f: number) => V3) }; };
 export const D0 = 0;

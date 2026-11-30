@@ -26,7 +26,7 @@ export const CURE_FRAMES = TOTAL;
 
 /** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
 type PostToggles = { ao: boolean; ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean; msaa: number; shadow: number };
-const toggles = (): PostToggles => ({ ink: true, lens: false, pre: true, bloom: true, grade: false, grain: false, msaa: 4, shadow: 4096, ao: true, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
+const toggles = (): PostToggles => ({ ink: false, lens: true, pre: true, bloom: true, grade: false, grain: false, msaa: 4, shadow: 4096, ao: true, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
 
 /** Bloom for emissive sources only (depth.md 6.4). Its MIP chain always starts at 540x960 (half of 1080x1920),
  *  whatever the output size, so the glow keeps the same size relative to the frame (e-fold ~30 px at 1080p,
@@ -59,8 +59,8 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }),
-    sat: new HueSaturationEffect({ saturation: 0.22 }),
-    con: new BrightnessContrastEffect({ brightness: 0.03, contrast: 0.14 }),
+    sat: new HueSaturationEffect({ saturation: 0.05 }),
+    con: new BrightnessContrastEffect({ brightness: 0.02, contrast: 0.08 }),
     vig: new VignetteEffect({ offset: 0.5, darkness: 0.3 }),
     ao: (() => { const p = new N8AOPostPass(scene, camera, 540, 960); p.configuration.aoRadius = 1.6; p.configuration.distanceFalloff = 1.0; p.configuration.intensity = 1.3; p.configuration.halfRes = true; p.configuration.denoiseSamples = 4; p.configuration.aoSamples = 10; p.configuration.gammaCorrection = false; return p; })(),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),

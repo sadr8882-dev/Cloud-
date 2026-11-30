@@ -204,11 +204,11 @@ const shots = (id: number, t: number, toCam: TC) => {
       const hit = t > 1.9, p: V3 = [RX - 2.3, 0, RZ + 0.9]; tall(hit ? "shock" : "stern", { yaw: Math.PI + 0.5, mode: hit ? "fall" : "walk", phase: t, y: 0, tilt: hit ? -25 : 0 }, p, TALL_P).nosep = true; break; }
     case 17: { // the hook: the paint can swings down the stairs into Tall
       const tt = t + 1.6, hit = tt > 1.9, p: V3 = [RX - 2.3, 0, RZ + 0.9];
-      tall(hit ? "shock" : "stern", { yaw: Math.PI + 0.5, mode: hit ? "fall" : "walk", phase: tt, tilt: hit ? -25 : 0 }, p, TALL_P).nosep = true; break;
+      tall(hit ? "shock" : "stern", { yaw: toCam(p) - 0.5, mode: hit ? "fall" : "walk", phase: tt, tilt: hit ? -25 : 0 }, p, TALL_P).nosep = true; break;
     }
     case 13: { // the heap on the floor
-      tall("dazed", { mode: "sit", y: -0.55, blink: 0.5, tilt: 12 }, [RX + 1.0, -0.55, RZ + 1.4], TALL_P).nosep = true;
-      shorty("dazed", { mode: "sit", y: -0.45, blink: 0.5, tilt: -10 }, [RX + 1.8, -0.45, RZ + 1.7], SHORTY_P).nosep = true;
+      tall("dazed", { mode: "sit", y: -0.9, blink: 0.5, tilt: 12, yaw: toCam([RX + 1.0, 0, RZ + 1.4]) }, [RX + 1.0, -0.9, RZ + 1.4], TALL_P).nosep = true;
+      shorty("dazed", { mode: "sit", y: -0.62, blink: 0.5, tilt: -10, yaw: toCam([RX + 1.8, 0, RZ + 1.7]) }, [RX + 1.8, -0.62, RZ + 1.7], SHORTY_P).nosep = true;
       leo("grin", { yaw: toCam([RX + 0.3, 0, RZ + 0.3]), prop: "clap" }, [RX + 0.3, 0, RZ + 0.3]).nosep = true; break;
     }
     case 14: { const k = smooth(t / 3.5);

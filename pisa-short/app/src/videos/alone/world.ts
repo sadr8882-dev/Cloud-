@@ -14,7 +14,7 @@ import { Pool, Actor, Fx, stage } from "./cast";
 import { Blocky } from "./blocky";
 import { FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, smooth, kindOf, shotT, HOUSE_Z, PORCH, MAILBOX, ROOM, DOOR, suvAt, vanAt, STAIR_TOP } from "./story";
 /** flat 2D cartoon characters (ink-outlined cards) instead of the blocky rigs */
-const CARD2D = true;
+const CARD2D = false;
 const bloodOn = (_g: CanvasRenderingContext2D, _a: number, _s: number) => undefined;
 export const loadKit = async (): Promise<Kit> => ({});
 

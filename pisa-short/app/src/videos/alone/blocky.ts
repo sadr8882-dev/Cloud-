@@ -10,8 +10,9 @@ import type { Outfit, Expr, FrontOpts, SideOpts } from "./toon";
 import { twoTone } from "./shade";
 
 // metres for a 1.9 m adult (scaled by the place's scale)
-const LEG = { w: 0.34, h: 0.7, d: 0.34 }, TOR = { w: 0.7, h: 0.7, d: 0.36 }, ARM = { w: 0.32, h: 0.56, d: 0.32 }, HEAD = 0.56;
-const HAND = { w: 0.26, h: 0.18, d: 0.28 };
+// softer, more natural proportions (head ~ 1/4.6 of the height, long limbs, rounded everything)
+const LEG = { w: 0.21, h: 0.86, d: 0.23 }, TOR = { w: 0.52, h: 0.64, d: 0.3 }, ARM = { w: 0.16, h: 0.7, d: 0.17 }, HEAD = 0.44;
+const HAND = { w: 0.13, h: 0.15, d: 0.11 };
 const HIP_Y = LEG.h, SH_Y = LEG.h + TOR.h - 0.06, NECK_Y = LEG.h + TOR.h;
 const INK = "#241726";
 
@@ -253,7 +254,7 @@ const faceMat = (o: Outfit, expr: Expr, lid: number, look = 0) => {
   return m;
 };
 
-const box = (w: number, h: number, d: number, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, r);
+const box = (w: number, h: number, d: number, r = 0.05) => { const m = Math.min(w, h, d) * 0.49; return new RoundedBoxGeometry(w, h, d, 5, Math.min(m, r * 1.8 + 0.02)); };
 const GEO = {
   leg: box(LEG.w, LEG.h - 0.1, LEG.d, 0.06).translate(0, -(LEG.h - 0.1) / 2, 0),
   arm: box(ARM.w, ARM.h, ARM.d, 0.07).translate(0, -ARM.h / 2 + 0.06, 0),
@@ -270,14 +271,14 @@ const GEO = {
   buckle: box(0.12, 0.08, 0.02, 0.01).translate(0, 0.045, TOR.d / 2 + 0.02),
   apron: new THREE.BoxGeometry(TOR.w * 0.78, TOR.h * 0.95 + 0.38, 0.02).translate(0, TOR.h * 0.47 - 0.19, TOR.d / 2 + 0.015),
   backpack: box(TOR.w * 0.7, TOR.h * 0.75, 0.2, 0.06).translate(0, TOR.h * 0.5, -TOR.d / 2 - 0.1),
-  head: box(HEAD, HEAD, HEAD, 0.14).translate(0, HEAD / 2 + 0.04, 0),
-  face: new THREE.PlaneGeometry(HEAD * 0.9, HEAD * 0.9).translate(0, HEAD / 2 + 0.04, HEAD / 2 + 0.003),
+  head: new THREE.SphereGeometry(HEAD * 0.56, 32, 24).scale(0.92, 1.08, 0.98).translate(0, HEAD / 2 + 0.04, 0),
+  face: new THREE.SphereGeometry(HEAD * 0.565, 32, 24, Math.PI * 0.18, Math.PI * 0.64, Math.PI * 0.2, Math.PI * 0.6).scale(0.92, 1.08, 0.98).translate(0, HEAD / 2 + 0.04, 0),
   nose: box(0.1, 0.11, 0.09, 0.04).translate(0, HEAD * 0.43, HEAD / 2 + 0.035),
   bignose: new THREE.SphereGeometry(0.075, 16, 12).translate(0, HEAD * 0.42, HEAD / 2 + 0.06),
   earL: box(0.07, 0.15, 0.12, 0.03).translate(-HEAD / 2 - 0.02, HEAD * 0.5, 0),
   earR: box(0.07, 0.15, 0.12, 0.03).translate(HEAD / 2 + 0.02, HEAD * 0.5, 0),
-  hair: box(HEAD + 0.06, HEAD * 0.32, HEAD + 0.06, 0.08).translate(0, HEAD + 0.02, -0.01),
-  fringe: box(HEAD * 0.7, HEAD * 0.14, 0.1, 0.04).rotateZ(-0.18).translate(0.06, HEAD * 0.86, HEAD / 2 + 0.02),
+  hair: new THREE.SphereGeometry(HEAD * 0.6, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.45).scale(0.94, 1.08, 1.02).translate(0, HEAD / 2 + 0.04, -0.01),
+  fringe: box(HEAD * 0.62, HEAD * 0.12, 0.08, 0.04).rotateZ(-0.22).rotateX(-0.35).translate(0.05, HEAD * 0.92, HEAD * 0.4),
   sideL: box(0.09, HEAD * 0.45, HEAD * 0.7, 0.03).translate(-HEAD / 2 - 0.03, HEAD * 0.72, -0.05),
   sideR: box(0.09, HEAD * 0.45, HEAD * 0.7, 0.03).translate(HEAD / 2 + 0.03, HEAD * 0.72, -0.05),
   curl: new THREE.SphereGeometry(0.12, 12, 10),
@@ -300,7 +301,7 @@ const GEO = {
   bun: new THREE.SphereGeometry(0.13, 14, 10).translate(0, HEAD + 0.18, -0.12),
   pigL: new THREE.SphereGeometry(0.11, 12, 10).translate(-HEAD / 2 - 0.1, HEAD * 0.6, -0.05),
   pigR: new THREE.SphereGeometry(0.11, 12, 10).translate(HEAD / 2 + 0.1, HEAD * 0.6, -0.05),
-  cap: box(HEAD + 0.05, HEAD * 0.26, HEAD + 0.05, 0.08).translate(0, HEAD + 0.06, 0),
+  cap: new THREE.SphereGeometry(HEAD * 0.62, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42).scale(0.95, 1.1, 1.02).translate(0, HEAD / 2 + 0.05, 0),
   brim: box(HEAD * 0.9, 0.05, HEAD * 0.45, 0.02).translate(0, HEAD - 0.04, HEAD * 0.55),
   brimBack: box(HEAD * 0.9, 0.05, HEAD * 0.45, 0.02).translate(0, HEAD - 0.04, -HEAD * 0.55),
   bonnet: box(HEAD + 0.14, HEAD + 0.12, HEAD * 0.75, 0.12).translate(0, HEAD / 2 + 0.08, -HEAD * 0.2),
