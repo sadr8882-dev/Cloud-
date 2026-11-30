@@ -5,7 +5,7 @@
 <style>
 /* VOICE occasion, playful: an animation studio model sheet for a comedy hero
    IDEA the 3D character turnaround pinned on a studio wall: grid paper, the model, notes
-   PICTURE Jake as a live 3D model you can spin, in cartoon or blocky style, with shaders on or off
+   PICTURE Jake as a live blocky 3D model you can spin, with shaders on or off
    COLOUR white grid paper, ink, navy hoodie leads, denim blue supports, red accent
    TYPE Baloo 2 + Nunito
    LAYOUT laptop: model left 55%, style, emotions and passport right; phone: title, model, controls, passport */
@@ -76,8 +76,6 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 
     <div class="side">
       <div class="panel">
-        <h3>Стиль модели</h3>
-        <div class="seg" id="style"><button type="button" data-v="cartoon">Мультяшный</button><button type="button" data-v="blocky">Блочный</button></div>
         <h3>Шейдеры</h3>
         <div class="seg" id="fx"><button type="button" data-v="on">Включены</button><button type="button" data-v="off">Выключены</button></div>
         <h3>Второй персонаж</h3>
@@ -177,8 +175,8 @@ const lines={
   oops:{label:"Ой!",say:"«Ой. Ой-ой. Ой-ой-ой!»"},
   confused:{label:"Растерянность",say:"«Подождите… а это куда вставлять?»"}
 };
-const state={style:'cartoon',fx:'on',face:'calm',girl:'off'};
-const emo=document.getElementById('emo'),say=document.getElementById('say'),styleEl=document.getElementById('style'),fxEl=document.getElementById('fx'),girlEl=document.getElementById('girl');
+const state={style:'blocky',fx:'on',face:'calm',girl:'off'};
+const emo=document.getElementById('emo'),say=document.getElementById('say'),fxEl=document.getElementById('fx'),girlEl=document.getElementById('girl');
 emo.innerHTML=Object.entries(lines).map(([k,f])=>`<button type="button" data-v="${k}">${f.label}</button>`).join('');
 const press=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 const sw=[["#1f2f5a","Худи","тёмно-синий"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белые"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#1c1c22","Волосы","чёрные"]];
@@ -186,9 +184,8 @@ document.getElementById('sw').innerHTML=sw.map(([c,n,d])=>`<div class="chip"><i 
 const views=[["Спереди",0],["3/4",-0.6],["Сбоку",-Math.PI/2],["Сзади",Math.PI]];
 const vEl=document.getElementById('views');
 vEl.innerHTML=views.map(([n],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}">${n}</button>`).join('');
-const sync=()=>{press(styleEl,state.style);press(fxEl,state.fx);press(girlEl,state.girl);press(emo,state.face);say.textContent=lines[state.face].say};
+const sync=()=>{press(fxEl,state.fx);press(girlEl,state.girl);press(emo,state.face);say.textContent=lines[state.face].say};
 let rebuild=()=>{},refaceFn=()=>{},showPair=()=>{};
-styleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.style=b.dataset.v;sync();rebuild()}});
 fxEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.fx=b.dataset.v;sync();rebuild()}});
 girlEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.girl=b.dataset.v;sync();showPair()}});
 emo.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.face=b.dataset.v;sync();refaceFn()}});
@@ -269,50 +266,9 @@ const hairClumps=(c,R,{n=120,w=.085,seg=8,fr=1.27,cap=1.2,pw=1,sl=.85})=>{seed=2
 };
 // sculpted hair model (CC BY 4.0, slowpoly on Sketchfab); procedural strands while it loads
 let hairGeo=null;
-const HF={cartoon:{w:1.3,k:.88,top:4.3,z:-.02,ry:0},blocky:{w:1.78,k:.7,top:4.64,z:-.02,ry:0}};
+const HF={blocky:{w:1.78,k:.7,top:4.64,z:-.02,ry:0}};
 const placeHair=f=>{const bb=hairGeo.boundingBox,sx=f.w/(bb.max.x-bb.min.x);P(hairGeo,C.hair,{y:f.top,z:f.z,ry:f.ry,s:[sx,sx*f.k,sx],olm:OLh,rs:false})};
-const hairCartoon=()=>hairGeo?(P(Sph(.575,0,1.3),C.hair,{y:3.56,s:[.97,.97,.99],olm:OLh}),placeHair(HF.cartoon)):hairClumps(V(0,3.5,0),V(.54,.6,.54),{w:.095,n:130,fr:1.19});
 const hairBlocky=()=>hairGeo?(P(Sph(.63,0,1.25),C.hair,{y:3.96,s:[1,.5,1],olm:OLh}),placeHair(HF.blocky)):hairClumps(V(0,3.64,0),V(.72,.64,.72),{n:110,w:.12,seg:4,fr:1.3,pw:.6,sl:.6});
-
-// ---------- cartoon model ----------
-const cartoon=()=>{
-  for(const s of [-1,1]){const x=s*.26;
-    P(Cap(.21,1.15),C.jeans,{x,y:1.0});
-    P(Tor(.205,.06),C.jeansL,{x,y:.42,rx:Math.PI/2});
-    P(Cap(.2,.46),C.sole,{x,y:.06,z:.12,rx:Math.PI/2,s:[1.1,1,.32]});
-    P(Cap(.18,.42),C.white,{x,y:.16,z:.1,rx:Math.PI/2,s:[1,1,.72]});
-    P(Sph(.07),C.red,{x,y:.22,z:-.2,s:[1.3,1,.6]});
-    P(Cap(.07,.1),C.white,{x,y:.27,z:.2,rx:-1.1,s:[1,1,.6]})}
-  const lace=new T.CatmullRomCurve3([[-.26,.3,.26],[-.32,.18,.42],[-.38,.03,.6],[-.66,.025,.72],[-.9,.025,.52],[-1.08,.025,.62]].map(a=>new T.Vector3(...a)));
-  P(new T.TubeGeometry(lace,60,.03,8),C.white);
-  const prof=[[0,0],[.44,0],[.49,.05],[.52,.35],[.53,.8],[.5,1.08],[.41,1.28],[.22,1.4],[0,1.43]].map(([r,y])=>new T.Vector2(r,y));
-  P(new T.LatheGeometry(prof,40),C.hood,{y:1.58,s:[1.1,1,.74]});
-  P(Tor(.48,.07),C.hoodD,{y:1.62,rx:Math.PI/2,s:[1.1,.74,1]});
-  P(Cap(.13,.42),C.hoodD,{y:1.98,z:.37,rz:Math.PI/2,s:[1,1,.35]});
-  P(Tor(.3,.13),C.hoodD,{y:3.0,z:-.1,rx:Math.PI/2-.35,s:[1.15,1,1]});
-  P(Cap(.02,.34),C.white,{x:-.1,y:2.66,z:.39,rx:.25});P(Cap(.02,.5),C.white,{x:.1,y:2.58,z:.4,rx:.2});
-  const arm=(s,srx,srz,erx)=>{const sh=new T.Group();sh.position.set(s*.6,2.8,0);sh.rotation.set(srx,0,srz);fig.add(sh);
-    P(Cap(.18,.5),C.hood,{y:-.32},sh);
-    const el=new T.Group();el.position.y=-.66;el.rotation.x=erx;sh.add(el);
-    P(Cap(.16,.42),C.hood,{y:-.27},el);P(Tor(.13,.05),C.hoodD,{y:-.55,rx:Math.PI/2},el);
-    P(Sph(.13),C.skin,{y:-.68,s:[.95,1.05,.9]},el)};
-  arm(-1,-.05,-.12,-.3);arm(1,-.05,.12,-.3);
-  P(Cap(.15,.2),C.skin,{y:3.02});
-  P(Sph(.55),C.skin,{y:3.5,s:[.95,1.05,.95]});
-  for(const s of [-1,1])P(Sph(.11),C.skin,{x:s*.52,y:3.47,s:[.55,1,.8]});
-  P(Sph(.075),C.skin,{y:3.4,z:.52,s:[1,1,.9]});
-  hairCartoon();
-};
-const EY=3.5,EX=.19,EZ=.455;
-const cartoonFace=k=>{
-  const eye=(s,{big=1,px=0,py=0,pr=.055}={})=>{P(Sph(.1),C.eye,{x:s*EX,y:EY,z:EZ,s:[big,1.15*big,.5]},face);P(Sph(pr),C.ink,{x:s*EX+px,y:EY+py,z:EZ+.05,s:[1,1,.5],ol:false},face);P(Sph(.018),C.eye,{x:s*EX+px+.02,y:EY+py+.03,z:EZ+.08,ol:false},face)};
-  const brow=(s,y,rz)=>P(Cap(.028,.14),C.hair,{x:s*EX,y,z:.49,rz:Math.PI/2+rz},face);
-  const arc=(a,x,y,r,t,c,rz)=>P(Tor(r,t,a),c,{x,y,z:.48,rz,rx:.25},face);
-  ({calm(){eye(-1);eye(1);brow(-1,3.67,-.08);brow(1,3.67,.08);arc(Math.PI*.6,0,3.32,.1,.022,C.ink,Math.PI*1.2)},
-    smile(){eye(-1);eye(1);brow(-1,3.68,-.15);brow(1,3.68,.15);P(Sph(.15,Math.PI/2,Math.PI/2),C.mouth,{y:3.29,z:.47,rx:.3,s:[1,1,.35]},face);P(Sph(.06),C.tongue,{y:3.2,z:.49,s:[1.3,.6,.4],ol:false},face)},
-    oops(){eye(-1,{big:1.2,pr:.03});eye(1,{big:1.2,pr:.03});brow(-1,3.74,-.3);brow(1,3.74,.3);P(Tor(.06,.025),C.mouth,{y:3.27,z:.48,rx:.3},face);P(Sph(.06),C.ink,{y:3.27,z:.465,s:[1,1.2,.4],ol:false},face);P(Sph(.06),C.drop,{x:.5,y:3.72,z:.18,s:[.8,1.3,.8]},face)},
-    confused(){eye(-1,{px:-.02,py:.02});eye(1,{px:-.02,py:.02});brow(-1,3.72,-.3);brow(1,3.64,-.1);P(Cap(.022,.14),C.mouth,{x:.04,y:3.3,z:.49,rz:Math.PI/2-.25},face)}})[k]();
-};
 
 // ---------- blocky model ----------
 const blocky=()=>{
@@ -356,20 +312,20 @@ const blockyFace=k=>{
 };
 
 const dispose=o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material.map)n.material.map.dispose()});
-refaceFn=()=>{dispose(face);fig.remove(face);face=new T.Group();fig.add(face);(state.style==='blocky'?blockyFace:cartoonFace)(state.face)};
+refaceFn=()=>{dispose(face);fig.remove(face);face=new T.Group();fig.add(face);blockyFace(state.face)};
 rebuild=()=>{dispose(fig);root.remove(fig);Object.values(mats).forEach(m=>m.dispose());mats={};
   const fx=state.fx==='on';
   renderer.shadowMap.enabled=fx;renderer.toneMapping=fx?T.ACESFilmicToneMapping:T.NoToneMapping;renderer.toneMappingExposure=1.05;
   scene.environment=fx?envMap:null;
   amb.intensity=fx?0:.5;hemi.intensity=fx?.55:0;key.intensity=fx?1.9:.75;key.castShadow=fx;rim.intensity=fx?1.1:0;
   blob.visible=!fx;floor.visible=fx;
-  fig=new T.Group();root.add(fig);fig.position.x=state.girl==='on'?(state.style==='blocky'?-1.2:-.9):0;face=new T.Group();fig.add(face);
-  girlShadows();(state.style==='blocky'?blocky:cartoon)();fig.scale.setScalar(state.style==='blocky'?.84:1);refaceFn()};
+  fig=new T.Group();root.add(fig);fig.position.x=state.girl==='on'?-1.2:0;face=new T.Group();fig.add(face);
+  girlShadows();blocky();fig.scale.setScalar(.84);refaceFn()};
 // second character: "Crimson Confidence" (CC BY 4.0, restore50 on Sketchfab), loaded on demand
 let girlObj=null,girlLoading=false;
 const girlShadows=()=>{if(girlObj)girlObj.traverse(n=>{if(n.isMesh){n.castShadow=state.fx==='on';n.receiveShadow=state.fx==='on'}})};
 const onGirl=g=>{const o=g.scene,s=4.05/1.9;o.scale.setScalar(s);o.position.set(.95,.95*s,0);o.rotation.y=-.25;girlObj=o;root.add(o);girlShadows();girlLoading=false;showPair()};
-showPair=()=>{const on=state.girl==='on';fig.position.x=on?(state.style==='blocky'?-1.2:-.9):0;if(girlObj)girlObj.visible=on;size();
+showPair=()=>{const on=state.girl==='on';fig.position.x=on?-1.2:0;if(girlObj)girlObj.visible=on;size();
   if(on&&!girlObj&&!girlLoading&&T.GLTFLoader){girlLoading=true;say.textContent='Загружаю второго персонажа…';const sc=document.createElement('script');sc.src='assets/crimson-confidence.glb.js';
     sc.onload=()=>{try{const bin=atob(window.CRIMSON_GLB_B64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);new T.GLTFLoader().parse(buf.buffer,'',g=>{onGirl(g);sync()},()=>{girlLoading=false})}catch(e){girlLoading=false}};
     sc.onerror=()=>{girlLoading=false;say.textContent='Не удалось загрузить второго персонажа.'};document.head.appendChild(sc)}};
