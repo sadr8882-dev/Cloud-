@@ -13,6 +13,8 @@ import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Blocky } from "./blocky";
 import { FPS, SHOTS, camAt, ShotDef, V3, SUN_SHOT, CLEAR_SHOTS, INTERIOR, smooth, kindOf, shotT, HOUSE_Z, PORCH, MAILBOX, ROOM, DOOR, suvAt, vanAt, STAIR_TOP } from "./story";
+/** flat 2D cartoon characters (ink-outlined cards) instead of the blocky rigs */
+const CARD2D = true;
 const bloodOn = (_g: CanvasRenderingContext2D, _a: number, _s: number) => undefined;
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -353,8 +355,8 @@ export class World {
     if (id === 7 || (id === 10 && st0 < 1.0)) this.bucket.position.set(DOOR[0] - 0.4, 2.42, DOOR[2] - 0.1);
     else if (id === 10) { const k = smooth((st0 - 1.0) / 0.3); const head = 2.35 * 1.1 - 0.35; this.bucket.position.set(DOOR[0] - 0.4 * (1 - k), 2.42 + (head - 2.42) * k, DOOR[2] - 0.1 - 0.7 * k); this.bucket.rotation.x = Math.PI * k; }
     else { this.bucket.position.set(ROOM[0] + 1.3, 0.18, ROOM[2] + 1.2); this.bucket.rotation.z = 1.4; }
-    this.can.visible = this.rope.visible = id === 12;
-    if (id === 12) { const piv = V(ROOM[0] - 2.4, 3.15, ROOM[2] - 0.2), a = -1.2 + 1.8 * smooth((st0 - 0.6) / 1.3), len = 1.6; const p = V(piv.x, piv.y - len * Math.cos(a), piv.z + len * Math.sin(a)) ; this.can.position.copy(p);
+    const can = id === 12 || id === 17; this.can.visible = this.rope.visible = can;
+    if (can) { const piv = V(ROOM[0] - 2.4, 3.15, ROOM[2] - 0.2), a = -1.2 + 1.8 * smooth(((id === 17 ? st0 + 1.6 : st0) - 0.6) / 1.3), len = 1.6; const p = V(piv.x, piv.y - len * Math.cos(a), piv.z + len * Math.sin(a)) ; this.can.position.copy(p);
       this.rope.position.copy(piv).add(p).multiplyScalar(0.5); this.rope.scale.set(1, len, 1); this.rope.quaternion.setFromUnitVectors(V(0, 1, 0), piv.clone().sub(p).normalize()); }
     this.pizza.visible = id <= 4;
     // ---- cast ----
@@ -365,7 +367,7 @@ export class World {
     for (const q of st.places) {
       const sc2 = q.scale ?? 1;
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(q.x, q.y + 1.1 * sc2, q.z), 3.5 * Math.max(sc2, 0.3)))) continue;
-      if (q.rig) {
+      if (q.rig && !CARD2D) {
         while (this.rigs.length <= ri) this.rigs.push(new Blocky(this.root));
         const r = this.rigs[ri++];
         r.set(q.rig, t);

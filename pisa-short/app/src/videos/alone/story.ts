@@ -31,12 +31,14 @@ export type Light = "day" | "golden" | "night";
 export type ShotDef = { id: number; a: number; b: number; light: Light; party: boolean };
 export type Kind = "extD" | "extN" | "int";
 const F = (x: number) => Math.round(x * FPS);
-const CUTS = Array.from({ length: 16 }, (_, i) => i * 4);
-export const KIND: Kind[] = ["extD", "int", "int", "int", "extN", "int", "int", "extN", "extN", "int", "int", "int", "int", "extN", "extD", "int"];
-export const DURS = { 1: 1920, 2: 1920 } as const;
+/** a 3 s hook first (shot 17: the paint can swinging into Tall, a flash), then shots 1-16, 4 s each */
+export const HOOK = 3;
+const CUTS = [...Array.from({ length: 16 }, (_, i) => HOOK + i * 4), 0];
+export const KIND: Kind[] = ["extD", "int", "int", "int", "extN", "int", "int", "extN", "extN", "int", "int", "int", "int", "extN", "extD", "int", "int"];
+export const DURS = { 1: 2010, 2: 2010 } as const;
 export const TOTAL = DURS[PART];
-export const SHOTS: ShotDef[] = CUTS.map((c, i) => ({ id: i + 1, a: F(c), b: i + 1 < CUTS.length ? F(CUTS[i + 1]) : TOTAL, light: KIND[i] === "extD" ? "day" : "night", party: false }));
-export const FLASH_AT = -100;
+export const SHOTS: ShotDef[] = CUTS.map((c, i) => ({ id: i + 1, a: F(c), b: i === 16 ? F(HOOK) : i === 15 ? TOTAL : F(CUTS[i + 1]), light: KIND[i] === "extD" ? "day" : "night", party: false }));
+export const FLASH_AT = F(HOOK) - 2;
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
 export const kindOf = (id: number) => KIND[id - 1];
@@ -71,14 +73,15 @@ const camP = (id: number, k: number, f: number, t: number): Cam => {
     case 5: return { pos: [6, 1.5, 3.8], look: [-3 + 2 * k, 1.1, -2], fov: 50, roll: 0 };
     case 6: return { pos: [RX - 0.1, 1.5, RZ + 0.4], look: [RX - 1.0, 1.25, RZ + 2.8], fov: 54, roll: 0 };
     case 7: return { pos: [RX - 0.6, 1.9, RZ - 0.2 + k * 0.3], look: [RX + 1.4, 0.9, RZ + 3.0], fov: 56, roll: 0 };
-    case 8: return { pos: [2.6, 1.4, -6.4], look: [0, 0.6, -9.2], fov: 50, roll: 0 };
-    case 9: { const j = shake(f, t > 1.0 ? 1.4 * Math.exp(-(t - 1.0) * 2) : 0); return { pos: [3.2 + j, 1.8 + j, -5.6], look: [0.2, 0.7, -8.4], fov: 52, roll: j * 0.03 }; }
+    case 8: return { pos: [1.5, 1.45, -7.4], look: [0.2, 1.05, -9.7], fov: 48, roll: 0 };
+    case 9: { const j = shake(f, t > 1.0 ? 1.4 * Math.exp(-(t - 1.0) * 2) : 0); return { pos: [2.1 + j, 1.4 + j, -6.6], look: [0.1, 0.75, -8.5], fov: 50, roll: j * 0.03 }; }
     case 10: return { pos: [DOOR[0] - 0.7, 1.7, DOOR[2] - 4.1], look: [DOOR[0], 1.75, DOOR[2] - 0.3], fov: 54, roll: 0 };
     case 11: return { pos: [DOOR[0] - 1.9, 0.9, DOOR[2] - 2.6], look: [DOOR[0] - 0.3, 0.8, DOOR[2] - 1.0], fov: 54, roll: 0 };
     case 12: return { pos: [RX + 0.6, 1.8, RZ + 2.6], look: [RX - 2.4, 1.7, RZ - 0.3], fov: 58, roll: 0 };
-    case 13: return { pos: [RX + 2.6, 1.9, RZ + 2.7], look: [RX + 0.4, 0.5, RZ + 0.7], fov: 54, roll: 0 };
+    case 13: return { pos: [RX - 1.3, 1.8, RZ + 3.0], look: [RX + 1.2, 0.6, RZ + 1.2], fov: 56, roll: 0 };
     case 14: return { pos: [5.5, 1.6, -2.4], look: [0.5, 1.1, -6.4], fov: 52, roll: 0 };
     case 15: return { pos: [4.4, 1.9, -3.9], look: [0.7, 1.0, -7.9], fov: 52, roll: 0 };
+    case 17: return { pos: [RX - 0.6 - k * 0.3, 1.6, RZ + 2.2 - k * 0.5], look: [RX - 2.3, 1.6, RZ + 0.6], fov: 52, roll: 0.06 * k };
     default: return { pos: [RX - 0.4, 1.3, RZ - 0.4 + k * 0.3], look: [RX - 1.0, 1.0, RZ + 3.4], fov: 50, roll: 0 };
   }
 };

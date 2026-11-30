@@ -194,7 +194,7 @@ const shots = (id: number, t: number, toCam: TC) => {
     case 9: { // Shorty up the path, onto the ice: feet out, flat on his back; Tall behind, wincing
       const k = clamp01(t / 1.0), p: V3 = [0.1, 0, -6.6 - 2.2 * k];
       if (t < 1.0) shorty("smile", { mode: "walk", phase: t * 1.8, yaw: Math.PI }, p).nosep = true;
-      else shorty("shock", { mode: t < 1.3 ? "fall" : "lie", yaw: Math.PI, y: 0.25, blink: 0, tilt: 20 }, [0.1, 0.25, -8.6]).nosep = true;
+      else shorty("shock", { yaw: Math.PI, y: 0.3, blink: 0, roll: -1.45 * smooth((t - 1.0) / 0.25), prop: "holdup" }, [0.7, 0.3, -8.4]).nosep = true;
       tall(t < 1.1 ? "grin" : "shock", { yaw: Math.PI + 0.3, mode: t < 1 ? "walk" : "stand", phase: t * 1.4 }, [-1.4, 0, -6.6 - 0.6 * k]).nosep = true;
       break;
     }
@@ -202,10 +202,14 @@ const shots = (id: number, t: number, toCam: TC) => {
     case 11: { const p: V3 = [DOOR[0] - 0.3, 0, DOOR[2] - 1.0], hop = t > 0.6 ? Math.abs(Math.sin(t * 6)) * 0.35 : 0; shorty(t < 0.6 ? "smile" : "shout", { yaw: toCam(p), prop: t > 0.6 ? "holdup" : null, y: hop, mode: hop > 0.15 ? "fall" : "stand", tilt: 15 * Math.sin(t * 6) }, [p[0], hop, p[2]]).nosep = true; break; }
     case 12: { leo("grin", { yaw: Math.PI * 0.9, prop: "pull", y: STAIR_TOP[1] }, STAIR_TOP).nosep = true;
       const hit = t > 1.9, p: V3 = [RX - 2.3, 0, RZ + 0.9]; tall(hit ? "shock" : "stern", { yaw: Math.PI + 0.5, mode: hit ? "fall" : "walk", phase: t, y: 0, tilt: hit ? -25 : 0 }, p, TALL_P).nosep = true; break; }
+    case 17: { // the hook: the paint can swings down the stairs into Tall
+      const tt = t + 1.6, hit = tt > 1.9, p: V3 = [RX - 2.3, 0, RZ + 0.9];
+      tall(hit ? "shock" : "stern", { yaw: Math.PI + 0.5, mode: hit ? "fall" : "walk", phase: tt, tilt: hit ? -25 : 0 }, p, TALL_P).nosep = true; break;
+    }
     case 13: { // the heap on the floor
-      tall("dazed", { mode: "lie", yaw: 0.6, y: 0.2, blink: 0.5 }, [RX + 0.4, 0.2, RZ + 0.4], TALL_P).nosep = true;
-      shorty("dazed", { mode: "lie", yaw: -1.1, y: 0.42, blink: 0.5 }, [RX + 0.8, 0.42, RZ + 0.9], SHORTY_P).nosep = true;
-      leo("grin", { yaw: toCam([RX - 0.6, 0, RZ + 1.3]), prop: "clap" }, [RX - 0.6, 0, RZ + 1.3]).nosep = true; break;
+      tall("dazed", { mode: "sit", y: -0.55, blink: 0.5, tilt: 12 }, [RX + 1.0, -0.55, RZ + 1.4], TALL_P).nosep = true;
+      shorty("dazed", { mode: "sit", y: -0.45, blink: 0.5, tilt: -10 }, [RX + 1.8, -0.45, RZ + 1.7], SHORTY_P).nosep = true;
+      leo("grin", { yaw: toCam([RX + 0.3, 0, RZ + 0.3]), prop: "clap" }, [RX + 0.3, 0, RZ + 0.3]).nosep = true; break;
     }
     case 14: { const k = smooth(t / 3.5);
       put(4, COP, [1.6, 0, -6.2 + 2.2 * k], 1, "stern", { mode: "walk", phase: t * 1.3, yaw: 0 }).nosep = true;
