@@ -98,7 +98,7 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
       <div class="panel">
         <h3>Узнаваемые детали</h3>
         <ul class="notes">
-          <li><i style="background:#5b3920"></i><span>Обычная короткая стрижка с аккуратной чёлкой</span></li>
+          <li><i style="background:#1c1c22"></i><span>Лохматая аниме-стрижка: рваная чёлка на глаза, острые пряди во все стороны</span></li>
           <li><i style="background:#1f2f5a"></i><span>Тёмно-синее оверсайз-худи, шнурки капюшона разной длины</span></li>
           <li><i style="background:#6f93c9"></i><span>Светлые прямые джинсы с подворотами</span></li>
           <li><i style="background:#f7f7f5"></i><span>Белые кроссовки. Шнурок на левом вечно развязан, отсюда половина гэгов</span></li>
@@ -164,7 +164,7 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 <script>
 {
 const sheet=document.getElementById('sheet');
-const C={skin:0xf1bf96,hair:0x5b3920,hairL:0x7d5434,fade:0x6e4f3c,hood:0x1f2f5a,hoodD:0x16223f,jeans:0x6f93c9,jeansL:0x9db8e0,white:0xf7f7f5,sole:0xd9d9d6,red:0xe5322d,ink:0x1b1b1f,mouth:0x8e1f24,tongue:0xff7b84,eye:0xffffff,drop:0x8fd3ff};
+const C={skin:0xf1bf96,hair:0x1c1c22,hairL:0x2f3140,fade:0x6e4f3c,hood:0x1f2f5a,hoodD:0x16223f,jeans:0x6f93c9,jeansL:0x9db8e0,white:0xf7f7f5,sole:0xd9d9d6,red:0xe5322d,ink:0x1b1b1f,mouth:0x8e1f24,tongue:0xff7b84,eye:0xffffff,drop:0x8fd3ff};
 const lines={
   calm:{label:"Спокойствие",say:"«Так, спокойно. Ничего страшного не случилось… пока.»"},
   smile:{label:"Улыбка",say:"«Задумано было не так, но так даже лучше!»"},
@@ -175,7 +175,7 @@ const state={style:'cartoon',fx:'on',face:'calm'};
 const emo=document.getElementById('emo'),say=document.getElementById('say'),styleEl=document.getElementById('style'),fxEl=document.getElementById('fx');
 emo.innerHTML=Object.entries(lines).map(([k,f])=>`<button type="button" data-v="${k}">${f.label}</button>`).join('');
 const press=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
-const sw=[["#1f2f5a","Худи","тёмно-синий"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белые"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#5b3920","Волосы","тёплый каштан"]];
+const sw=[["#1f2f5a","Худи","тёмно-синий"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белые"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#1c1c22","Волосы","чёрные"]];
 document.getElementById('sw').innerHTML=sw.map(([c,n,d])=>`<div class="chip"><i style="background:${c}"></i><span><b>${n}</b>${c} · ${d}</span></div>`).join('');
 const views=[["Спереди",0],["3/4",-0.6],["Сбоку",-Math.PI/2],["Сзади",Math.PI]];
 const vEl=document.getElementById('views');
@@ -239,19 +239,27 @@ const blob=new T.Mesh(new T.CircleGeometry(1.15,40),new T.MeshBasicMaterial({col
 const floor=new T.Mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({opacity:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;root.add(floor);
 
 
-// short classic haircut: smooth top, soft fringe
+// shaggy anime haircut: pointed strands all around, fringe over the eyes
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const V=(x,y,z)=>new T.Vector3(x,y,z),Z=V(0,0,1);
-const hairCartoon=()=>{
-  P(new T.SphereGeometry(.565,40,16,Math.PI/2+1.1,Math.PI*2-2.2,.8,.85),C.hair,{y:3.5,s:[.97,1.06,.97]});
-  P(Sph(.58,0,1.25),C.hair,{y:3.58,rx:.05,s:[.98,.88,1]});
-  P(Sph(.26),C.hair,{x:-.05,y:3.86,z:.3,rx:-.1,rz:.1,s:[1.45,.36,.62]});
+const strand=(b,d,len,r,c,seg=12)=>{d=d.clone().normalize();const m=P(new T.ConeGeometry(r,len,seg),c,{x:b.x+d.x*len/2,y:b.y+d.y*len/2,z:b.z+d.z*len/2});m.quaternion.setFromUnitVectors(V(0,1,0),d);return m};
+const hairCartoon=()=>{seed=5;
+  P(Sph(.6,0,1.5),C.hair,{y:3.55,s:[1.02,.94,1.04]});
+  for(const [y,len,n,off] of [[3.8,.5,14,0],[4.0,.4,12,.2]]){
+    for(let i=0;i<n;i++){const a=.9+off+(i/(n-1))*(Math.PI*2-1.8),sx=Math.sin(a),sz=Math.cos(a);
+      strand(V(sx*.5,y,sz*.5),V(sx*.28,-1,sz*.28),len*(sz<-.5?1.2:1)+rnd()*.08,.16,i%3?C.hair:C.hairL)}}
+  for(let i=0;i<7;i++){const x=-.36+i*.12;strand(V(x,4.0,Math.sqrt(.26-x*x)*.92),V(x*.4+(rnd()-.5)*.3,-1,.3),.34+rnd()*.06,.11,i%2?C.hairL:C.hair)}
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+rnd();strand(V(Math.sin(a)*.3,4.0,Math.cos(a)*.3-.05),V(Math.sin(a),.45,Math.cos(a)*.8+.3),.26+rnd()*.06,.14,C.hair)}
 };
-const hairBlocky=()=>{
-  B(1.26,.3,1.26,C.hair,{y:4.2});
-  B(1.26,.62,.3,C.hair,{y:3.95,z:-.5});
-  for(const s of [-1,1])B(.12,.4,1.0,C.hair,{r:.04,x:s*.6,y:3.98,z:-.1});
-  B(1.24,.2,.24,C.hair,{r:.05,y:4.06,z:.52,rz:-.06});
+const hairBlocky=()=>{seed=9;
+  B(1.22,.3,1.22,C.hair,{y:4.24});
+  B(1.3,.72,.32,C.hair,{y:3.92,z:-.5});
+  for(const s of [-1,1])B(.16,.5,1.1,C.hair,{r:.04,x:s*.62,y:3.98,z:-.06});
+  for(let i=0;i<6;i++){const x=-.5+i*.2;strand(V(x,4.36,.56),V((rnd()-.5)*.4,-1,.32),.55+rnd()*.08,.14,i%2?C.hairL:C.hair,4)}
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;strand(V(Math.sin(a)*.45,4.42,Math.cos(a)*.45),V(Math.sin(a)*.7,.25,Math.cos(a)*.7),.4,.17,i%2?C.hairL:C.hair,4)}
+  for(const s of [-1,1])for(let i=0;i<4;i++){const z=.3-i*.28;strand(V(s*.66,4.1,z),V(s*.5,-1,-.1),.5+rnd()*.12,.14,C.hair,4)}
+  for(let i=0;i<5;i++){const x=-.5+i*.25;strand(V(x,4.0,-.64),V((rnd()-.5)*.3,-1,-.4),.5+rnd()*.15,.15,C.hair,4)}
+  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4;strand(V(Math.sin(a)*.2,4.36,Math.cos(a)*.2-.1),V(Math.sin(a),.7,Math.cos(a)-.3),.3,.15,C.hair,4)}
 };
 
 // ---------- cartoon model ----------
