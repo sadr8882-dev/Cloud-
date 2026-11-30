@@ -132,6 +132,7 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
   <h2>Палитра</h2>
   <div class="sw" id="sw"></div>
   <p class="foot">С шейдерами: мягкие тени, отражения окружения и кинематографичная цветокоррекция. Без шейдеров: плоский тун-шейдинг с чёрным контуром.</p>
+  <p class="foot">Модель причёски: <a href="https://sketchfab.com/3d-models/anime-style-short-hair-c396587aee6a4e63a6476c1400b613eb">«anime style short hair»</a>, автор slowpoly (setiawan.sigit1234), лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Цвет и масштаб изменены.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -160,7 +161,8 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
   </div>
 </div></section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const sheet=document.getElementById('sheet');
@@ -260,8 +262,12 @@ const hairClumps=(c,R,{n=120,w=.085,seg=8,fr=1.27,cap=1.2,pw=1,sl=.85})=>{seed=2
   for(let i=0;i<3;i++){const a=Math.PI+(rnd()-.5)*1.2,p0=at(.25+rnd()*.2,a,1.02),u=V(Math.sin(a)*.6,1,Math.cos(a)*.6).normalize();
     P(clumpGeo([p0,p0.clone().add(u.clone().multiplyScalar(.1)),p0.clone().add(u.clone().multiplyScalar(.2)).add(V(0,-.02,0)),p0.clone().add(u.clone().multiplyScalar(.28)).add(V(0,-.07,0))],c,w*1.1,w*.45,seg),C.hair,{olm:OLh})}
 };
-const hairCartoon=()=>hairClumps(V(0,3.5,0),V(.54,.6,.54),{w:.095,n:130,fr:1.19});
-const hairBlocky=()=>hairClumps(V(0,3.64,0),V(.72,.64,.72),{n:110,w:.12,seg:4,fr:1.3,pw:.6,sl:.6});
+// sculpted hair model (CC BY 4.0, slowpoly on Sketchfab); procedural strands while it loads
+let hairGeo=null;
+const HF={cartoon:{w:1.3,k:.88,top:4.3,z:-.02,ry:0},blocky:{w:1.78,k:.7,top:4.64,z:-.02,ry:0}};
+const placeHair=f=>{const bb=hairGeo.boundingBox,sx=f.w/(bb.max.x-bb.min.x);P(hairGeo,C.hair,{y:f.top,z:f.z,ry:f.ry,s:[sx,sx*f.k,sx],olm:OLh,rs:false})};
+const hairCartoon=()=>hairGeo?(P(Sph(.575,0,1.3),C.hair,{y:3.56,s:[.97,.97,.99],olm:OLh}),placeHair(HF.cartoon)):hairClumps(V(0,3.5,0),V(.54,.6,.54),{w:.095,n:130,fr:1.19});
+const hairBlocky=()=>hairGeo?(P(Sph(.63,0,1.25),C.hair,{y:3.96,s:[1,.5,1],olm:OLh}),placeHair(HF.blocky)):hairClumps(V(0,3.64,0),V(.72,.64,.72),{n:110,w:.12,seg:4,fr:1.3,pw:.6,sl:.6});
 
 // ---------- cartoon model ----------
 const cartoon=()=>{
@@ -355,6 +361,9 @@ rebuild=()=>{dispose(fig);root.remove(fig);Object.values(mats).forEach(m=>m.disp
   fig=new T.Group();root.add(fig);face=new T.Group();fig.add(face);
   (state.style==='blocky'?blocky:cartoon)();fig.scale.setScalar(state.style==='blocky'?.84:1);refaceFn()};
 rebuild();
+if(T.GLTFLoader)new T.GLTFLoader().load('assets/anime-short-hair.glb',g=>{g.scene.updateMatrixWorld(true);let m;g.scene.traverse(n=>{if(n.isMesh&&!m)m=n});if(!m)return;
+  const geo=m.geometry.clone().applyMatrix4(m.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.max.y,-(b.min.z+b.max.z)/2);
+  if(!geo.attributes.normal)geo.computeVertexNormals();geo.computeBoundingBox();hairGeo=geo;rebuild()},undefined,()=>{});
 
 let rot=-.6,target=-.6,drag=null;
 vEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;target=views[b.dataset.i][1];vEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
