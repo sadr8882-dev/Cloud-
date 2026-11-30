@@ -5,11 +5,11 @@
 <style>
 /* VOICE occasion, playful: an animation studio model sheet for a comedy hero
    IDEA the 3D character turnaround pinned on a studio wall: grid paper, the model, notes
-   PICTURE Jake as a live toon-shaded 3D model you can spin, his face switching emotions
-   COLOUR white grid paper, ink, hoodie orange leads, denim blue supports, red accent
+   PICTURE Jake as a live 3D model you can spin, in cartoon or blocky style, with shaders on or off
+   COLOUR white grid paper, ink, navy hoodie leads, denim blue supports, red accent
    TYPE Baloo 2 + Nunito
-   LAYOUT laptop: model left 55%, emotions and passport right; phone: title, model, emotions, passport */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171c);--ink:light-dark(#1b1b1f,#f1f1f3);--soft:light-dark(#5b5d66,#a9abb5);--grid:light-dark(#e3ecf7,#232833);--panel:light-dark(#f6f8fb,#1d2027);--line:light-dark(#d9dee6,#2e333d);--or:#f26a1b;--bl:#4f78c4;--rd:#e5322d}
+   LAYOUT laptop: model left 55%, style, emotions and passport right; phone: title, model, controls, passport */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171c);--ink:light-dark(#1b1b1f,#f1f1f3);--soft:light-dark(#5b5d66,#a9abb5);--grid:light-dark(#e3ecf7,#232833);--panel:light-dark(#f6f8fb,#1d2027);--line:light-dark(#d9dee6,#2e333d);--nv:light-dark(#1f2f5a,#7f9be0);--bl:#4f78c4;--rd:#e5322d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -23,7 +23,7 @@ h3{font-size:20px;font-weight:600;margin-bottom:6px}
 .sub{font-size:18px;color:var(--soft);margin:6px 0 0;max-width:70ch}
 .first{display:grid;gap:28px;margin-top:22px}
 @media(min-width:900px){.first{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}}
-.sheet{position:relative;border:2px solid var(--ink);border-radius:18px;overflow:hidden;min-height:560px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;touch-action:pan-y;cursor:grab}
+.sheet{position:relative;border:2px solid var(--ink);border-radius:18px;overflow:hidden;min-height:580px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;touch-action:pan-y;cursor:grab}
 .sheet canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tag{position:absolute;left:14px;top:12px;font-weight:700;font-size:14px;background:var(--bg);border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;z-index:1}
 .views{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:1}
@@ -32,10 +32,11 @@ h3{font-size:20px;font-weight:600;margin-bottom:6px}
 .fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--soft)}
 .side{display:flex;flex-direction:column;gap:18px}
 .panel{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px}
-.emo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.emo button{font:700 16px Nunito,sans-serif;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .12s}
-.emo button:hover{transform:translateY(-2px)}
-.emo button[aria-pressed=true]{background:var(--or);color:#1b1b1f}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.seg+h3{margin-top:16px}
+.seg button{font:700 16px Nunito,sans-serif;min-height:48px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .12s}
+.seg button:hover{transform:translateY(-2px)}
+.seg button[aria-pressed=true]{background:var(--nv);border-color:var(--nv);color:var(--bg)}
 button:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
 .say{font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:600;margin:12px 0 0;min-height:2.2em;line-height:1.2}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}
@@ -44,7 +45,7 @@ ul.notes{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 ul.notes li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;margin-top:3px}
 .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
-.trait{border-top:4px solid var(--or);padding-top:12px}
+.trait{border-top:4px solid var(--nv);padding-top:12px}
 .trait:nth-child(2){border-color:var(--bl)}.trait:nth-child(3){border-color:var(--rd)}.trait:nth-child(4){border-color:var(--ink)}
 .trait p{margin:0}
 .quotes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
@@ -60,12 +61,12 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 .hook{background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px}
 .hook p{margin:0}
 .foot{color:var(--soft);font-size:14px}
-@media(prefers-reduced-motion:reduce){.emo button{transition:none}}
+@media(prefers-reduced-motion:reduce){.seg button{transition:none}}
 </style>
 
 <section class="band"><div class="wrap">
   <h1>Jake Lacey <span>Джейк Лейси</span></h1>
-  <p class="sub">Главный герой сюжетной комедии. 20 лет, самоуверенный болтун, который знает, что он в мультике: разговаривает со зрителем, спорит со сценаристом и падает с таким видом, будто так и задумано.</p>
+  <p class="sub">Главный герой сюжетной комедии. 20 лет, добрый и немного неуклюжий парень, у которого всё идёт не по плану, но в итоге как-то получается.</p>
 
   <div class="first">
     <div class="sheet" id="sheet">
@@ -75,8 +76,12 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 
     <div class="side">
       <div class="panel">
+        <h3>Стиль модели</h3>
+        <div class="seg" id="style"><button type="button" data-v="cartoon">Мультяшный</button><button type="button" data-v="blocky">Блочный</button></div>
+        <h3>Шейдеры</h3>
+        <div class="seg" id="fx"><button type="button" data-v="on">Включены</button><button type="button" data-v="off">Выключены</button></div>
         <h3>Эмоции</h3>
-        <div class="emo" id="emo"></div>
+        <div class="seg" id="emo"></div>
         <p class="say" id="say"></p>
       </div>
       <div class="panel">
@@ -84,19 +89,19 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
         <dl>
           <dt>Имя</dt><dd>Jake Lacey. Фамилия от laces, «шнурки»</dd>
           <dt>Возраст</dt><dd>20 лет</dd>
-          <dt>Занятие</dt><dd>Бариста днём, «блогер» всегда. 37 подписчиков, из них 12 — мама с разных аккаунтов</dd>
-          <dt>Суперсила</dt><dd>Знает, что он в мультике, и может поставить сцену на паузу</dd>
-          <dt>Главный враг</dt><dd>Тот, кто пишет этот сценарий</dd>
-          <dt>Самооценка</dt><dd>200%, даже лёжа лицом в торте</dd>
+          <dt>Занятие</dt><dd>Бариста в маленькой кофейне, по вечерам учится на дизайнера</dd>
+          <dt>Мечта</dt><dd>Прожить хотя бы один день без происшествий</dd>
+          <dt>Суперсила</dt><dd>Каждое падение случайно решает проблему</dd>
+          <dt>Слабость</dt><dd>Не дочитывает инструкции до конца</dd>
         </dl>
       </div>
       <div class="panel">
         <h3>Узнаваемые детали</h3>
         <ul class="notes">
-          <li><i style="background:#2b1a12"></i><span>Укладка-квифф: объём спереди, короткие виски. Поправляет её перед каждым дублем</span></li>
-          <li><i style="background:#f26a1b"></i><span>Оверсайз-худи цвета апельсина, шнурки капюшона всегда разной длины</span></li>
+          <li><i style="background:#2b1a12"></i><span>Укладка-квифф: объём спереди, короткие виски</span></li>
+          <li><i style="background:#1f2f5a"></i><span>Тёмно-синее оверсайз-худи, шнурки капюшона разной длины</span></li>
           <li><i style="background:#6f93c9"></i><span>Светлые прямые джинсы с подворотами</span></li>
-          <li><i style="background:#f7f7f5"></i><span>Белоснежные кроссовки. Шнурок на левом вечно развязан, отсюда половина гэгов</span></li>
+          <li><i style="background:#f7f7f5"></i><span>Белые кроссовки. Шнурок на левом вечно развязан, отсюда половина гэгов</span></li>
         </ul>
       </div>
     </div>
@@ -106,54 +111,52 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 <section class="band"><div class="wrap">
   <h2>Характер</h2>
   <div class="cols">
-    <div class="trait"><h3>Харизма на максимум</h3><p>Ведёт себя как звезда шоу: подмигивает, стреляет пальцами-пистолетиками, раздаёт автографы, которые никто не просил. Провал? Это был трюк.</p></div>
-    <div class="trait"><h3>Ломает четвёртую стену</h3><p>Смотрит в камеру, комментирует сюжет, просит «перемотать дубль» и жалуется зрителю на сценариста. Иногда читает субтитры вслух.</p></div>
-    <div class="trait"><h3>Язык без тормозов</h3><p>Шутит быстрее, чем думает. Сарказм — его броня. Неуклюжесть никуда не делась, но теперь каждое падение он сам и озвучивает.</p></div>
-    <div class="trait"><h3>Доброе сердце под шутками</h3><p>Делает вид, что ему всё равно, но первым бросается спасать друзей. И очень не хочет, чтобы кто-то это заметил.</p></div>
+    <div class="trait"><h3>Неуклюжий</h3><p>Спотыкается на ровном месте, проливает кофе, застревает в дверях с коробками. Одна мелочь у него запускает целую цепочку катастроф.</p></div>
+    <div class="trait"><h3>Добрый</h3><p>Первым бросается помогать, даже когда его помощь делает только хуже. Зато от чистого сердца.</p></div>
+    <div class="trait"><h3>Оптимист</h3><p>Любую неудачу считает «почти успехом». Не сдаётся и встаёт после каждого падения.</p></div>
+    <div class="trait"><h3>Скромный</h3><p>Не любит быть в центре внимания и краснеет от похвалы. Хорошие поступки делает тихо.</p></div>
   </div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
   <h2>Коронные фразы</h2>
   <div class="quotes">
-    <div class="q">«Я так и задумывал. Не верите? Перемотайте.»<small>После каждого падения, глядя прямо в камеру</small></div>
-    <div class="q">«Так, стоп. Кто писал эту сцену? Я требую нового сценариста!»<small>Когда сюжет снова против него</small></div>
-    <div class="q">«Это вырежем при монтаже. ВЫРЕЖЕМ, я сказал!»<small>После особенно позорного дубля</small></div>
-    <div class="q">«Привет, зритель. Да, ты. Не переключай, дальше будет лучше. Наверное.»<small>Фирменное начало каждой серии</small></div>
-    <div class="q">«Спокойно, у меня есть план. Ну, почти план. Ну, слово „план“ у меня есть.»<small>Перед тем как всё пойдёт не так</small></div>
-    <div class="q">«Аплодисменты можно. Нет? Ладно, сам себе похлопаю.»<small>После редкой победы</small></div>
+    <div class="q">«Так, спокойно. Ничего страшного не случилось… пока.»<small>За секунду до того, как случится</small></div>
+    <div class="q">«Ой. Ой-ой. Ой-ой-ой!»<small>Нарастающая паника, фирменный гэг</small></div>
+    <div class="q">«Я всё исправлю! Наверное.»<small>Когда снова что-то сломал</small></div>
+    <div class="q">«Задумано было не так, но так даже лучше.»<small>Когда всё случайно получилось</small></div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
   <h2>Палитра</h2>
   <div class="sw" id="sw"></div>
-  <p class="foot">Мультяшное 3D: ступенчатый тун-шейдинг и чёрный контур по силуэту, как у всего мира мультфильма.</p>
+  <p class="foot">С шейдерами: мягкие тени, отражения окружения и кинематографичная цветокоррекция. Без шейдеров: плоский тун-шейдинг с чёрным контуром.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
   <h2>Как двигается в кадре</h2>
   <div class="cols">
-    <div class="trait"><h3>Походка</h3><p>Расслабленная, чуть вразвалку, как будто идёт по красной дорожке. Каждые несколько шагов наступает на свой шнурок.</p></div>
-    <div class="trait"><h3>Стоп-кадр</h3><p>В разгар падения картинка замирает, Джейк поворачивается к камере, комментирует происходящее, кивает «продолжайте» и падает дальше.</p></div>
-    <div class="trait"><h3>Голос</h3><p>Молодой, быстрый, уверенный, с интонацией ведущего ток-шоу. В панике срывается на фальцет и тут же делает вид, что это был не он.</p></div>
-    <div class="trait"><h3>Поза покоя</h3><p>Опирается на что-нибудь, как звезда на постере, пальцы-пистолетики, подмигивание. Через секунду опора уезжает.</p></div>
+    <div class="trait"><h3>Походка</h3><p>Торопливая, всегда немного опаздывает. Каждые несколько шагов наступает на свой шнурок.</p></div>
+    <div class="trait"><h3>Падение</h3><p>Долгое и смешное: сначала балансирует, машет руками, хватается за всё подряд и роняет это вместе с собой.</p></div>
+    <div class="trait"><h3>Голос</h3><p>Мягкий и спокойный. В панике начинает тараторить и путать слова.</p></div>
+    <div class="trait"><h3>Поза покоя</h3><p>Руки в кармане худи, переминается с ноги на ногу, оглядывается, не уронил ли что-нибудь.</p></div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Правила юмора</h2>
+  <h2>Юмор</h2>
   <div class="cols" style="margin-bottom:40px">
-    <div class="trait"><h3>Смеёмся над собой</h3><p>Главная мишень шуток — сам Джейк, его самоуверенность и сюжет. Никого не унижаем.</p></div>
-    <div class="trait"><h3>Мета-гэги</h3><p>Пауза, перемотка, субтитры, спор с рассказчиком, «бюджет кончился» вместо спецэффекта.</p></div>
-    <div class="trait"><h3>Ритм</h3><p>Пафос, провал, реплика в камеру. Шутка каждые 5–7 секунд, реплика в камеру не чаще раза в 15 секунд.</p></div>
-    <div class="trait"><h3>Дерзко, но без грязи</h3><p>Острый язык и самоирония, без крови и мата. Смешно и подросткам, и взрослым.</p></div>
+    <div class="trait"><h3>Комедия положений</h3><p>Смешно не от шуток, а от ситуаций: обычная задача превращается в хаос.</p></div>
+    <div class="trait"><h3>Цепные реакции</h3><p>Развязанный шнурок, падение, опрокинутый поднос, разбежавшийся кот. Каждая ошибка тянет следующую.</p></div>
+    <div class="trait"><h3>Ритм</h3><p>Тишина, напряжение, катастрофа, пауза. Гэг каждые 5–7 секунд, в финале всё неожиданно складывается.</p></div>
+    <div class="trait"><h3>Для всех</h3><p>Добрый юмор без грубости. Смешно и детям, и взрослым.</p></div>
   </div>
   <h2>Идеи для первой истории</h2>
   <div class="hooks">
-    <div class="hook"><h3>Джейк против сценариста</h3><p>Джейк находит сценарий серии и узнаёт, что в финале упадёт в фонтан на глазах у девушки мечты. Вся серия — его попытки переписать сюжет. В финале он падает в фонтан. Из другой серии.</p></div>
-    <div class="hook"><h3>Перемотайте дубль</h3><p>Первое свидание. Каждый раз, когда что-то идёт не так, Джейк требует у зрителя перемотать. Мы видим пять дублей, каждый хуже предыдущего. Девушке больше всего нравится самый ужасный.</p></div>
-    <div class="hook"><h3>Трейлер моей жизни</h3><p>Джейк озвучивает «эпичный трейлер» про обычную смену в кофейне: голос как в кино, замедленная съёмка, драматичная музыка. Реальность и кофемашина отказываются подыгрывать.</p></div>
+    <div class="hook"><h3>Утренняя смена</h3><p>Первый день Джейка за новой кофемашиной. Каждый заказ хуже предыдущего, но самый провальный кофе случайно становится хитом кофейни.</p></div>
+    <div class="hook"><h3>Новые соседи</h3><p>Джейк помогает соседке занести вещи. Шнурок, лестница, огромный диван. Через десять минут переезд превращается в катастрофу, а соседи — в друзей.</p></div>
+    <div class="hook"><h3>Собеседование</h3><p>Джейк едет на собеседование в студию дизайна, и по дороге ломается всё, что может. Приходит грязный, опоздавший и с сумасшедшей историей, которая и решает дело.</p></div>
   </div>
 </div></section>
 
@@ -161,126 +164,187 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 <script>
 {
 const sheet=document.getElementById('sheet');
-const C={skin:0xf1bf96,hair:0x2b1a12,hood:0xf26a1b,hoodD:0xc9500f,jeans:0x6f93c9,jeansL:0x9db8e0,white:0xf7f7f5,sole:0xd9d9d6,red:0xe5322d,ink:0x1b1b1f,mouth:0x8e1f24,tongue:0xff7b84,eye:0xffffff,drop:0x8fd3ff,star:0xffd23f};
+const C={skin:0xf1bf96,hair:0x2b1a12,hood:0x1f2f5a,hoodD:0x16223f,jeans:0x6f93c9,jeansL:0x9db8e0,white:0xf7f7f5,sole:0xd9d9d6,red:0xe5322d,ink:0x1b1b1f,mouth:0x8e1f24,tongue:0xff7b84,eye:0xffffff,drop:0x8fd3ff};
 const lines={
-  show:{label:"Звезда шоу",say:"«О, камера уже работает? Я готов. Я всегда готов.»"},
-  wink:{label:"Подмигивает",say:"«Я так и задумывал. Не верите? Перемотайте.»"},
-  oops:{label:"Ой!",say:"«Это вырежем при монтаже. ВЫРЕЖЕМ!»"},
-  sarcasm:{label:"Сарказм",say:"«Ну конечно. Именно сегодня. Спасибо, сценарист.»"}
+  calm:{label:"Спокойствие",say:"«Так, спокойно. Ничего страшного не случилось… пока.»"},
+  smile:{label:"Улыбка",say:"«Задумано было не так, но так даже лучше!»"},
+  oops:{label:"Ой!",say:"«Ой. Ой-ой. Ой-ой-ой!»"},
+  confused:{label:"Растерянность",say:"«Подождите… а это куда вставлять?»"}
 };
-const emo=document.getElementById('emo'),say=document.getElementById('say');
-emo.innerHTML=Object.entries(lines).map(([k,f])=>`<button type="button" data-k="${k}" aria-pressed="false">${f.label}</button>`).join('');
-const sw=[["#f26a1b","Худи","главный цвет"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белоснежные"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#2b1a12","Волосы","тёмный шоколад"]];
+const state={style:'cartoon',fx:'on',face:'calm'};
+const emo=document.getElementById('emo'),say=document.getElementById('say'),styleEl=document.getElementById('style'),fxEl=document.getElementById('fx');
+emo.innerHTML=Object.entries(lines).map(([k,f])=>`<button type="button" data-v="${k}">${f.label}</button>`).join('');
+const press=(el,v)=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+const sw=[["#1f2f5a","Худи","тёмно-синий"],["#6f93c9","Джинсы","светлый деним"],["#f7f7f5","Кроссовки","белые"],["#e5322d","Акцент","задник кроссовок"],["#f1bf96","Кожа","тёплый тон"],["#2b1a12","Волосы","тёмный шоколад"]];
 document.getElementById('sw').innerHTML=sw.map(([c,n,d])=>`<div class="chip"><i style="background:${c}"></i><span><b>${n}</b>${c} · ${d}</span></div>`).join('');
 const views=[["Спереди",0],["3/4",-0.6],["Сбоку",-Math.PI/2],["Сзади",Math.PI]];
 const vEl=document.getElementById('views');
 vEl.innerHTML=views.map(([n],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===1}">${n}</button>`).join('');
+const sync=()=>{press(styleEl,state.style);press(fxEl,state.fx);press(emo,state.face);say.textContent=lines[state.face].say};
+let rebuild=()=>{},refaceFn=()=>{};
+styleEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.style=b.dataset.v;sync();rebuild()}});
+fxEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.fx=b.dataset.v;sync();rebuild()}});
+emo.addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.face=b.dataset.v;sync();refaceFn()}});
+sync();
 
-let setFace=k=>{say.textContent=lines[k].say;emo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
-const pick=k=>setFace(k);
-emo.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
-
-if(!window.THREE){sheet.insertAdjacentHTML('beforeend','<p class="fail">3D-модель не загрузилась. Обнови страницу.</p>');pick('show')}else{
+if(!window.THREE){sheet.insertAdjacentHTML('beforeend','<p class="fail">3D-модель не загрузилась. Обнови страницу.</p>')}else{
 const T=THREE;
+T.ColorManagement.legacyMode=false;T.ColorManagement.enabled=true;
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
 sheet.prepend(renderer.domElement);
 const scene=new T.Scene();
 const cam=new T.PerspectiveCamera(28,1,0.1,100);
-scene.add(new T.AmbientLight(0xffffff,0.42));
-const sun=new T.DirectionalLight(0xffffff,0.62);sun.position.set(3,6,5);scene.add(sun);
+const amb=new T.AmbientLight(0xffffff,0);scene.add(amb);
+const hemi=new T.HemisphereLight(0xdfeaff,0x5a4a3c,0);scene.add(hemi);
+const key=new T.DirectionalLight(0xfff2e2,1);key.position.set(2,9,4);key.target.position.set(0,2,0);scene.add(key,key.target);
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-3,right:3,top:5,bottom:-2,near:.5,far:20});key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=4;
+const rim=new T.DirectionalLight(0xa9c8ff,0);rim.position.set(-4,4,-5);scene.add(rim);
+
+// soft studio environment for reflections
+const envScene=new T.Scene();
+const eg=new T.SphereGeometry(10,32,16);const col=[];const pos=eg.attributes.position;
+for(let i=0;i<pos.count;i++){const y=pos.getY(i)/10;const c=new T.Color().lerpColors(new T.Color(0x6b5a4a),new T.Color(0xdfeaff),(y+1)/2);col.push(c.r,c.g,c.b)}
+eg.setAttribute('color',new T.Float32BufferAttribute(col,3));
+envScene.add(new T.Mesh(eg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+const box=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({color:new T.Color(5,5,5)}));box.position.set(5,6,6);box.lookAt(0,0,0);envScene.add(box);
+const pm=new T.PMREMGenerator(renderer);const envMap=pm.fromScene(envScene,.04).texture;
+
 const gm=new T.DataTexture(new Uint8Array([80,165,255]),3,1,T.RedFormat);gm.minFilter=gm.magFilter=T.NearestFilter;gm.needsUpdate=true;
-const mats={};const mat=c=>mats[c]||(mats[c]=new T.MeshToonMaterial({color:c,gradientMap:gm}));
+const rough={[C.white]:.45,[C.sole]:.6,[C.skin]:.55,[C.hair]:.5,[C.jeans]:.85,[C.jeansL]:.85,[C.hood]:.92,[C.hoodD]:.92,[C.red]:.5,[C.eye]:.15,[C.ink]:.2,[C.mouth]:.4};
+let mats={};
+const mat=(c,extra)=>{const k=c+(extra?'m':'');if(mats[k]&&!extra)return mats[k];
+  const m=state.fx==='on'?new T.MeshStandardMaterial({color:c,roughness:rough[c]??.6,metalness:0,envMapIntensity:.7,...extra}):new T.MeshToonMaterial({color:c,gradientMap:gm,...extra});
+  if(!extra)mats[k]=m;return m};
 const OL=new T.ShaderMaterial({side:T.BackSide,uniforms:{w:{value:0.022}},vertexShader:'uniform float w;void main(){vec3 p=position+normal*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',fragmentShader:'void main(){gl_FragColor=vec4(0.106,0.106,0.122,1.0);}'});
+const OLB=new T.MeshBasicMaterial({color:0x1b1b1f,side:T.BackSide});
 const root=new T.Group();scene.add(root);
-const fig=new T.Group();root.add(fig);
-const P=(geo,c,o={},parent=fig)=>{const m=new T.Mesh(geo,mat(c));m.position.set(o.x||0,o.y||0,o.z||0);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)m.scale.set(...o.s);if(o.ol!==false)m.add(new T.Mesh(geo,OL));parent.add(m);return m};
+let fig=new T.Group(),face=new T.Group();
+const P=(geo,c,o={},parent=fig)=>{const m=new T.Mesh(geo,o.m||mat(c));m.position.set(o.x||0,o.y||0,o.z||0);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)m.scale.set(...o.s);
+  const fx=state.fx==='on';m.castShadow=fx&&o.cast!==false;m.receiveShadow=fx;
+  if(!fx&&o.ol!==false){if(o.box){const[w,h,d]=o.box,t=.05,ol=new T.Mesh(geo,OLB);ol.scale.set(1+t/w,1+t/h,1+t/d);m.add(ol)}else m.add(new T.Mesh(geo,OL))}
+  parent.add(m);return m};
 const Cap=(r,l)=>new T.CapsuleGeometry(r,l,8,20);
-const Sph=(r,a,b,c,d)=>new T.SphereGeometry(r,32,20,0,Math.PI*2,a||0,b||Math.PI);
+const Sph=(r,a,b)=>new T.SphereGeometry(r,32,20,0,Math.PI*2,a||0,b||Math.PI);
 const Tor=(r,t,arc)=>new T.TorusGeometry(r,t,10,32,arc||Math.PI*2);
+const rbox=(w,h,d,r=.07)=>{const iw=w-2*r,ih=h-2*r,q=Math.min(r,iw/2,ih/2),s=new T.Shape();
+  s.moveTo(-iw/2+q,-ih/2);s.lineTo(iw/2-q,-ih/2);s.quadraticCurveTo(iw/2,-ih/2,iw/2,-ih/2+q);s.lineTo(iw/2,ih/2-q);s.quadraticCurveTo(iw/2,ih/2,iw/2-q,ih/2);s.lineTo(-iw/2+q,ih/2);s.quadraticCurveTo(-iw/2,ih/2,-iw/2,ih/2-q);s.lineTo(-iw/2,-ih/2+q);s.quadraticCurveTo(-iw/2,-ih/2,-iw/2+q,-ih/2);
+  const g=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:6});g.center();return g};
+const B=(w,h,d,c,o={},parent)=>P(rbox(w,h,d),c,{...o,box:[w,h,d]},parent);
 
-// shadow
-const sh=new T.Mesh(new T.CircleGeometry(1.15,40),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.14}));sh.rotation.x=-Math.PI/2;sh.position.y=.004;root.add(sh);
+// blob shadow (toon) and shadow catcher (shaders)
+const blob=new T.Mesh(new T.CircleGeometry(1.15,40),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.14}));blob.rotation.x=-Math.PI/2;blob.position.y=.004;root.add(blob);
+const floor=new T.Mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({opacity:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;root.add(floor);
 
-// legs, cuffs, sneakers
-for(const s of [-1,1]){
-  const x=s*.26;
-  P(Cap(.21,1.15),C.jeans,{x,y:1.0});
-  P(Tor(.205,.06),C.jeansL,{x,y:.42,rx:Math.PI/2});
-  P(Cap(.2,.46),C.sole,{x,y:.06,z:.12,rx:Math.PI/2,s:[1.1,1,.32]});
-  P(Cap(.18,.42),C.white,{x,y:.16,z:.1,rx:Math.PI/2,s:[1,1,.72]});
-  P(Sph(.07),C.red,{x,y:.22,z:-.2,s:[1.3,1,.6]});
-  P(Cap(.07,.1),C.white,{x,y:.27,z:.2,rx:-1.1,s:[1,1,.6]});
-}
-const lace=new T.CatmullRomCurve3([[-.26,.3,.26],[-.32,.18,.42],[-.38,.03,.6],[-.66,.025,.72],[-.9,.025,.52],[-1.08,.025,.62]].map(a=>new T.Vector3(...a)));
-P(new T.TubeGeometry(lace,60,.03,8),C.white);
-
-// oversized hoodie
-const prof=[[0,0],[.44,0],[.49,.05],[.52,.35],[.53,.8],[.5,1.08],[.41,1.28],[.22,1.4],[0,1.43]].map(([r,y])=>new T.Vector2(r,y));
-const lathe=new T.LatheGeometry(prof,40);lathe.computeVertexNormals();
-P(lathe,C.hood,{y:1.58,s:[1.1,1,.74]});
-P(Tor(.48,.07),C.hoodD,{y:1.62,rx:Math.PI/2,s:[1.1,.74,1]});
-P(Cap(.13,.42),C.hoodD,{y:1.98,z:.37,rz:Math.PI/2,s:[1,1,.35]});
-P(Tor(.3,.13),C.hoodD,{y:3.0,z:-.1,rx:Math.PI/2-.35,s:[1.15,1,1]});
-P(Cap(.02,.34),C.white,{x:-.1,y:2.66,z:.39,rx:.25});P(Cap(.02,.5),C.white,{x:.1,y:2.58,z:.4,rx:.2});
-P(Sph(.03),C.ink,{x:-.1,y:2.46,z:.42,ol:false});P(Sph(.03),C.ink,{x:.1,y:2.3,z:.42,ol:false});
-
-// arms: [side, shoulder rx, rz, elbow rx]
-const arm=(s,srx,srz,erx,gun)=>{
-  const sh=new T.Group();sh.position.set(s*.6,2.8,0);sh.rotation.set(srx,0,srz);fig.add(sh);
-  P(Cap(.18,.5),C.hood,{y:-.32},sh);
-  const el=new T.Group();el.position.y=-.66;el.rotation.x=erx;sh.add(el);
-  P(Cap(.16,.42),C.hood,{y:-.27},el);
-  P(Tor(.13,.05),C.hoodD,{y:-.55,rx:Math.PI/2},el);
-  const h=new T.Group();h.position.y=-.68;el.add(h);
-  P(Sph(.13),C.skin,{s:[.95,1.05,.9]},h);
-  if(gun){P(Cap(.04,.16),C.skin,{y:-.18,z:.03},h);P(Cap(.038,.08),C.skin,{x:s*-.05,y:-.04,z:.13,rx:Math.PI/2-.3},h)}
+// ---------- cartoon model ----------
+const cartoon=()=>{
+  for(const s of [-1,1]){const x=s*.26;
+    P(Cap(.21,1.15),C.jeans,{x,y:1.0});
+    P(Tor(.205,.06),C.jeansL,{x,y:.42,rx:Math.PI/2});
+    P(Cap(.2,.46),C.sole,{x,y:.06,z:.12,rx:Math.PI/2,s:[1.1,1,.32]});
+    P(Cap(.18,.42),C.white,{x,y:.16,z:.1,rx:Math.PI/2,s:[1,1,.72]});
+    P(Sph(.07),C.red,{x,y:.22,z:-.2,s:[1.3,1,.6]});
+    P(Cap(.07,.1),C.white,{x,y:.27,z:.2,rx:-1.1,s:[1,1,.6]})}
+  const lace=new T.CatmullRomCurve3([[-.26,.3,.26],[-.32,.18,.42],[-.38,.03,.6],[-.66,.025,.72],[-.9,.025,.52],[-1.08,.025,.62]].map(a=>new T.Vector3(...a)));
+  P(new T.TubeGeometry(lace,60,.03,8),C.white);
+  const prof=[[0,0],[.44,0],[.49,.05],[.52,.35],[.53,.8],[.5,1.08],[.41,1.28],[.22,1.4],[0,1.43]].map(([r,y])=>new T.Vector2(r,y));
+  P(new T.LatheGeometry(prof,40),C.hood,{y:1.58,s:[1.1,1,.74]});
+  P(Tor(.48,.07),C.hoodD,{y:1.62,rx:Math.PI/2,s:[1.1,.74,1]});
+  P(Cap(.13,.42),C.hoodD,{y:1.98,z:.37,rz:Math.PI/2,s:[1,1,.35]});
+  P(Tor(.3,.13),C.hoodD,{y:3.0,z:-.1,rx:Math.PI/2-.35,s:[1.15,1,1]});
+  P(Cap(.02,.34),C.white,{x:-.1,y:2.66,z:.39,rx:.25});P(Cap(.02,.5),C.white,{x:.1,y:2.58,z:.4,rx:.2});
+  const arm=(s,srx,srz,erx)=>{const sh=new T.Group();sh.position.set(s*.6,2.8,0);sh.rotation.set(srx,0,srz);fig.add(sh);
+    P(Cap(.18,.5),C.hood,{y:-.32},sh);
+    const el=new T.Group();el.position.y=-.66;el.rotation.x=erx;sh.add(el);
+    P(Cap(.16,.42),C.hood,{y:-.27},el);P(Tor(.13,.05),C.hoodD,{y:-.55,rx:Math.PI/2},el);
+    P(Sph(.13),C.skin,{y:-.68,s:[.95,1.05,.9]},el)};
+  arm(-1,-.05,-.12,-.3);arm(1,-.05,.12,-.3);
+  P(Cap(.15,.2),C.skin,{y:3.02});
+  P(Sph(.55),C.skin,{y:3.5,s:[.95,1.05,.95]});
+  for(const s of [-1,1])P(Sph(.11),C.skin,{x:s*.52,y:3.47,s:[.55,1,.8]});
+  P(Sph(.075),C.skin,{y:3.4,z:.52,s:[1,1,.9]});
+  P(Sph(.56,0,Math.PI/2),C.hair,{y:3.58,z:-.02,rx:-.42,s:[.97,.9,.98]});
+  [[0,4.0,.26,.23,[1.6,.7,1.1],-.6],[-.17,3.96,.18,.19,[1.2,.75,1.1],-.5],[.18,3.98,.2,.19,[1.2,.75,1.1],-.5],[.05,4.08,.36,.15,[1.6,.7,1.1],-1.0],[.1,4.12,.46,.1,[1.6,.6,1],-1.3]].forEach(([x,y,z,r,s,rx])=>P(Sph(r),C.hair,{x,y,z,rx,s}));
 };
-arm(-1,-.05,-.12,-.35,false);
-arm(1,-1.25,.18,-.25,true);
-
-// neck & head
-P(Cap(.15,.2),C.skin,{y:3.02});
-P(Sph(.55),C.skin,{y:3.5,s:[.95,1.05,.95]});
-for(const s of [-1,1])P(Sph(.11),C.skin,{x:s*.52,y:3.47,s:[.55,1,.8]});
-P(Sph(.075),C.skin,{y:3.4,z:.52,s:[1,1,.9]});
-// hair: cap + quiff
-P(Sph(.56,0,Math.PI/2),C.hair,{y:3.58,z:-.02,rx:-.42,s:[.97,.9,.98]});
-[[0,4.0,.26,.23,[1.6,.7,1.1],-.6],[-.17,3.96,.18,.19,[1.2,.75,1.1],-.5],[.18,3.98,.2,.19,[1.2,.75,1.1],-.5],[.05,4.08,.36,.15,[1.6,.7,1.1],-1.0],[.1,4.12,.46,.1,[1.6,.6,1],-1.3]].forEach(([x,y,z,r,s,rx])=>P(Sph(r),C.hair,{x,y,z,rx,s}));
-
-// face
-const face=new T.Group();fig.add(face);
 const EY=3.5,EX=.19,EZ=.455;
-const eye=(s,{big=1,px=0,py=0,pr=.055}={})=>{P(Sph(.1),C.eye,{x:s*EX,y:EY,z:EZ,s:[big,1.15*big,.5]},face);P(Sph(pr),C.ink,{x:s*EX+px,y:EY+py,z:EZ+.05,s:[1,1,.5],ol:false},face);P(Sph(.018),C.eye,{x:s*EX+px+.02,y:EY+py+.03,z:EZ+.08,ol:false},face)};
-const brow=(s,y,rz)=>P(Cap(.028,.14),C.hair,{x:s*EX,y,z:.49,rz:Math.PI/2+rz},face);
-const arcD=(arc,x,y,z,r,t,c,rz)=>P(Tor(r,t,arc),c||C.ink,{x,y,z,rz:rz,rx:.25},face);
-const faces={
-  show(){eye(-1);eye(1);brow(-1,3.67,-.15);brow(1,3.67,.15);
-    P(Sph(.15,Math.PI/2,Math.PI/2),C.mouth,{y:3.29,z:.47,rx:.3,s:[1,1,.35]},face);P(Sph(.06),C.tongue,{y:3.2,z:.49,s:[1.3,.6,.4],ol:false},face)},
-  wink(){eye(-1,{px:.015});arcD(Math.PI*.7,EX,EY-.03,EZ+.04,.08,.02,C.ink,Math.PI*.15);brow(-1,3.69,-.12);brow(1,3.63,.12);
-    arcD(Math.PI*.75,.03,3.33,.48,.13,.024,C.ink,Math.PI*1.2);
-    P(new T.OctahedronGeometry(.07),C.star,{x:.5,y:3.75,z:.35,s:[1,1.4,.5]},face)},
-  oops(){eye(-1,{big:1.2,pr:.03});eye(1,{big:1.2,pr:.03});brow(-1,3.74,-.3);brow(1,3.74,.3);
-    P(Tor(.06,.025),C.mouth,{y:3.27,z:.48,rx:.3},face);P(Sph(.06),C.ink,{y:3.27,z:.465,s:[1,1.2,.4],ol:false},face);
-    P(Sph(.06),C.drop,{x:.5,y:3.72,z:.18,s:[.8,1.3,.8]},face)},
-  sarcasm(){for(const s of [-1,1]){eye(s,{py:-.03});P(Sph(.104,0,Math.PI/2),C.skin,{x:s*EX,y:EY+.005,z:EZ+.004,s:[1,1.15,.52],rx:-.15},face)}
-    brow(-1,3.66,0);brow(1,3.72,.3);P(Cap(.022,.16),C.mouth,{x:.03,y:3.3,z:.49,rz:Math.PI/2+.12},face)}
+const cartoonFace=k=>{
+  const eye=(s,{big=1,px=0,py=0,pr=.055}={})=>{P(Sph(.1),C.eye,{x:s*EX,y:EY,z:EZ,s:[big,1.15*big,.5]},face);P(Sph(pr),C.ink,{x:s*EX+px,y:EY+py,z:EZ+.05,s:[1,1,.5],ol:false},face);P(Sph(.018),C.eye,{x:s*EX+px+.02,y:EY+py+.03,z:EZ+.08,ol:false},face)};
+  const brow=(s,y,rz)=>P(Cap(.028,.14),C.hair,{x:s*EX,y,z:.49,rz:Math.PI/2+rz},face);
+  const arc=(a,x,y,r,t,c,rz)=>P(Tor(r,t,a),c,{x,y,z:.48,rz,rx:.25},face);
+  ({calm(){eye(-1);eye(1);brow(-1,3.67,-.08);brow(1,3.67,.08);arc(Math.PI*.6,0,3.32,.1,.022,C.ink,Math.PI*1.2)},
+    smile(){eye(-1);eye(1);brow(-1,3.68,-.15);brow(1,3.68,.15);P(Sph(.15,Math.PI/2,Math.PI/2),C.mouth,{y:3.29,z:.47,rx:.3,s:[1,1,.35]},face);P(Sph(.06),C.tongue,{y:3.2,z:.49,s:[1.3,.6,.4],ol:false},face)},
+    oops(){eye(-1,{big:1.2,pr:.03});eye(1,{big:1.2,pr:.03});brow(-1,3.74,-.3);brow(1,3.74,.3);P(Tor(.06,.025),C.mouth,{y:3.27,z:.48,rx:.3},face);P(Sph(.06),C.ink,{y:3.27,z:.465,s:[1,1.2,.4],ol:false},face);P(Sph(.06),C.drop,{x:.5,y:3.72,z:.18,s:[.8,1.3,.8]},face)},
+    confused(){eye(-1,{px:-.02,py:.02});eye(1,{px:-.02,py:.02});brow(-1,3.72,-.3);brow(1,3.64,-.1);P(Cap(.022,.14),C.mouth,{x:.04,y:3.3,z:.49,rz:Math.PI/2-.25},face)}})[k]();
 };
-setFace=k=>{while(face.children.length)face.remove(face.children[0]);faces[k]();say.textContent=lines[k].say;emo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
-pick('show');
 
-// view + drag
+// ---------- blocky model ----------
+const blocky=()=>{
+  for(const s of [-1,1]){const x=s*.4;
+    B(.78,1.45,.78,C.jeans,{x,y:1.02});
+    B(.82,.18,.82,C.jeansL,{x,y:.38});
+    B(.84,.3,1.0,C.white,{x,y:.15,z:.08});
+    B(.86,.08,1.02,C.sole,{x,y:.04,z:.08});
+    B(.3,.14,.08,C.red,{x,y:.22,z:-.43})}
+  const lace=new T.CatmullRomCurve3([[-.4,.3,.5],[-.48,.15,.62],[-.6,.03,.75],[-.85,.03,.82],[-1.05,.03,.6],[-1.25,.03,.7]].map(a=>new T.Vector3(...a)));
+  P(new T.TubeGeometry(lace,60,.035,8),C.white);
+  B(1.6,1.6,.82,C.hood,{y:2.4});
+  B(1.62,.16,.84,C.hoodD,{y:1.66});
+  B(.9,.4,.06,C.hoodD,{y:2.0,z:.42});
+  B(1.0,.32,.5,C.hoodD,{y:3.24,z:-.18});
+  B(.05,.42,.05,C.white,{x:-.18,y:2.88,z:.43});B(.05,.6,.05,C.white,{x:.18,y:2.79,z:.43});
+  for(const s of [-1,1]){const sh=new T.Group();sh.position.set(s*1.2,3.1,0);sh.rotation.z=s*.04;fig.add(sh);
+    B(.78,1.22,.78,C.hood,{y:-.6},sh);B(.8,.14,.8,C.hoodD,{y:-1.15},sh);B(.74,.36,.74,C.skin,{y:-1.38},sh)}
+  const prof=[[0,0],[.45,0],[.56,.07],[.6,.2],[.6,.8],[.56,.93],[.45,1],[0,1]].map(([r,y])=>new T.Vector2(r,y));
+  P(new T.LatheGeometry(prof,40),C.skin,{y:3.22});
+  B(1.26,.26,1.26,C.hair,{y:4.2});
+  B(1.26,.6,.3,C.hair,{y:3.95,z:-.5});
+  B(.18,.36,1.0,C.hair,{x:-.56,y:4.0,z:-.1});B(.18,.36,1.0,C.hair,{x:.56,y:4.0,z:-.1});
+  B(1.0,.26,.5,C.hair,{y:4.36,z:.3,rx:-.4});
+};
+const blockyFace=k=>{
+  const c=document.createElement('canvas');c.width=512;c.height=372;const g=c.getContext('2d');
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle=g.fillStyle='#1b1b1f';g.lineWidth=12;
+  g.fillStyle='rgba(255,120,110,.35)';[[150,240],[362,240]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,34,18,0,0,7);g.fill()});
+  const oval=(x,y,rx,ry)=>{g.fillStyle='#1b1b1f';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+rx*.35,y-ry*.4,rx*.35,0,7);g.fill()};
+  const line=(pts)=>{g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2)g.quadraticCurveTo(...pts[i],...pts[i+1]);g.stroke()};
+  if(k==='oops'){[[196,170],[316,170]].forEach(([x,y])=>{g.fillStyle='#fff';g.beginPath();g.arc(x,y,34,0,7);g.fill();g.lineWidth=8;g.stroke();g.fillStyle='#1b1b1f';g.beginPath();g.arc(x,y,10,0,7);g.fill()});
+    g.lineWidth=12;line([[160,108],[190,88],[226,100]]);line([[286,100],[322,88],[352,108]]);
+    g.fillStyle='#8e1f24';g.beginPath();g.ellipse(256,272,26,34,0,0,7);g.fill();g.stroke();
+    g.fillStyle='#8fd3ff';g.beginPath();g.moveTo(420,90);g.quadraticCurveTo(450,140,420,150);g.quadraticCurveTo(390,140,420,90);g.fill();g.lineWidth=6;g.stroke()}
+  else{oval(196,175,20,32);oval(316,175,20,32);g.lineWidth=12;
+    if(k==='confused'){line([[160,118],[194,98],[226,110]]);line([[288,128],[320,124],[352,128]]);line([[206,272],[231,256],[256,272],[281,288],[306,272]])}
+    else{line([[164,122],[196,108],[226,118]]);line([[286,118],[316,108],[348,122]]);
+      if(k==='smile'){g.fillStyle='#8e1f24';g.beginPath();g.moveTo(196,250);g.quadraticCurveTo(256,330,316,250);g.closePath();g.fill();g.stroke()}
+      else line([[210,258],[256,292],[302,258]])}}
+  const tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
+  const m=state.fx==='on'?new T.MeshStandardMaterial({map:tex,transparent:true,roughness:.6}):new T.MeshToonMaterial({map:tex,transparent:true,gradientMap:gm});
+  P(new T.CylinderGeometry(.602,.602,.8,40,1,true,-Math.PI*.3,Math.PI*.6),0,{m,y:3.72,ol:false,cast:false},face);
+};
+
+const dispose=o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material&&n.material.map)n.material.map.dispose()});
+refaceFn=()=>{dispose(face);fig.remove(face);face=new T.Group();fig.add(face);(state.style==='blocky'?blockyFace:cartoonFace)(state.face)};
+rebuild=()=>{dispose(fig);root.remove(fig);Object.values(mats).forEach(m=>m.dispose());mats={};
+  const fx=state.fx==='on';
+  renderer.shadowMap.enabled=fx;renderer.toneMapping=fx?T.ACESFilmicToneMapping:T.NoToneMapping;renderer.toneMappingExposure=1.05;
+  scene.environment=fx?envMap:null;
+  amb.intensity=fx?0:.5;hemi.intensity=fx?.55:0;key.intensity=fx?1.9:.75;key.castShadow=fx;rim.intensity=fx?1.1:0;
+  blob.visible=!fx;floor.visible=fx;
+  fig=new T.Group();root.add(fig);face=new T.Group();fig.add(face);
+  (state.style==='blocky'?blocky:cartoon)();fig.scale.setScalar(state.style==='blocky'?.84:1);refaceFn()};
+rebuild();
+
 let rot=-.6,target=-.6,drag=null;
 vEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;target=views[b.dataset.i][1];vEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 sheet.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,t:target};sheet.setPointerCapture(e.pointerId);sheet.style.cursor='grabbing'});
 sheet.addEventListener('pointermove',e=>{if(!drag)return;target=drag.t+(e.clientX-drag.x)*.012;vEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'))});
 const end=()=>{drag=null;sheet.style.cursor=''};sheet.addEventListener('pointerup',end);sheet.addEventListener('pointercancel',end);
-
-const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(5.2,5.2*.62/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,2.35,d);cam.lookAt(0,2.2,0);cam.updateProjectionMatrix()};
+const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(5.4,5.4*.62/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,2.45,d);cam.lookAt(0,2.3,0);cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(size);ro.observe(sheet);size();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clock=new T.Clock();
-const loop=()=>{const t=clock.getElapsedTime();rot+=(target-rot)*.12;root.rotation.y=rot;if(!still){fig.position.y=Math.sin(t*2)*.025;face.rotation.z=0}renderer.render(scene,cam);requestAnimationFrame(loop)};
+const loop=()=>{const t=clock.getElapsedTime();rot+=(target-rot)*.12;root.rotation.y=rot;if(!still)fig.position.y=Math.sin(t*2)*.02;renderer.render(scene,cam);requestAnimationFrame(loop)};
 loop();
 }
 }
