@@ -17,7 +17,7 @@
 Блочные персонажи, портал, дорожная разметка, музыка и звуковые эффекты созданы программно для этого видео.
 
 Готовая строка для описания:
-Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian Themed Low Poly Night City Buildings — 99.Miles; Shinjuku Park Tower — aitortilla01; Tokyo Tower — SomeAB; Wendigo — DannyAg; Smily horror monster — gostbento; anime style short hair — setiawan.sigit1234; Magical Abandoned Mine — WarderiiK; Low Poly Dirt Crystals — skaf13. Voices: Piper TTS.
+Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian Themed Low Poly Night City Buildings — 99.Miles; Shinjuku Park Tower — aitortilla01; Tokyo Tower — SomeAB; Wendigo — DannyAg; Smily horror monster — gostbento; anime style short hair — setiawan.sigit1234; Magical Abandoned Mine — WarderiiK; Low Poly Dirt Crystals — skaf13; Free Roblox Hair — Missing384534; Side Swept Bob Haircut, High Short Ponytail, High White Bun/Ponytail — zHairezt; Black Messy Hair With Horns — Henzxs; Girle Anime Hair Roblox UGC — ChampiAndIX.i; Anime Male Hair — Linh.Mai. Voices: Piper TTS.
 
 Причёски NPC (Sketchfab, CC BY 4.0, перекрашены и подогнаны под блочную голову):
 - "Free Roblox Hair" — Missing384534
