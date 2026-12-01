@@ -76,6 +76,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -89,7 +90,9 @@ const A=[
  {k:'skyline',title:'Asian Themed Low Poly Night City Buildings',author:'99.Miles',url:'https://sketchfab.com/3d-models/9f0343aff4814b758dc6e905aba5b5e0'},
  {k:'parktower',title:'Shinjuku Park Tower (Tokyo)',author:'aitortilla01',url:'https://sketchfab.com/3d-models/0b53fac684a448349220104e8309956c'},
  {k:'tower',title:'Tokyo Tower',author:'SomeAB',url:'https://sketchfab.com/3d-models/dc2714f018934e7595381cab83626594'},
- {k:'neon',title:'Japanese neon sign set (low poly for background)',author:'YD Visual (ydvisual)',url:'https://sketchfab.com/3d-models/188e5d8dd2cb4f098871b5dd5f6fa990'}];
+ {k:'neon',title:'Japanese neon sign set (low poly for background)',author:'YD Visual (ydvisual)',url:'https://sketchfab.com/3d-models/188e5d8dd2cb4f098871b5dd5f6fa990'},
+ {k:'walker',title:'Nathan Animated 003 - Walking 3D Man',author:'Renderpeople',url:'https://sketchfab.com/3d-models/143a2b1ea5eb4385ae90a73657aca3bc'},
+ {k:'crowd',title:'Low Detail Animated Crowd',author:'Shahriar Shahrabi (shahriyarshahrabi)',url:'https://sketchfab.com/3d-models/4fe76fdec12d456f9b0db06b45cc53d6'}];
 const cred=document.getElementById('cred');
 A.forEach(a=>{const li=document.createElement('li'),l=document.createElement('a');l.href=a.url;l.textContent='«'+a.title+'»';li.append(l,', автор '+a.author);cred.append(li)});
 const st={view:'street',time:'night',rain:'on'};
@@ -114,7 +117,23 @@ const stars=new T.Points(sg,new T.PointsMaterial({color:0xcfd6ff,size:2.2,sizeAt
 const hemi=new T.HemisphereLight(0x6070c0,0x140c18,.35);scene.add(hemi);
 const moon=new T.DirectionalLight(0x9fb4ff,.6);moon.position.set(-60,120,40);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:400});moon.shadow.bias=-.0005;scene.add(moon,moon.target);
 const glowPink=new T.PointLight(0xff3d8b,0,26,2),glowCyan=new T.PointLight(0x29d3ff,0,26,2),warm=new T.PointLight(0xffae3d,0,22,2);scene.add(glowPink,glowCyan,warm);
-const ground=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshStandardMaterial({color:0x10121c,roughness:.35,metalness:.2}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
+// streets: one 240-unit city block per texture tile, roads centred on the tile edges (so on x,z = ±120, ±360 ...)
+const gc=document.createElement('canvas');gc.width=gc.height=1024;const gx=gc.getContext('2d');const U=1024/240,RW=18*U,SW=10*U;
+gx.fillStyle='#2b2c31';gx.fillRect(0,0,1024,1024);
+gx.fillStyle='#55575d';gx.fillRect(RW,RW,1024-2*RW,1024-2*RW);
+gx.fillStyle='#3d3f45';gx.fillRect(RW+SW,RW+SW,1024-2*(RW+SW),1024-2*(RW+SW));
+gx.strokeStyle='#8a8c92';gx.lineWidth=3;gx.strokeRect(RW,RW,1024-2*RW,1024-2*RW);
+gx.strokeStyle='#4a4c52';gx.lineWidth=1;for(let i=RW;i<1024-RW;i+=4*U){gx.beginPath();gx.moveTo(i,RW);gx.lineTo(i,RW+SW);gx.moveTo(i,1024-RW-SW);gx.lineTo(i,1024-RW);gx.moveTo(RW,i);gx.lineTo(RW+SW,i);gx.moveTo(1024-RW-SW,i);gx.lineTo(1024-RW,i);gx.stroke()}
+gx.fillStyle='#d9d4c4';const dash=(x,y,w,h)=>gx.fillRect(x,y,w,h);
+for(let i=RW+8*U;i<1024-RW-8*U;i+=10*U){dash(i,-.6*U,5*U,1.2*U);dash(i,1024-.6*U,5*U,1.2*U);dash(-.6*U,i,1.2*U,5*U);dash(1024-.6*U,i,1.2*U,5*U)}
+gx.fillStyle='#e8e4d8';for(let i=0;i<7;i++){const o=(-14+i*4)*U;[0,1024].forEach(e=>{gx.fillRect(RW+1*U,e+o,6*U,2*U);gx.fillRect(1024-RW-7*U,e+o,6*U,2*U);gx.fillRect(e+o,RW+1*U,2*U,6*U);gx.fillRect(e+o,1024-RW-7*U,2*U,6*U)})}
+gx.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<2500;i++){gx.fillRect(Math.random()*1024,Math.random()*1024,1.5,1.5)}
+const gt=new T.CanvasTexture(gc);gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(37,37);gt.anisotropy=8;gt.encoding=T.sRGBEncoding;
+const ground=new T.Mesh(new T.PlaneGeometry(8880,8880),new T.MeshStandardMaterial({map:gt,roughness:.3,metalness:.15}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;ground.receiveShadow=true;scene.add(ground);
+// neon-tinted environment so wet asphalt and glass pick up city colours
+const pmg=new T.PMREMGenerator(r),envS=new T.Scene();envS.add(new T.Mesh(new T.SphereGeometry(50,16,8),new T.MeshBasicMaterial({color:0x0c1024,side:T.BackSide})));
+[[0xff3d8b,-30,8,-20],[0x29d3ff,30,10,-15],[0xffae3d,0,6,30],[0x8a6cff,-25,14,25]].forEach(([c,x,y,z])=>{const q=new T.Mesh(new T.PlaneGeometry(14,6),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(3),side:T.DoubleSide}));q.position.set(x,y,z);q.lookAt(0,0,0);envS.add(q)});
+const envNight=pmg.fromScene(envS,.03).texture;scene.environment=envNight;
 // post: bloom makes neon and windows glow
 const comp=new T.EffectComposer(r);comp.addPass(new T.RenderPass(scene,cam));
 const bloom=new T.UnrealBloomPass(new T.Vector2(512,512),.9,.55,.72);comp.addPass(bloom);
@@ -126,10 +145,10 @@ const seedRain=c=>{for(let i=0;i<RN;i++){const x=c.x+(Math.random()-.5)*70,y=c.y
 // layout of the set
 const place={street:{size:60,pos:[0,0,0],ry:0,fitBy:'xz'},skyline:{size:300,pos:[0,0,-430],ry:0,fitBy:'y',copies:[[0,0,-430,0],[-450,0,-160,.9],[450,0,-190,-.8],[0,0,440,Math.PI]]},
   parktower:{size:520,pos:[-260,0,-760],ry:.3,fitBy:'y'},tower:{size:760,pos:[320,0,-1150],ry:-.4,fitBy:'y'},neon:{size:12,pos:[0,13,-31],ry:0,fitBy:'x'}};
-const objs={},loader=new T.GLTFLoader();let loaded=0;
+const objs={},loader=new T.GLTFLoader();let loaded=0;const npc=[];const npcData={};
 const fit=(o,p)=>{o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());
   const ref=p.fitBy==='y'?sz.y:p.fitBy==='x'?sz.x:Math.max(sz.x,sz.z);const s=p.size/Math.max(ref,1e-4);o.scale.multiplyScalar(s);o.position.set(-c.x*s,-bb.min.y*s,-c.z*s);return {sz:sz.multiplyScalar(s)}};
-const prep=(k,g)=>{const p=place[k],o=g.scene;o.traverse(n=>{if(n.isMesh){n.castShadow=k==='street';n.receiveShadow=true;const ms=Array.isArray(n.material)?n.material:[n.material];
+const prep=(k,g)=>{if(k==='walker'||k==='crowd'){npcData[k]=g;return}const p=place[k],o=g.scene;o.traverse(n=>{if(n.isMesh){n.castShadow=k==='street';n.receiveShadow=true;const ms=Array.isArray(n.material)?n.material:[n.material];
     ms.forEach(m=>{if(m&&m.emissive&&m.emissiveMap)m.emissiveIntensity=2.2;if(m&&m.emissive&&!m.emissiveMap&&m.emissive.getHex()>0)m.emissiveIntensity=2.5})}});
   const holder=new T.Group(),inner=new T.Group();inner.add(o);const info=fit(o,p);holder.add(inner);
   const list=p.copies||[[...p.pos,p.ry]];list.forEach((c,i)=>{const h=i===0?holder:holder.clone();h.position.set(c[0],c[1],c[2]);h.rotation.y=c[3];scene.add(h)});
@@ -142,7 +161,7 @@ const next=i=>{if(i>=A.length){done();return}const a=A[i];ltxt.textContent='За
 const cv={target:new T.Vector3(0,2,0),yaw:0,pitch:.12,dist:16},goal={...cv,target:cv.target.clone()};
 const VIEWS={street:()=>({target:new T.Vector3(0,4,-8),yaw:0,pitch:.04,dist:16}),city:()=>({target:new T.Vector3(0,80,-200),yaw:.45,pitch:.28,dist:900}),tower:()=>({target:new T.Vector3(320,330,-1150),yaw:-.25,pitch:.06,dist:850})};
 const setView=v=>{st.view=v;press('views',v);const g=VIEWS[v]();Object.assign(goal,g)};
-const done=()=>{load.hidden=true;
+const done=()=>{load.hidden=true;try{spawnNPC()}catch(e){}
   seedRain(cam.position);setView(st.view);Object.assign(cv,{...goal,target:goal.target.clone()});applyTime()};
 let drag=null;
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,yaw:goal.yaw,pitch:goal.pitch};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing'});
@@ -155,11 +174,41 @@ const applyTime=()=>{const n=st.time==='night';press('time',st.time);
   skyU.top.value.set(n?0x050716:0x3d7fd6);skyU.mid.value.set(n?0x1a1340:0x9cc6ef);skyU.bot.value.set(n?0x3a1d4a:0xdfe7ee);
   fog.color.set(n?0x0b0f22:0xbcd3ea);fog.density=n?.0011:.0006;stars.visible=n;
   hemi.intensity=n?.35:.9;hemi.color.set(n?0x6070c0:0xdfeaff);moon.intensity=n?.6:2.4;moon.color.set(n?0x9fb4ff:0xfff1dc);
-  glowPink.intensity=n?2.5:0;glowCyan.intensity=n?2.5:0;warm.intensity=n?2:0;
-  bloom.strength=n?.8:.1;bloom.threshold=n?.8:.97;r.toneMappingExposure=n?1.05:1;ground.material.color.set(n?0x10121c:0x55585e)};
+  scene.environment=n?envNight:null;glowPink.intensity=n?2.5:0;glowCyan.intensity=n?2.5:0;warm.intensity=n?2:0;
+  bloom.strength=n?.8:.1;bloom.threshold=n?.8:.97;r.toneMappingExposure=n?1.05:1;ground.material.color.set(n?0xb8bccb:0xffffff)};
 document.getElementById('time').onclick=e=>{const b=e.target.closest('button');if(b){st.time=b.dataset.v;applyTime()}};
 document.getElementById('rain').onclick=e=>{const b=e.target.closest('button');if(b){st.rain=b.dataset.v;press('rain',st.rain);rain.visible=st.rain==='on';ground.material.roughness=st.rain==='on'?.18:.6}};
 rain.visible=true;
+
+// ---- NPCs: walking people on the alley, the block's sidewalks and the scramble crossing ----
+const PH=6.2;
+const measureSk=o=>{const bb=new T.Box3(),v=new T.Vector3();o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh)return;const pos=n.geometry.attributes.position;
+  if(n.isSkinnedMesh){n.skeleton.update();const st=Math.max(1,Math.floor(pos.count/800));for(let i=0;i<pos.count;i+=st){v.fromBufferAttribute(pos,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);if(isFinite(v.x+v.y+v.z))bb.expandByPoint(v)}}
+  else{n.geometry.computeBoundingBox();bb.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});return bb};
+// keep the walk cycle on the spot: flatten the dominant travel axis of root position tracks
+const inPlace=clip=>{clip.tracks.forEach(t=>{if(!/\.position$/.test(t.name))return;const v=t.values,n=v.length/3;if(n<2)return;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<n;i++)for(let c=0;c<3;c++){mn[c]=Math.min(mn[c],v[i*3+c]);mx[c]=Math.max(mx[c],v[i*3+c])}
+  const rg=[0,1,2].map(c=>mx[c]-mn[c]),big=rg.indexOf(Math.max(...rg)),rest=rg.filter((_,c)=>c!==big);
+  if(rg[big]>3*Math.max(...rest,1e-6))for(let i=0;i<n;i++)v[i*3+big]=v[big]});return clip};
+const makeNPC=(g,h)=>{const o=T.SkeletonUtils.clone(g.scene);o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;n.frustumCulled=false}});
+  const mx=new T.AnimationMixer(o);g.animations.forEach(c=>{const a=mx.clipAction(c);a.play();a.time=Math.random()*c.duration});mx.update(.01);
+  const holder=new T.Group(),inner=new T.Group();inner.add(o);holder.add(inner);scene.add(holder);
+  const bb=measureSk(o),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3()),s=h/Math.max(sz.y,1e-4);o.scale.multiplyScalar(s);o.position.set(-c.x*s,-bb.min.y*s,-c.z*s);
+  return {holder,mx}};
+const loopPath=(half,off)=>s=>{const L=half*8,u=((s%L)+L)%L,side=Math.floor(u/(half*2)),t=u%(half*2)-half;
+  return side===0?[[t,half],[1,0]]:side===1?[[half,-t],[0,-1]]:side===2?[[-t,-half],[-1,0]]:[[-half,t],[0,1]]};
+const linePath=(x0,z0,x1,z1)=>s=>{const L=Math.hypot(x1-x0,z1-z0),u=((s%(2*L))+2*L)%(2*L),f=u<L?u/L:2-u/L,dir=u<L?1:-1;return [[x0+(x1-x0)*f,z0+(z1-z0)*f],[(x1-x0)/L*dir,(z1-z0)/L*dir]]};
+const spawnNPC=()=>{
+  if(npcData.walker){npcData.walker.animations.forEach(inPlace);
+    for(let i=0;i<4;i++)npc.push({...makeNPC(npcData.walker,PH),path:linePath(i%2?1.6:-1.6,26,i%2?1.6:-1.6,-26),s:i*17,v:3.6+Math.random()*.6});
+    for(let i=0;i<8;i++)npc.push({...makeNPC(npcData.walker,PH),path:loopPath(97+(i%2?2:-2),0),s:i*97,v:(i%3?1:-1)*(4+Math.random())});
+  }
+  if(npcData.crowd){
+    npcData.crowd.animations.forEach(inPlace);
+    const cx=makeNPC(npcData.crowd,PH);npc.push({...cx,path:linePath(120,150,120,90),s:0,v:3.2,group:true});
+    const cy=makeNPC(npcData.crowd,PH);npc.push({...cy,path:linePath(150,120,90,120),s:30,v:3.2,group:true});}
+};
+const tickNPC=dt=>{npc.forEach(n=>{n.s+=Math.abs(n.v)*dt*Math.sign(n.v||1);const [[x,z],[dx,dz]]=n.path(n.s);const sg=Math.sign(n.v||1);n.holder.position.set(x,0,z);n.holder.rotation.y=Math.atan2(dx*sg,dz*sg);n.mx.update(dt)})};
 const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;const clock=new T.Clock();
@@ -171,6 +220,7 @@ const loop=()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   rain.visible=st.rain==='on'&&cam.position.y<120;
   if(rain.visible&&!still){for(let i=0;i<RN;i++){const o=i*6;let y=rp[o+1]-rv[i]*dt;if(y<cam.position.y-25){y=cam.position.y+35;const x=cam.position.x+(Math.random()-.5)*70,z=cam.position.z+(Math.random()-.5)*70;rp[o]=x;rp[o+2]=z;rp[o+3]=x+.05;rp[o+5]=z}rp[o+1]=y;rp[o+4]=y+1.1}rainG.attributes.position.needsUpdate=true}
   if(!still&&st.time==='night'){glowPink.intensity=2.5*(.85+.15*Math.sin(t*3.1));glowCyan.intensity=2.5*(.85+.15*Math.sin(t*2.3+1))}
+  tickNPC(dt);
   comp.render();requestAnimationFrame(loop)};
 loop();next(0);
 }
