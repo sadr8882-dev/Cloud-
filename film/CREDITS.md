@@ -76,3 +76,11 @@ English description line: Voices: Piper TTS (joe CC0, bryce public domain, Libri
 Версия 6:
 - Голос рассказчика: Piper TTS, en_GB vctk, speaker 24 (VCTK, CC BY 4.0).
 - Крики толпы: Pixabay (Pixabay Content License, бесплатно, коммерческое использование разрешено, указание автора не требуется): "crowdpanic" (freesound_community), "crowd screaming" (freesound_community), "Crowd Panic Scream 1" (time-traveling-city).
+
+Версия 7 — оружейная лавка (Sketchfab, CC BY 4.0):
+- "The wandering smith" — Asylum Nox (peter.pottiez)
+- "A Small Stylized Cart With a Weapon Shop" — Michał Solarek (misiek13)
+- "Lowpoly PBR Knight Armour" — soidev
+- "Katana with the case on the rack" — Konstantin Poloz (poloz)
+- "Ice Hearted two-hand Sword - evolution stage 3" — MartinMaH
+- "Bow, Arrow & Quiver" — DivyeSh PanchAl
