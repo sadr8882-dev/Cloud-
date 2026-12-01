@@ -47,3 +47,15 @@ Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian 
 - "Zombie Dog animation" — hino (Slava251114) (CC BY 4.0, Sketchfab)
 Голоса (Piper TTS): рассказчик — en_US joe (CC0); Джейк — en_US bryce (public domain); Мия — en_US libritts_r, speaker 20 (LibriTTS-R, CC BY 4.0).
 English description line: Voices: Piper TTS (joe CC0, bryce public domain, LibriTTS-R CC BY 4.0). Models (CC BY 4.0, Sketchfab): ... plus Dire Wolf — OrangeSauceu; Zombie Dog animation — Slava251114.
+
+Версия 4 — оружие, броня, анимированный Вендиго (Sketchfab, CC BY 4.0):
+- "Fantasy Longsword" — Faber (muertoHambre)
+- "FREE | The Crystal Elemental Sword (GameReady)" — nodgerty
+- "Battle Axes Set" — Vetech82
+- "The Mighty Mallet - Steel Warhammer" — Billy Jackman (billyjackman3d)
+- "Medieval Shield" — denis_cliofas
+- "Knight's helmet" — Viktor.Zhuravlev
+- "Low poly medieval weapons free pack" — panarth
+- "Katana (*FREE*)" — Kimbly (Kimblyy)
+- "Wendigo Rig" — NO.DONT.EAT.ME.CASEOH
+Крики и выкрики толпы и отряда: Piper TTS, голоса LibriTTS-R (CC BY 4.0).
