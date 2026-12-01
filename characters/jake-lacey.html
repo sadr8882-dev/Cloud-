@@ -73,6 +73,25 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 .mbio{font-size:17px;margin:14px 0 0}
 .mcred{font-size:13px;color:var(--soft);margin:8px 0 0}
 #msheet .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:700}
+
+.horror{background:#0a0a0c;color:#e9e3e0;border-block:1px solid #2a1214}
+.horror h2,.horror h3{color:#f1ebe8}
+.hwarn{color:#d23a3a;font-weight:700;margin:-8px 0 18px}
+.horror .panel{background:#141317;border-color:#2b2326}
+.horror .sheet{background:#050506;border-color:#3a1b1e;cursor:grab}
+.horror .tag{background:#120d0e;color:#e9e3e0;border-color:#5a2a2e}
+.horror .mlist button,.horror .seg button{background:#0f0e11;color:#e9e3e0;border-color:#4a2c30}
+.horror .mlist button small{color:#a59a97}
+.horror .mlist button[aria-pressed=true],.horror .seg button[aria-pressed=true]{background:#8e0f17;border-color:#b3121b;color:#fff}
+.horror .mlist button[aria-pressed=true] small{color:#ffd9d9}
+.horror .mcred,.horror .mcred a{color:#9d918e}
+.horror input[type=range]{width:100%;accent-color:#b3121b;height:28px}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+.grain::after{content:"";position:absolute;inset:-50%;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,5%)}}
+@media(prefers-reduced-motion:reduce){.grain::after{animation:none}}
+#msheet .load{color:#9d918e;z-index:2}
+#msheet .load[hidden]{display:none}
 </style>
 
 <section class="band"><div class="wrap">
@@ -120,10 +139,11 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
 </div></section>
 
 
-<section class="band alt" id="monsters"><div class="wrap">
+<section class="band horror" id="monsters"><div class="wrap">
   <h2>Монстры</h2>
+  <p class="hwarn">Осторожно: кровь и жуткие образы. 16+</p>
   <div class="mon">
-    <div class="sheet" id="msheet"><span class="tag">Монстр · потяни, чтобы повернуть</span><p class="load" id="mload">Загружаю монстров…</p></div>
+    <div class="sheet" id="msheet"><span class="tag">Потяни, чтобы повернуть</span><p class="load" id="mload">Загружаю…</p><div class="grain"></div></div>
     <div class="side">
       <div class="panel">
         <h3>Выбери монстра</h3>
@@ -132,7 +152,11 @@ ul.notes i{width:18px;height:18px;border-radius:50%;border:2px solid #1b1b1f;mar
         <p class="mcred" id="mcred"></p>
       </div>
       <div class="panel">
-        <h3>Анимации</h3>
+        <h3>Кровь</h3>
+        <input type="range" id="mblood" min="0" max="100" value="70" aria-label="Количество крови">
+        <h3 style="margin-top:14px">Свет</h3>
+        <div class="seg" id="mlight"><button type="button" data-v="flicker">Мигает</button><button type="button" data-v="steady">Ровный</button></div>
+        <h3 style="margin-top:14px">Анимации</h3>
         <div class="seg" id="manim"></div>
         <p class="mcred" id="mnoanim" hidden>У этой модели нет анимаций, только поза.</p>
       </div>
@@ -385,56 +409,96 @@ loop();
 <script>
 {
 const M=[
- {k:'dummy',name:'Деревянный болван',tag:'с мечом',h:4.2,ry:Math.PI,bio:'Тренировочный манекен, который однажды обиделся на удары и взял в руки меч.',title:'[ FREE ] Dummy Monster',author:'iJUNE',url:'https://sketchfab.com/3d-models/246678f908b548feb0f4cccaeef78756'},
- {k:'zombie',name:'Зомби',tag:'детальный',h:4.2,ry:0,bio:'Медленный, но настойчивый. Всегда приходит в кофейню за минуту до закрытия.',title:'Roblox Zombie R15',author:'ZaXx (Sc00P1)',url:'https://sketchfab.com/3d-models/41f99e0af6114d46bbe7a95e1169b1e8'},
- {k:'mutant',name:'Мутант',tag:'череп вместо головы',h:4.2,ry:Math.PI,bio:'Зомби, который выпил просроченный энергетик. Лучше ему не наливать.',title:'Roblox Mutant Zombie',author:'John_doe_12764',url:'https://sketchfab.com/3d-models/65e9acba49b24a2cb39026c965193497'},
- {k:'retro',name:'Ретро-зомби',tag:'классика',h:4.2,ry:Math.PI,bio:'Зомби старой школы: ходит только с вытянутыми руками и очень этим гордится.',title:'Roblox Retro Zombie',author:'John_doe_12764',url:'https://sketchfab.com/3d-models/f98c1590e2684b9fa62c727c56d45d0b'},
- {k:'grassling',name:'Грасслинг',tag:'живой кубик травы',h:1.8,ry:Math.PI,adj:.55,bio:'Прячется в газонах и кусает за пятки. Развязанный шнурок для него лучшая приманка.',title:'Grassling',author:'Golden Forger',url:'https://sketchfab.com/3d-models/e8930cc8f35740f7ac6fffe240323b4e'},
- {k:'father',name:'Отец Грасслингов',tag:'босс',h:5.2,ry:Math.PI,adj:.62,bio:'Древний повелитель газонов. Колдует зелёную магию и не любит, когда топчут траву.',title:'Grand Grassling Father',author:'Golden Forger',url:'https://sketchfab.com/3d-models/be5bd961fc9644529eb8990044440818'}];
-const AN={'idle':'Покой','walk':'Ходьба','attack':'Атака','death':'Смерть','stand by animation':'Покой','walking animation':'Ходьба','jump animation':'Прыжок','hidding animation':'Прячется','Green Magic animation':'Магия'};
-const sheet=document.getElementById('msheet'),list=document.getElementById('mlist'),bio=document.getElementById('mbio'),cred=document.getElementById('mcred'),anim=document.getElementById('manim'),noanim=document.getElementById('mnoanim'),load=document.getElementById('mload');
+ {k:'wendigo',name:'Вендиго',tag:'череп оленя',h:4.9,ry:0,bio:'Высокий, худой, с черепом оленя вместо лица. Приходит, когда в лесу становится слишком тихо.',title:'Wendigo',author:'DannyAg',url:'https://sketchfab.com/3d-models/28dea1b1f0eb4e348ab8a8afeae1b5ab'},
+ {k:'smiler',name:'Улыбака',tag:'всегда улыбается',h:4.2,ry:0,bio:'Он всегда улыбается. Особенно когда стоит у тебя за спиной.',title:'Smily horror monster',author:'Bento (gostbento)',url:'https://sketchfab.com/3d-models/3d3fc31eddaa409a8f2df564823154e1'},
+ {k:'pig',name:'Свиной демон',tag:'живёт в подвале',h:4.6,ry:0,bio:'Хрюкает в темноте подвала. Чем он питается, лучше не знать.',title:'Pig Demon',author:'Lexington Dath (Lexinator117)',url:'https://sketchfab.com/3d-models/bba636efaee04b3ea988b2ae4487cfc1'},
+ {k:'hooded',name:'Женщина в капюшоне',tag:'бегает быстро',h:4.4,ry:0,bio:'Ты не услышишь её шагов. Услышишь только, когда она побежит.',title:'Terrifying Hooded Horror Woman',author:'PurplePoint',url:'https://sketchfab.com/3d-models/f59d17be392f4494a5b85d927df48ffd'},
+ {k:'beheaded',name:'Обезглавленный',tag:'ищет голову',h:4.6,ry:0,bio:'Свою голову он потерял давно. Теперь ищет новую. Возможно, твою.',title:'Beheaded Undead',author:'MarcoThePhoenix',url:'https://sketchfab.com/3d-models/3ca5afad4a22465b8e8c18179e6c3913'},
+ {k:'flayed',name:'Освежёванный',tag:'без кожи',h:4.5,ry:0,bio:'Мутант без кожи. После каждого его шага на полу остаётся мокрый след.',title:'Zombie Mutant',author:'L. (A2555)',url:'https://sketchfab.com/3d-models/795f6432ebcb4c39a2aa5039752be92a'}];
+const sheet=document.getElementById('msheet'),list=document.getElementById('mlist'),bio=document.getElementById('mbio'),cred=document.getElementById('mcred'),anim=document.getElementById('manim'),noanim=document.getElementById('mnoanim'),load=document.getElementById('mload'),bloodEl=document.getElementById('mblood'),lightEl=document.getElementById('mlight');
 list.innerHTML=M.map(m=>`<button type="button" data-k="${m.k}">${m.name}<small>${m.tag}</small></button>`).join('');
-let cur='dummy',started=false;
+let cur='wendigo',lightMode='flicker',started=false;
+const pressL=()=>lightEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lightMode));pressL();
+lightEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){lightMode=b.dataset.v;pressL()}});
 const T=window.THREE;
-const start=()=>{if(started||!T||!T.GLTFLoader)return;started=true;
-  const sc=document.createElement('script');sc.src='assets/monsters.glb.js';sc.onerror=()=>{load.textContent='Не удалось загрузить монстров.'};sc.onload=init;document.head.appendChild(sc)};
+const NOISE=`
+float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
+`;
+const uBlood={value:.7};
+bloodEl.addEventListener('input',()=>{uBlood.value=bloodEl.value/100});
+// wet blood splatter + drips on any standard material, in the mesh's own space
+const bloodify=(mat,k)=>{if(!mat||mat.userData.blood)return;mat.userData.blood=true;
+  mat.onBeforeCompile=sh=>{sh.uniforms.uBlood=uBlood;sh.uniforms.uK={value:k};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBP=transformed;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBP;uniform float uBlood;uniform float uK;float bloodM=0.;'+NOISE)
+     .replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 bp=vBP*uK;float n=fbm(bp*.9);
+      float splat=smoothstep(.6,.68,n+.18*vn(bp*5.));
+      float streak=smoothstep(.72,.86,vn(vec3(bp.x*9.,bp.y*.3,bp.z*9.)))*smoothstep(.45,.75,n+.15);
+      float bl=clamp(max(splat,streak)*uBlood*1.15,0.,1.);
+      bl*=step(.02,uBlood);
+      vec3 bc=mix(vec3(.16,0.,.004),vec3(.38,.015,.02),vn(bp*11.));
+      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.78,.7,.68),bc,bl);bloodM=bl;`)
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.12,bloodM);')};
+  mat.needsUpdate=true};
+const start=()=>{if(started||!T||!T.GLTFLoader)return;started=true;init()};
 const init=()=>{
-  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;sheet.prepend(r.domElement);
-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.1,200);
-  scene.add(new T.HemisphereLight(0xdfeaff,0x5a4a3c,.6));
-  const key=new T.DirectionalLight(0xfff2e2,1.9);key.position.set(2,9,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-5,right:5,top:7,bottom:-2,near:.5,far:30});key.shadow.bias=-.0004;key.shadow.normalBias=.02;scene.add(key);
-  const rim=new T.DirectionalLight(0xa9c8ff,1);rim.position.set(-4,4,-5);scene.add(rim);
-  const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(10,16,8),new T.MeshBasicMaterial({color:0xcfd8e6,side:T.BackSide})));const bx=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({color:new T.Color(4,4,4)}));bx.position.set(5,6,6);bx.lookAt(0,0,0);es.add(bx);scene.environment=pm.fromScene(es,.04).texture;
-  const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.3}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.setClearColor(0x050506,1);sheet.prepend(r.domElement);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,200);scene.fog=new T.FogExp2(0x050506,.055);
+  scene.add(new T.HemisphereLight(0x2a3346,0x000000,.22));
+  const top=new T.SpotLight(0xffdcb8,5,30,.55,.6,1.2);top.position.set(1.2,9,4);top.castShadow=true;top.shadow.mapSize.set(2048,2048);top.shadow.bias=-.0003;top.shadow.normalBias=.02;scene.add(top,top.target);top.target.position.set(0,2,0);
+  const red=new T.DirectionalLight(0xff2214,1.4);red.position.set(-3,4,-6);scene.add(red);
+  const cold=new T.DirectionalLight(0x3a5cff,.5);cold.position.set(6,2,1);scene.add(cold);
+  const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x121012,roughness:.85}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+  // blood pool decal
+  const pc=document.createElement('canvas');pc.width=pc.height=512;const g=pc.getContext('2d');let sd=3;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  g.fillStyle='#fff';for(let i=0;i<26;i++){const a=rn()*6.28,d=rn()*150,rr=40+rn()*90;g.beginPath();g.ellipse(256+Math.cos(a)*d,256+Math.sin(a)*d,rr,rr*(.5+rn()*.5),a,0,7);g.fill()}
+  for(let i=0;i<40;i++){const a=rn()*6.28,d=170+rn()*70;g.beginPath();g.arc(256+Math.cos(a)*d,256+Math.sin(a)*d,3+rn()*10,0,7);g.fill()}
+  const pt=new T.CanvasTexture(pc);
+  const pool=new T.Mesh(new T.PlaneGeometry(4.2,4.2),new T.MeshStandardMaterial({color:0x3a0204,roughness:.08,metalness:.1,alphaMap:pt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));pool.rotation.x=-Math.PI/2;pool.position.y=.006;pool.receiveShadow=true;scene.add(pool);
   const holder=new T.Group();scene.add(holder);
-  const objs={},clock=new T.Clock();let mixer=null,H=4.2,WD=3;
-  const loader=new T.GLTFLoader();
+  const objs={},clock=new T.Clock();let mixer=null,H=4.4,WD=3;const loader=new T.GLTFLoader();
+  // bounds of what is actually drawn: skinned meshes are measured after skinning
+  const measure=o=>{const bb=new T.Box3(),v=new T.Vector3();o.traverse(n=>{if(!n.isMesh)return;const pos=n.geometry.attributes.position;
+    if(n.isSkinnedMesh){n.skeleton.update();const st=Math.max(1,Math.floor(pos.count/1500));let got=0;for(let i=0;i<pos.count;i+=st){v.fromBufferAttribute(pos,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);if(isFinite(v.x+v.y+v.z)){bb.expandByPoint(v);got++}}
+      if(!got){n.geometry.computeBoundingBox();bb.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}}
+    else{n.geometry.computeBoundingBox();bb.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});return bb};
+  const prep=(m,gl)=>{const root=new T.Group(),o=gl.scene;root.add(o);
+    // some exports keep the skeleton outside the scene graph; attach it so it scales with the model
+    const sk=[];o.traverse(n=>{if(n.isSkinnedMesh)sk.push(n)});const inO=x=>{for(let q=x;q;q=q.parent)if(q===o)return true;return false};
+    sk.forEach(n=>n.skeleton.bones.forEach(b=>{let t=b;while(t.parent)t=t.parent;if(t!==o&&!inO(b)&&t!==scene)o.add(t)}));
+    o.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=true;n.frustumCulled=false;if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();const sz=n.geometry.boundingBox.getSize(new T.Vector3());const k=7/Math.max(sz.x,sz.y,sz.z,1e-4);
+      (Array.isArray(n.material)?n.material:[n.material]).forEach(mt=>{if(mt&&mt.isMeshStandardMaterial){mt.envMapIntensity=.4;bloodify(mt,k)}})}});
+    gl.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/\.position$/.test(t.name))});const mx=gl.animations.length?new T.AnimationMixer(o):null;if(mx){mx.clipAction(gl.animations[0]).play();mx.update(.4)}
+    let sz=new T.Vector3();for(let it=0;it<4;it++){o.updateMatrixWorld(true);let bb=measure(o);bb.getSize(sz);o.scale.multiplyScalar(m.h/Math.max(sz.y,1e-6));
+      o.updateMatrixWorld(true);bb=measure(o);const c=bb.getCenter(new T.Vector3());o.position.x-=c.x;o.position.z-=c.z;o.position.y-=bb.min.y}
+    o.updateMatrixWorld(true);measure(o).getSize(sz);root.rotation.y=m.ry;
+    return {root,mixer:mx,clips:gl.animations,h:m.h,w:Math.min(Math.hypot(sz.x,sz.z),m.h*1.4)}};
+  const fetchM=(m,cb)=>{if(objs[m.k])return cb(objs[m.k]);const go=()=>{try{const bin=atob(window.HORROR[m.k]),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete window.HORROR[m.k];
+      loader.parse(buf.buffer,'',gl=>{objs[m.k]=prep(m,gl);cb(objs[m.k])},()=>{load.textContent='Не удалось загрузить модель.'})}catch(e){load.textContent='Не удалось загрузить модель.'}};
+    if(window.HORROR&&window.HORROR[m.k])return go();const sc=document.createElement('script');sc.src='assets/horror/'+m.k+'.js';sc.onload=go;sc.onerror=()=>{load.textContent='Не удалось загрузить модель.'};document.head.appendChild(sc)};
   const show=k=>{cur=k;const m=M.find(x=>x.k===k);list.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));bio.textContent=m.bio;
     cred.innerHTML='';cred.append('Модель: ');const a=document.createElement('a');a.href=m.url;a.textContent='«'+m.title+'»';cred.append(a,', автор '+m.author+', CC BY 4.0');
-    holder.children.slice().forEach(c=>holder.remove(c));anim.innerHTML='';noanim.hidden=true;mixer=null;
-    const o=objs[k];if(!o)return;holder.add(o.root);H=o.h;WD=o.w;size();
-    if(o.clips.length){mixer=o.mixer;mixer.stopAllAction();
-      anim.innerHTML=o.clips.map((c,i)=>`<button type="button" data-i="${i}">${AN[c.name]||'Движение'}</button>`).join('');
-      const play=i=>{mixer.stopAllAction();mixer.clipAction(o.clips[i]).reset().play();anim.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
-      anim.onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};play(0)}
-    else noanim.hidden=false};
-  let pending=M.length;
-  M.forEach(m=>{try{const bin=atob(window.MONSTERS_B64[m.k]),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
-    loader.parse(buf.buffer,'',g=>{const root=new T.Group(),o=g.scene;root.add(o);o.traverse(n=>{if(n.isMesh){n.castShadow=n.receiveShadow=true;n.frustumCulled=false}});
-      const mixer=g.animations.length?new T.AnimationMixer(o):null;
-      if(mixer&&g.animations[0]){mixer.clipAction(g.animations[0]).play();mixer.update(0.4)}
-      o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());
-      const s=m.h/Math.max(sz.y,.001)*(m.adj||1);o.scale.multiplyScalar(s);o.position.set(-c.x*s,-bb.min.y*s,-c.z*s);root.rotation.y=m.ry||0;
-      objs[m.k]={root,mixer,clips:g.animations,h:m.h,w:m.adj?m.h*.9:Math.hypot(sz.x,sz.z)*s};if(--pending===0){load.remove();show(cur)}else if(m.k===cur){load.remove();show(cur)}},()=>{if(--pending===0)load.remove()})}catch(e){pending--}});
-  let rot=-.5,target=-.5,drag=null;
+    holder.children.slice().forEach(c=>holder.remove(c));anim.innerHTML='';noanim.hidden=true;mixer=null;load.hidden=false;load.textContent='Загружаю…';
+    fetchM(m,o=>{if(cur!==k)return;load.hidden=true;holder.add(o.root);H=o.h;WD=o.w;size();
+      if(o.clips.length){mixer=o.mixer;const play=i=>{mixer.stopAllAction();mixer.clipAction(o.clips[i]).reset().play();anim.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+        anim.innerHTML=o.clips.map((c,i)=>`<button type="button" data-i="${i}">${o.clips.length>1?'Движение '+(i+1):'Движение'}</button>`).join('');anim.onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i)};play(0)}
+      else noanim.hidden=false})};
+  let rot=-.35,target=-.35,drag=null;
   sheet.addEventListener('pointerdown',e=>{drag={x:e.clientX,t:target};sheet.setPointerCapture(e.pointerId)});
   sheet.addEventListener('pointermove',e=>{if(drag)target=drag.t+(e.clientX-drag.x)*.012});
   const end=()=>{drag=null};sheet.addEventListener('pointerup',end);sheet.addEventListener('pointercancel',end);
-  const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(H*1.3,WD*1.15/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,H*.58,d);cam.lookAt(0,H*.5,0);cam.updateProjectionMatrix()};
+  const size=()=>{const w=sheet.clientWidth,h=sheet.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;const fit=Math.max(H*1.35,WD*1.2/cam.aspect);const d=fit/2/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,H*.45,d);cam.lookAt(0,H*.5,0);cam.updateProjectionMatrix()};
   const ro=new ResizeObserver(size);ro.observe(sheet);size();
   list.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
-  const loop=()=>{const dt=Math.min(clock.getDelta(),.05);rot+=(target-rot)*.12;holder.rotation.y=rot;if(mixer)mixer.update(dt);r.render(scene,cam);requestAnimationFrame(loop)};loop();
-};
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let off=0;
+  const loop=()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;rot+=(target-rot)*.12;holder.rotation.y=rot;if(mixer)mixer.update(dt);
+    if(lightMode==='flicker'&&!still){if(off>0)off-=dt;else if(Math.random()<.006)off=.05+Math.random()*.25;const f=off>0?.08:(.82+.18*Math.sin(t*23)*Math.sin(t*7.3));top.intensity=5*f}else top.intensity=5;
+    r.render(scene,cam);requestAnimationFrame(loop)};loop();
+  show(cur)};
 list.querySelectorAll('button')[0].setAttribute('aria-pressed','true');bio.textContent=M[0].bio;
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();start()}},{rootMargin:'300px'});io.observe(sheet)}else start();
 }

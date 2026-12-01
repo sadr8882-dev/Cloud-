@@ -20,11 +20,11 @@ When publishing videos that use this model, credit the author, for example in th
 
 Credit line for videos: "Character model: 'Crimson Confidence' by restore50 (Sketchfab), CC BY 4.0".
 
-## monsters.glb.js (six models, all CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/)
-- "[ FREE ] Dummy Monster" by iJUNE — https://sketchfab.com/3d-models/246678f908b548feb0f4cccaeef78756
-- "Roblox Zombie R15" by ZaXx (Sc00P1) — https://sketchfab.com/3d-models/41f99e0af6114d46bbe7a95e1169b1e8
-- "Roblox Mutant Zombie" by John_doe_12764 — https://sketchfab.com/3d-models/65e9acba49b24a2cb39026c965193497
-- "Roblox Retro Zombie" by John_doe_12764 — https://sketchfab.com/3d-models/f98c1590e2684b9fa62c727c56d45d0b (materials converted from spec-gloss to metal-rough)
-- "Grassling" by Golden Forger — https://sketchfab.com/3d-models/e8930cc8f35740f7ac6fffe240323b4e
-- "Grand Grassling Father" by Golden Forger — https://sketchfab.com/3d-models/be5bd961fc9644529eb8990044440818
-Changes: packed into one file, rescaled for display.
+## assets/horror/*.js (six models, all CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/)
+- wendigo.js — "Wendigo" by DannyAg — https://sketchfab.com/3d-models/28dea1b1f0eb4e348ab8a8afeae1b5ab
+- smiler.js — "Smily horror monster" by Bento (gostbento) — https://sketchfab.com/3d-models/3d3fc31eddaa409a8f2df564823154e1
+- pig.js — "Pig Demon" by Lexington Dath (Lexinator117) — https://sketchfab.com/3d-models/bba636efaee04b3ea988b2ae4487cfc1
+- hooded.js — "Terrifying Hooded Horror Woman" by PurplePoint — https://sketchfab.com/3d-models/f59d17be392f4494a5b85d927df48ffd
+- beheaded.js — "Beheaded Undead" by MarcoThePhoenix — https://sketchfab.com/3d-models/3ca5afad4a22465b8e8c18179e6c3913
+- flayed.js — "Zombie Mutant" by L. (A2555) — https://sketchfab.com/3d-models/795f6432ebcb4c39a2aa5039752be92a
+Changes: textures downscaled to 1024px, spec-gloss materials converted to metal-rough (Wendigo), procedural blood shader and horror lighting added at render time, rescaled for display.
