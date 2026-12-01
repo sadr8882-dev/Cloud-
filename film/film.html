@@ -22,6 +22,18 @@
 <script src="../characters/assets/anime-short-hair.glb.js"></script>
 <script src="assets/mine.js"></script>
 <script src="assets/crystals.js"></script>
+<script src="assets/v2/goblin.js"></script>
+<script src="assets/v2/wolf.js"></script>
+<script src="assets/v2/skeleton.js"></script>
+<script src="assets/v2/spider.js"></script>
+<script src="assets/v2/troll.js"></script>
+<script src="assets/v2/werewolf.js"></script>
+<script src="assets/v2/asianshops.js"></script>
+<script src="assets/v2/jcity.js"></script>
+<script src="assets/v2/cars.js"></script>
+<script src="assets/v2/signboard.js"></script>
+<script src="assets/v2/neonboard.js"></script>
+<script src="assets/v2/izakaya.js"></script>
 <script src="assets/hair1.js"></script>
 <script src="assets/hair8.js"></script>
 <script src="assets/hair3.js"></script>
@@ -31,7 +43,7 @@
 <script src="assets/hair7.js"></script>
 <script>
 {
-const W=720,H=1280,DUR=78;
+const W=720,H=1280,DUR=85,SHIFT=7,INTRO=28;
 const T=THREE;T.ColorManagement.legacyMode=false;
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,H);r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,W/H,.1,9000);
@@ -138,9 +150,9 @@ const badgeTex={};const makeBadgeTex=k=>{if(badgeTex[k])return badgeTex[k];const
 const badge=k=>{const s=new T.Sprite(new T.SpriteMaterial({map:makeBadgeTex(k),transparent:true,depthWrite:false}));s.scale.setScalar(2.4);s.renderOrder=5;scene.add(s);return s};
 
 // ---------- portal ----------
-const portalMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},open:{value:0}},
+const portalMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},open:{value:0},gain:{value:1}},
   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float t,open;varying vec2 vU;
+  fragmentShader:`uniform float t,open,gain;varying vec2 vU;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec2 p=(vU-.5)*vec2(1.,1.35)*2.;float r=length(p),a=atan(p.y,p.x);
@@ -148,7 +160,7 @@ const portalMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.D
    float edge=open*.95;float ring=smoothstep(edge,edge-.12,r)*smoothstep(edge-.5,edge-.08,r);
    float core=smoothstep(edge-.05,0.,r);
    vec3 c=mix(vec3(.05,0.,.08),vec3(.6,.1,1.),sw)*core+vec3(1.,.35,.9)*ring*(1.2+sw);
-   float al=clamp(core*.95+ring,0.,1.)*step(r,edge+.02);gl_FragColor=vec4(c*1.6,al);}`});
+   float al=clamp(core*.95+ring,0.,1.)*step(r,edge+.02);gl_FragColor=vec4(c*1.6*gain,al);}`});
 const makePortal=(w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),portalMat.clone());m.renderOrder=3;scene.add(m);return m};
 
 // ---------- particles: sparks and blood ----------
@@ -156,7 +168,8 @@ const PN=500,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pG=new T.Bu
 const parts=new T.Points(pG,new T.PointsMaterial({size:.45,vertexColors:true,transparent:true,depthWrite:false}));parts.frustumCulled=false;scene.add(parts);
 const bursts=[];// {t0,origin,dir,color,count,speed,grav,size}
 const addBurst=(t0,origin,dir,color,count,speed,grav,life)=>{const items=[];for(let i=0;i<count;i++){const d=V(dir.x+(R()-.5)*1.4,dir.y+(R()-.2)*1.2,dir.z+(R()-.5)*1.4).normalize().multiplyScalar(speed*(.4+R()*.8));items.push(d)}bursts.push({t0,origin,items,color:new T.Color(color),grav,life})};
-const drawParticles=t=>{let i=0;for(const b of bursts){const dt=t-b.t0;if(dt<0||dt>b.life)continue;for(const d of b.items){if(i>=PN)break;pPos[i*3]=b.origin.x+d.x*dt;pPos[i*3+1]=b.origin.y+d.y*dt-b.grav*dt*dt*.5;pPos[i*3+2]=b.origin.z+d.z*dt;const f=1-dt/b.life;pCol[i*3]=b.color.r*f;pCol[i*3+1]=b.color.g*f;pCol[i*3+2]=b.color.b*f;i++}}
+const bursts2=[];const addBurst2=(...a)=>{const n=bursts.length;addBurst(...a);bursts2.push(bursts.pop())};
+const drawParticles=(t,t2)=>{let i=0;for(const b of [...bursts.map(x=>[x,t]),...bursts2.map(x=>[x,t2??-1e9])].map(([b,tt])=>(b._t=tt,b))){const dt=b._t-b.t0;if(dt<0||dt>b.life)continue;for(const d of b.items){if(i>=PN)break;pPos[i*3]=b.origin.x+d.x*dt;pPos[i*3+1]=b.origin.y+d.y*dt-b.grav*dt*dt*.5;pPos[i*3+2]=b.origin.z+d.z*dt;const f=1-dt/b.life;pCol[i*3]=b.color.r*f;pCol[i*3+1]=b.color.g*f;pCol[i*3+2]=b.color.b*f;i++}}
   for(;i<PN;i++){pPos[i*3+1]=-9999}pG.attributes.position.needsUpdate=true;pG.attributes.color.needsUpdate=true};
 // tracers
 const trG=new T.BufferGeometry();const trP=new Float32Array(12*6);trG.setAttribute('position',new T.BufferAttribute(trP,3));const tracers=new T.LineSegments(trG,new T.LineBasicMaterial({color:0xffe08a,transparent:true}));tracers.frustumCulled=false;scene.add(tracers);
@@ -218,8 +231,121 @@ const build=async()=>{
   {so.updateMatrixWorld(true);const bb=new T.Box3(),v=new T.Vector3();so.traverse(n=>{if(n.isSkinnedMesh){n.skeleton.update();const p=n.geometry.attributes.position;for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);if(isFinite(v.x+v.y+v.z))bb.expandByPoint(v)}}});
    const sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3()),s=6.5/sz.y;so.scale.multiplyScalar(s);so.position.set(-c.x*s,-bb.min.y*s,-c.z*s)}
   portalA=makePortal(22,30);portalB=makePortal(9,12);
+  await placeProps();await loadMonsters();buildHorde();
   bJ.push(badge('E'));team.forEach(p=>bT.push(badge(p.rank)));walkers.forEach(p=>bW.push(badge(p.rank)));
 };
+
+// ================= INTRO v2: full city, portals everywhere, the great portal and the horde =================
+const AS=k=>window.ASSETS[k];
+const props=new T.Group();city.add(props);
+const fitTo=(o,size,by)=>{o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());const ref=by==='y'?sz.y:by==='x'?sz.x:Math.max(sz.x,sz.z);const s=size/Math.max(ref,1e-4);const w=new T.Group();o.scale.multiplyScalar(s);o.position.set(-c.x*s,-bb.min.y*s,-c.z*s);w.add(o);return w};
+const placeProps=async()=>{
+  // dense city blocks around the crossing and further out
+  const jc=(await parse(AS('jcity'))).scene;boost(jc);const jw=fitTo(jc,205,'xz');
+  [[240,240],[240,0],[0,240],[-240,240],[240,-240],[480,240],[240,480],[-240,0],[480,0],[0,480],[-240,480],[480,480],[480,-240],[-240,-240],[720,240],[240,720]].forEach(([x,z],i)=>{const c=jw.clone();c.position.set(x,0,z);c.rotation.y=(i%4)*Math.PI/2;props.add(c)});
+  // shop rows facing the crossing on the four corner blocks
+  const sh=(await parse(AS('asianshops'))).scene;boost(sh);const sw=fitTo(sh,82,'x');
+  const rows=[[50,0,86,0],[86,0,50,Math.PI/2],[190,0,86,0],[154,0,50,-Math.PI/2],[50,0,154,Math.PI],[86,0,190,Math.PI/2],[190,0,154,Math.PI],[154,0,190,-Math.PI/2]];
+  rows.forEach(([x,y,z,ry])=>{const c=sw.clone();c.position.set(x,y,z);c.rotation.y=ry;props.add(c)});
+  // corner izakayas
+  const iz=(await parse(AS('izakaya'))).scene;boost(iz);const izw=fitTo(iz,26,'xz');[[86,86,Math.PI/4],[154,154,-3*Math.PI/4],[154,86,-Math.PI/4]].forEach(([x,z,ry])=>{const c=izw.clone();c.position.set(x,0,z);c.rotation.y=ry;props.add(c)});
+  // neon signboards above the shops
+  const sb=(await parse(AS('signboard'))).scene;boost(sb);const sbw=fitTo(sb,46,'x');[[50,22,88,0],[190,22,88,0],[50,22,152,Math.PI],[190,22,152,Math.PI]].forEach(([x,y,z,ry])=>{const c=sbw.clone();c.position.set(x,y,z);c.rotation.y=ry;props.add(c)});
+  const nb=(await parse(AS('neonboard'))).scene;boost(nb);const nbw=fitTo(nb,40,'x');[[88,30,50,Math.PI/2],[152,30,190,-Math.PI/2]].forEach(([x,y,z,ry])=>{const c=nbw.clone();c.position.set(x,y,z);c.rotation.y=ry;props.add(c)});
+  // cars: split the pack into single cars
+  const cp=(await parse(AS('cars'))).scene;cp.updateMatrixWorld(true);let best=cp;cp.traverse(n=>{if(n.children.length>best.children.length)best=n});
+  const cars=[];best.children.forEach(ch=>{const bb=new T.Box3().setFromObject(ch);if(bb.isEmpty())return;const g=ch.clone();g.applyMatrix4(ch.parent.matrixWorld);cars.push(fitTo(g,15,'xz'))});
+  window.__ncars=cars.length;
+  const lanes=[];for(let i=0;i<14;i++){const horiz=i%2;const lane=(i%4<2?-1:1)*6;const off=-180+i*29;lanes.push(horiz?{x:off+120,z:120+lane,ry:Math.PI/2*(lane>0?1:-1)}:{x:120+lane,z:off+120,ry:lane>0?0:Math.PI})}
+  carObjs=lanes.map((l,i)=>{if(!cars.length)return null;const c=cars[i%cars.length].clone();c.position.set(l.x,0,l.z);c.rotation.y=l.ry;props.add(c);c.userData.l=l;return c}).filter(Boolean)};
+let carObjs=[];
+
+// ---------- monster templates ----------
+const MT={};
+const msk=o=>{const bb=new T.Box3(),v=new T.Vector3();o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh)return;const pos=n.geometry.attributes.position;
+  if(n.isSkinnedMesh){n.skeleton.update();const st=Math.max(1,Math.floor(pos.count/1200));for(let i=0;i<pos.count;i+=st){v.fromBufferAttribute(pos,i);n.boneTransform(i,v);v.applyMatrix4(n.matrixWorld);if(isFinite(v.x+v.y+v.z))bb.expandByPoint(v)}}
+  else{n.geometry.computeBoundingBox();bb.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld))}});return bb};
+const inPlaceClip=clip=>{clip.tracks.forEach(t=>{if(!/\.position$/.test(t.name))return;const v=t.values,n=v.length/3;if(n<2)return;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(let i=0;i<n;i++)for(let c=0;c<3;c++){mn[c]=Math.min(mn[c],v[i*3+c]);mx[c]=Math.max(mx[c],v[i*3+c])}
+  const rg=[0,1,2].map(c=>mx[c]-mn[c]);for(const c of [0,2])if(rg[c]>2*Math.max(rg[1],1e-6))for(let i=0;i<n;i++)v[i*3+c]=v[c]});return clip};
+const MDEF={goblin:{h:4.6,sp:9,ry:0},wolf:{h:4.2,sp:15,ry:0},skeleton:{h:6.4,sp:7,ry:0},spider:{h:3.2,sp:12,ry:0},troll:{h:14,sp:5,ry:0},werewolf:{h:9,sp:13,ry:0}};
+const pick=(clips,re)=>clips.find(c=>re.test(c.name));
+const loadMonsters=async()=>{for(const k of Object.keys(MDEF)){const g=await parse(AS(k));g.animations.forEach(inPlaceClip);
+  const run=pick(g.animations,/run/i)||pick(g.animations,/walk/i)||g.animations[0],atk=pick(g.animations,/attack/i)||run;
+  const mx=new T.AnimationMixer(g.scene);if(run){mx.clipAction(run).play();mx.setTime(.3)}const bb=msk(g.scene),sz=bb.getSize(new T.Vector3()),c=bb.getCenter(new T.Vector3());mx.stopAllAction();
+  MT[k]={g,run,atk,s:MDEF[k].h/Math.max(sz.y,1e-4),off:c,min:bb.min.y}}};
+const makeMonster=k=>{const t=MT[k];const o=T.SkeletonUtils.clone(t.g.scene);o.traverse(n=>{if(n.isMesh){n.frustumCulled=false;n.castShadow=false}});
+  const w=new T.Group(),inner=new T.Group();inner.add(o);w.add(inner);o.scale.multiplyScalar(t.s);o.position.set(-t.off.x*t.s,-t.min*t.s,-t.off.z*t.s);inner.rotation.y=MDEF[k].ry;scene.add(w);
+  return {k,w,mx:new T.AnimationMixer(o),cur:null}};
+const playAt=(m,clip,time)=>{if(!clip)return;if(m.cur!==clip){m.mx.stopAllAction();m.mx.clipAction(clip).play();m.cur=clip}m.mx.setTime(time%Math.max(clip.duration,.01))};
+
+// ---------- the horde ----------
+const GP=V(120,48,70);let giant,smallPortals=[],horde=[],victims=[],wendigo2=null;
+const crowdFlee=(p,t,victim)=>{const fl=clamp((t-15.7)*(victim?.12:1),0,9);const [x0,z0]=crowdPos(p,15.7,0);const [x,z]=crowdPos(p,Math.min(t,15.7),0);if(t<15.7)return [x,z];
+  const dx=x0-120,dz=z0-80,d=Math.hypot(dx,dz)||1;return [x0+dx/d*fl*8,z0+dz/d*fl*8]};
+const buildHorde=()=>{
+  giant=makePortal(70,95);giant.position.copy(GP);giant.material.uniforms.gain.value=.42;
+  let sd2=77;const r2=()=>(sd2=sd2*16807%2147483647)/2147483647;
+  for(let i=0;i<34;i++){const m=makePortal(1,1.35);const x=-650+r2()*1500,z=-950+r2()*1400;m.position.set(x,45+r2()*130,z);const s=22+r2()*55;m.scale.set(s,s,1);m.userData.t0=10.9+r2()*.6;smallPortals.push(m)}
+  const types=['goblin','goblin','wolf','skeleton','goblin','spider','wolf','werewolf','goblin','skeleton','wolf','goblin','spider','troll','goblin','wolf','skeleton','werewolf','goblin','spider','wolf','goblin','skeleton','goblin','wolf','troll','spider','goblin','werewolf','skeleton','goblin','wolf'];
+  // victims: crowd members who fall and get eaten
+  const vic=[3,8,12,17,21,26,30,35,39,42];vic.forEach(i=>{crowd[i].victim=true});
+  types.forEach((k,i)=>{if(!MT[k])return;const m=makeMonster(k);m.ts=16.0+i*.24;m.x0=GP.x+(r2()-.5)*44;m.z0=GP.z+2;m.sp=MDEF[k].sp*(.85+r2()*.3);m.ang=(r2()-.5)*1.3;
+    const vi=vic[i%vic.length];if(i<vic.length*2&&!victims.includes(vi)&&i%2===0){m.vic=crowd[vi];victims.push(vi)}
+    if(m.vic){const tc0=m.ts+3;const [vx,vz]=crowdFlee(m.vic,tc0,true);const d=Math.hypot(vx-m.x0,vz-m.z0);m.tc=m.ts+d/m.sp;const [px,pz]=crowdFlee(m.vic,m.tc,true);m.vx=px;m.vz=pz;m.vic.tc=m.tc;m.vic.eater=m;
+      addBurst2(m.tc,V(px,3,pz),V(0,.9,0),0x9a0008,60,9,20,1.4);addBurst2(m.tc+.7,V(px,2,pz),V(0,.8,0),0x7a0006,40,6,18,1.2)}
+    horde.push(m)});
+  wendigo2=wendigo;
+  // bullet sparks on the troll in the police shot
+  for(let i=0;i<16;i++)addBurst2(24.6+i*.2,V(120+Math.sin(i*12.9)*3,8+Math.cos(i*7.1)*4,138),V(0,.4,1),0xffd27a,14,9,6,.5);
+  const pm=new T.MeshStandardMaterial({color:0x1c0002,roughness:.15,transparent:true,opacity:.95,polygonOffset:true,polygonOffsetFactor:-2});
+  victims.forEach(vi=>{const p=new T.Mesh(new T.CircleGeometry(1,24),pm);p.rotation.x=-Math.PI/2;p.visible=false;scene.add(p);crowd[vi].pool=p});
+};
+const SUBS_INTRO=[[1.0,4.2,'Пятьдесят лет назад над городами\nоткрылись порталы.'],[12.0,14.5,'Никто не знает, откуда они взялись.'],[17.0,19.2,'Из порталов вышли монстры.'],[24.8,26.6,'Пули их не брали.']];
+const hideIntro=()=>{horde.forEach(m=>m.w.visible=false);smallPortals.forEach(p=>p.visible=false);if(giant)giant.visible=false;crowd.forEach(p=>{if(p.pool)p.pool.visible=false});props.visible=true};
+const intro=t=>{
+  hideAll();hideIntro();shake=0;fx={flash:0,red:0,blood:0,black:0,title:null,beat:0,glitch:0,swirl:0,dateCard:0};
+  city.visible=true;cave.visible=false;ore.visible=false;rain.visible=true;scene.fog=FOG_CITY;hemi.intensity=.42;moon.intensity=.7;bloom.strength=.9;
+  const aerial=t<6.5||(t>=10.5&&t<15.5);FOG_CITY.density=aerial?.00045:.0011;r.toneMappingExposure=aerial?1.3:1.05;
+  skyU.mid.value.set(0x1a1340);skyU.bot.value.set(0x3a1d4a);
+  const pt=t;smallPortals.forEach(p=>{p.material.uniforms.t.value=pt});if(giant)giant.material.uniforms.t.value=pt;
+  const crowdOn=t>=6.5&&t<28;
+  if(crowdOn)crowd.forEach(p=>{const victim=!!p.victim;if(victim&&p.tc&&t>p.tc+2.2&&p.eaten){}
+    const [x,z]=crowdFlee(p,t,victim);p.g.visible=true;p.g.position.set(x,0,z);
+    if(t<15.7){const L=p.lane;p.g.rotation.y=Math.atan2(L.horiz?L.dir:0,L.horiz?0:L.dir);pose(p,t+L.start,'walk');p.setFace('smile')}
+    else if(victim&&p.tc&&t>=p.tc){p.g.rotation.y=Math.atan2(x-120,z-80);p.b.rotation.x=-1.45*seg(t,p.tc,p.tc+.35);p.setFace('pain');pose(p,t,'idle');p.arms.forEach(a=>a.rotation.x=-2.4);
+      if(p.pool){p.pool.visible=true;p.pool.position.set(x,.06,z);p.pool.scale.setScalar(.5+seg(t,p.tc,p.tc+4)*4)}}
+    else{p.g.rotation.y=Math.atan2(x-120,z-80);p.setFace('scared');pose(p,t+p.lane.start,'flee');if(t>=24)p.g.visible=false}});
+  // cars drive before the portals, then stop dead
+  carObjs.forEach((c,i)=>{const l=c.userData.l;const tt=Math.min(t,11.2);const d=((tt*16+i*37)%300)-150;const horiz=Math.abs(Math.sin(l.ry))>.5;const dir=horiz?Math.sign(Math.sin(l.ry)):Math.sign(Math.cos(l.ry));
+    if(horiz)c.position.set(120+d*dir*(1),0,l.z);else c.position.set(l.x,0,120+d*dir);c.visible=true});
+  if(t<6.5){const k=ease(seg(t,0,6.5));look(V(lerp(640,360,k),lerp(460,220,k),lerp(760,470,k)),V(lerp(60,120,k),lerp(50,20,k),lerp(-60,110,k)));fx.dateCard=seg(t,.4,1.2)*(1-seg(t,4.8,5.8))}
+  else if(t<10.5){const k=ease(seg(t,6.5,10.5));look(V(lerp(112,116,k),lerp(9,11,k),lerp(212,196,k)),V(lerp(124,121,k),lerp(8,12,k),110))}
+  else if(t<15.5){
+    smallPortals.forEach(p=>{const o=seg(t,p.userData.t0,p.userData.t0+.7);p.visible=o>0;p.material.uniforms.open.value=o;p.lookAt(cam.position)});
+    giant.visible=true;giant.material.uniforms.open.value=seg(t,10.9,11.8);giant.lookAt(cam.position);
+    const k=ease(seg(t,10.5,15.5));look(V(lerp(560,520,k),lerp(520,470,k),lerp(820,760,k)),V(lerp(80,100,k),lerp(70,60,k),lerp(-150,-120,k)));
+    skyU.mid.value.lerpColors(new T.Color(0x1a1340),new T.Color(0x4a1670),seg(t,10.9,12));fx.flash=t>=10.9&&t<11.5?(1-seg(t,10.9,11.5))*.8:0;shake=t>=10.9&&t<12?(1-seg(t,10.9,12))*.6:0}
+  else{giant.visible=true;giant.position.copy(GP);giant.rotation.set(0,0,0);giant.material.uniforms.open.value=1;portalLight.position.set(GP.x,30,GP.z+20);portalLight.intensity=6;portalLight.distance=200;
+    skyU.mid.value.set(0x4a1670);
+    horde.forEach(m=>{if(t<m.ts)return;m.w.visible=true;const lt=t-m.ts;let x,z,clip=MT[m.k].run,face;
+      if(m.vic){const f=clamp(lt/(m.tc-m.ts),0,1);x=lerp(m.x0,m.vx,f);z=lerp(m.z0,m.vz,f);face=Math.atan2(m.vx-m.x0,m.vz-m.z0);if(t>=m.tc){clip=MT[m.k].atk;const b=Math.sin((t-m.tc)*9)*.4;x+=Math.sin(face)*-.6;z+=Math.cos(face)*-.6}}
+      else{const dx=Math.sin(m.ang),dz=Math.cos(m.ang);x=m.x0+dx*m.sp*lt;z=m.z0+dz*m.sp*lt;face=m.ang}
+      m.w.position.set(x,0,z);m.w.rotation.y=face;playAt(m,clip,lt*(m.k==='troll'?1:1.1))});
+    if(t>=16.5){wendigo.visible=true;const k2=seg(t,16.5,27);wendigo.position.set(GP.x+8,0,lerp(GP.z+2,132,k2));wendigo.rotation.set(0,0,Math.sin(t*1.7)*.03)}
+    shake=t<16.6?(1-seg(t,15.5,16.6))*.7:.08;
+    if(t<20.5){const k=ease(seg(t,15.5,20.5));look(V(lerp(118,123,k),lerp(24,18,k),lerp(232,214,k)),V(120,lerp(26,14,k),lerp(80,105,k)))}
+    else if(t<24){const k=ease(seg(t,20.5,24));look(V(lerp(60,70,k),lerp(16,12,k),lerp(131,127,k)),V(lerp(124,126,k),3,lerp(108,114,k)));fx.red=.25}
+    else{police.forEach((p,i)=>{p.g.visible=true;p.g.position.set([104,121,137][i],0,[168,164,169][i]);p.g.rotation.y=Math.PI;pose(p,t,'aim')});
+      const tr=horde.find(m=>m.k==='troll');if(tr){tr.w.visible=true;tr.w.position.set(120,0,lerp(122,140,seg(t,24,28)));tr.w.rotation.y=0;playAt(tr,MT.troll.run,t)}
+      tracers.visible=t>24.5&&t<27.6;if(tracers.visible){for(let j=0;j<12;j++){const p=police[j%3].g.position,ph=(t*7+j*.37)%1,on=ph<.35;const tx=120+Math.sin(j*12.9)*3,ty=8+Math.cos(j*7.1)*4,tz=138;
+          const a=V(p.x,4.6,p.z),bb=V(tx,ty,tz);const f0=on?ph/.35:1;const s0=a.clone().lerp(bb,Math.max(0,f0-.25)),s1=a.clone().lerp(bb,f0);trP.set(on?[s0.x,s0.y,s0.z,s1.x,s1.y,s1.z]:[0,-999,0,0,-999,0],j*6)}trG.attributes.position.needsUpdate=true;
+        flash.position.set(120,6,176);flash.intensity=Math.sin(t*44)>.3?8:0;flash.distance=60}
+      const k=ease(seg(t,24,28));look(V(lerp(122,119,k),lerp(7,8,k),lerp(204,196,k)),V(120,lerp(10,12,k),135))}
+  }
+  carObjs.forEach(c=>{if(c.position.distanceTo(cam.position)<26)c.visible=false});
+  if(shake){cam.position.x+=Math.sin(t*61)*shake*.4;cam.position.y+=Math.sin(t*47)*shake*.3;cam.rotation.z+=Math.sin(t*33)*shake*.03}
+  drawParticles(-1e9,t);drawRain(t)};
 
 // ---------- timeline ----------
 const SUBS=[[1.0,4.2,'Пятьдесят лет назад над городами\nоткрылись порталы.'],[9.8,12.3,'Никто не знает, откуда они взялись.'],[14.3,16.4,'Из порталов вышли монстры.'],[17.8,19.6,'Пули их не брали.'],
@@ -233,7 +359,7 @@ let shake=0,fx={};const FOG_CAVE=new T.FogExp2(0x02040a,.022),FOG_CITY=new T.Fog
 const crowdPos=(p,t,flee)=>{const L=p.lane,u=((L.start+L.v*t*L.dir)%60+60)%60-30;let x,z;if(L.horiz){x=120+u;z=120+L.off}else{x=120+L.off;z=120+u}
   if(flee>0){const dx=x-120,dz=z-105,d=Math.hypot(dx,dz)||1;x+=dx/d*flee*9;z+=dz/d*flee*9+flee*4}return [x,z]};
 const update=t=>{
-  hideAll();shake=0;fx={flash:0,red:0,blood:0,black:0,title:null,beat:0,glitch:0,swirl:0,dateCard:0};
+  hideAll();hideIntro();carObjs.forEach(c=>c.visible=true);shake=0;fx={flash:0,red:0,blood:0,black:0,title:null,beat:0,glitch:0,swirl:0,dateCard:0};skyU.mid.value.set(0x1a1340);
   const isCave=t>=50.3&&t<71,isOre=t>=21&&t<27;city.visible=!isCave&&!isOre;cave.visible=isCave;ore.visible=isOre;rain.visible=city.visible;
   scene.fog=isCave?FOG_CAVE:isOre?null:FOG_CITY;FOG_CITY.density=t<7?.00045:.0011;r.toneMappingExposure=t<7?1.35:1.05;hemi.intensity=isCave?.12:isOre?.05:.4;moon.intensity=isCave||isOre?0:.7;bloom.strength=isCave?1.1:.85;
   portalA.material.uniforms.t.value=t;portalB.material.uniforms.t.value=t;
@@ -257,7 +383,7 @@ const update=t=>{
       const s=ore.userData.sword;s.visible=sw>0;s.scale.setScalar(sw>0?.4+.6*ease(sw):.01);s.rotation.y=t*.8;s.rotation.z=.25;s.position.set(0,2.5,0)}
     oreLight.position.set(-5000+4,5,6);oreLight.intensity=9+Math.sin(t*5)*2;flash.position.set(-5000-6,8,-4);flash.intensity=4;flash.distance=40;look(V(-5000+lerp(6,4,k),lerp(4,3.2,k),lerp(10,8,k)),V(-5000,2.5,0));fx.flash=sw>0&&sw<.4?(.4-sw)*1.5:0}
   else if(t<34){const k=seg(t,27,34);walkers.forEach((p,i)=>{p.g.visible=true;const x=18+i*7.2+t*3.2-27*3.2,z=97+(i%2?2.2:-2.2);p.g.position.set(x,0,z);p.g.rotation.y=Math.PI/2;pose(p,t+i,'walk');setBadge(bW[i],p);const sc=p.rank==='SS'?3.2+Math.sin(t*6)*.25:2.4;bW[i].scale.setScalar(sc)});
-    pink.position.set(60,10,90);pink.intensity=3;look(V(lerp(36,58,ease(k)),8,58),V(lerp(40,62,ease(k)),7,97))}
+    pink.position.set(60,10,110);pink.intensity=3;look(V(lerp(36,58,ease(k)),8,130),V(lerp(40,62,ease(k)),7,97))}
   else if(t<42){jake.g.visible=true;const k=seg(t,34,38.5),fall=seg(t,38.5,39.2),up=seg(t,40,41.2);const z=lerp(-20,2,k);jake.g.position.set(0,0,z);jake.g.rotation.y=0;
     jake.b.rotation.x=fall*1.45*(1-ease(up));if(t<38.5){pose(jake,t,'walk')}else{pose(jake,t,'idle');jake.legs.forEach(l=>l.rotation.x=0);jake.arms.forEach(a=>{a.rotation.x=-1.4*fall*(1-up)})}
     jake.setFace(t>38.5&&t<41?'pain':'smile');if(t<39.3||t>40.5)setBadge(bJ[0],jake);bJ[0].material.opacity=1;
@@ -291,7 +417,7 @@ const update=t=>{
   if(shake){cam.position.x+=Math.sin(t*61)*shake*.4;cam.position.y+=Math.sin(t*47)*shake*.3;cam.rotation.z+=Math.sin(t*33)*shake*.03}
   // sparks on the monster, blood on hit
   if(!scene.userData.burstsMade){scene.userData.burstsMade=1;for(let i=0;i<14;i++)addBurst(17.2+i*.23,V(120+Math.sin(i*12.9)*2.2,7+Math.cos(i*7.1)*2.5,114),V(0,.4,1),0xffd27a,14,9,6,.5)}
-  drawParticles(t);if(rain.visible)drawRain(t)};
+  drawParticles(t,-1e9);if(rain.visible)drawRain(t)};
 // blood burst needs the hit position, created lazily
 const ensureBlood=()=>{if(scene.userData.blood)return;scene.userData.blood=1;const x=lerp(32,9,.8),z=-5;addBurst(59.05,V(x,caveFloor(x,z)+4,z),V(1,.6,0),0x8a0008,90,10,22,1.6)};
 
@@ -314,9 +440,9 @@ const overlay=t=>{ctx.drawImage(r.domElement,0,0);
     ctx.globalAlpha=seg(t,72.6,73.6);ctx.font='800 40px Nunito, sans-serif';ctx.fillStyle='#ff4b55';ctx.fillText('Эпизод 1. Отряд зачистки',W/2,H*.43+80);
     ctx.globalAlpha=seg(t,74.4,75.4);ctx.font='800 32px Nunito, sans-serif';ctx.fillStyle='#9aa0ad';ctx.fillText('Продолжение следует',W/2,H*.43+150);
     ctx.globalAlpha=seg(t,75.6,76.4)*.8;ctx.font='700 20px Nunito, sans-serif';ctx.fillText('3D-модели: CC BY 4.0, авторы в описании',W/2,H-80);ctx.restore()}
-  for(const [a,b,txt] of SUBS){if(t>=a-.1&&t<=b+.25)sub(txt,seg(t,a-.1,a+.15)*(1-seg(t,b,b+.25)))}};
+  for(const [a,b,txt] of (window.__subs||SUBS)){if(t>=a-.1&&t<=b+.25)sub(txt,seg(t,a-.1,a+.15)*(1-seg(t,b,b+.25)))}};
 
-window.__dbg=()=>{const o=[];for(const x of [9,13.6,18,24,28,32])for(const z of [-8,-5,-2,2])o.push([x,z,+caveFloor(x,z).toFixed(2)]);return o};window.__dbgL=()=>{const ps=[];for(let i=1;i<=7;i++){const p=makePerson({shirt:SH[i],pants:PA[i%7],skin:SKIN[i%6],hair:HR[i%7],hairStyle:i===2?8:i,face:'smile'});scene.add(p.g);p.g.position.set(-5000+(i-4)*4.2,0,0);ps.push(p)}ore.visible=false;city.visible=false;cave.visible=false;hemi.intensity=1;scene.fog=null;window.__lv=(a,i)=>{ps.forEach(p=>p.g.rotation.y=a);const x=-5000+(i-4)*4.2;moon.intensity=1.5;moon.position.set(x+20,40,40);cam.position.set(x,5.9,8);cam.lookAt(x,5.6,0);comp.render();ctx.drawImage(r.domElement,0,0);return out.toDataURL('image/jpeg',.85)}};window.renderAt=t=>{ensureBlood();update(t);comp.render();overlay(t);return true};
+window.__dbg=()=>{const o=[];for(const x of [9,13.6,18,24,28,32])for(const z of [-8,-5,-2,2])o.push([x,z,+caveFloor(x,z).toFixed(2)]);return o};window.__dbgL=()=>{const ps=[];for(let i=1;i<=7;i++){const p=makePerson({shirt:SH[i],pants:PA[i%7],skin:SKIN[i%6],hair:HR[i%7],hairStyle:i===2?8:i,face:'smile'});scene.add(p.g);p.g.position.set(-5000+(i-4)*4.2,0,0);ps.push(p)}ore.visible=false;city.visible=false;cave.visible=false;hemi.intensity=1;scene.fog=null;window.__lv=(a,i)=>{ps.forEach(p=>p.g.rotation.y=a);const x=-5000+(i-4)*4.2;moon.intensity=1.5;moon.position.set(x+20,40,40);cam.position.set(x,5.9,8);cam.lookAt(x,5.6,0);comp.render();ctx.drawImage(r.domElement,0,0);return out.toDataURL('image/jpeg',.85)}};window.renderAt=T0=>{ensureBlood();if(T0<INTRO){window.__subs=SUBS_INTRO;intro(T0);comp.render();overlay(T0)}else{const t=T0-SHIFT;window.__subs=SUBS.filter(x=>x[0]>=21);update(t);comp.render();overlay(t)}return true};
 window.frame=(t,q)=>{window.renderAt(t);return out.toDataURL('image/jpeg',q||.88)};
 window.DUR=DUR;
 build().then(()=>{window.READY=1}).catch(e=>{window.FAIL=String(e&&e.stack||e)});

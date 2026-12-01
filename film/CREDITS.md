@@ -27,3 +27,17 @@ Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian 
 - "Girle Anime Hair Roblox UGC" — iX.i UGC (ChampiAndIX.i)
 - "Anime Male Hair" — Linh Mai
 - "High White Bun/Ponytail (With Bones)" — zHairezt
+
+Версия 2 — город и орда (Sketchfab, CC BY 4.0):
+- "City" — Mateusz Woliński (jeandiz)
+- "Asian Shop Pack Free Gameready" — abhayexe
+- "Izakaya - Low Poly Building" — BenMaher
+- "Taiwan style Signboard (lowpoly)" — Solarliu (jacky15621419)
+- "Neon Signs Billboard Japanese Vaporwave Shibuya" — Diego T. Yamaguchi (freshlybaked)
+- "Generic passenger car pack" — Comrade1280
+- "Goblin Animations" — codywellman
+- "Stylized Wolf" — ESO (ESOOOO)
+- "Skeleton animated" — danielmclogan
+- "Animated Spider" — Shadocks
+- "Troll" — SJunior3d
+- "Werewolf Stylized Animated" — imitate
