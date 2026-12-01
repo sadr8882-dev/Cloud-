@@ -1,0 +1,20 @@
+# Ранг E — серия 1: авторы
+
+Вставь этот список в описание видео (требование лицензии CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+
+3D-модели (Sketchfab, CC BY 4.0, изменены: уменьшены текстуры, масштаб, освещение, кровь шейдером):
+- "Japanese street at night" — AFX/CGMotion (afx_cgmotion)
+- "Asian Themed Low Poly Night City Buildings" — 99.Miles
+- "Shinjuku Park Tower (Tokyo)" — aitortilla01
+- "Tokyo Tower" — SomeAB
+- "Wendigo" — DannyAg
+- "Smily horror monster" — Bento (gostbento)
+- "anime style short hair" — slowpoly (setiawan.sigit1234)
+- "Magical Abandoned Mine" — WarderiiK
+- "Low Poly Dirt Crystals" — AK (skaf13)
+
+Голоса: синтез речи Piper, голоса ru_RU dmitri и denis (rhasspy/piper-voices).
+Блочные персонажи, портал, дорожная разметка, музыка и звуковые эффекты созданы программно для этого видео.
+
+Готовая строка для описания:
+Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian Themed Low Poly Night City Buildings — 99.Miles; Shinjuku Park Tower — aitortilla01; Tokyo Tower — SomeAB; Wendigo — DannyAg; Smily horror monster — gostbento; anime style short hair — setiawan.sigit1234; Magical Abandoned Mine — WarderiiK; Low Poly Dirt Crystals — skaf13. Voices: Piper TTS.
