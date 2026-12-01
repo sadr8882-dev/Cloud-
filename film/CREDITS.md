@@ -41,3 +41,9 @@ Models (CC BY 4.0, Sketchfab): Japanese street at night — afx_cgmotion; Asian 
 - "Animated Spider" — Shadocks
 - "Troll" — SJunior3d
 - "Werewolf Stylized Animated" — imitate
+
+Версия 3 (английская):
+- "The Elder Scrolls Blades Dire Wolf" — OrangeSauceu (CC BY 4.0, Sketchfab)
+- "Zombie Dog animation" — hino (Slava251114) (CC BY 4.0, Sketchfab)
+Голоса (Piper TTS): рассказчик — en_US joe (CC0); Джейк — en_US bryce (public domain); Мия — en_US libritts_r, speaker 20 (LibriTTS-R, CC BY 4.0).
+English description line: Voices: Piper TTS (joe CC0, bryce public domain, LibriTTS-R CC BY 4.0). Models (CC BY 4.0, Sketchfab): ... plus Dire Wolf — OrangeSauceu; Zombie Dog animation — Slava251114.
