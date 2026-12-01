@@ -59,3 +59,16 @@ English description line: Voices: Piper TTS (joe CC0, bryce public domain, Libri
 - "Katana (*FREE*)" — Kimbly (Kimblyy)
 - "Wendigo Rig" — NO.DONT.EAT.ME.CASEOH
 Крики и выкрики толпы и отряда: Piper TTS, голоса LibriTTS-R (CC BY 4.0).
+
+Версия 5 — броня и камни (Sketchfab, CC BY 4.0):
+- "free knight armor 2k" — DEYMAR (deymar)
+- "demo set of tactical light armor" — deymar
+- "Energy Gauntlet - Low Poly (Free Download)" — ENOMIC
+- "Stylized Crystal Gem pack - Handpainted" — ashkan.fancy
+- "Crystal Pack Stylized" — Batuhan13
+- "Glowing Crystals" — ked182
+- "Magic crystals" — Enn Shtyka (enn_shtyka)
+Крики (OpenGameArt):
+- "Female screams" — congusbongus, сборник: thanvannispen (CC BY 3.0, freesound.org/s/9429), tcrocker68 (CC0), pushkin (CC0)
+- "Male Grunt/Yelling sounds" — HaelDB (CC0)
+- "High pitch scream sounds" — pauliuw (CC0)
