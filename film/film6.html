@@ -102,7 +102,7 @@ city.add(sky);
  for(let i=RW+8*U;i<1024-RW-8*U;i+=10*U){g.fillRect(i,-.6*U,5*U,1.2*U);g.fillRect(i,1024-.6*U,5*U,1.2*U);g.fillRect(-.6*U,i,1.2*U,5*U);g.fillRect(1024-.6*U,i,1.2*U,5*U)}
  g.fillStyle='#e8e4d8';for(let i=0;i<7;i++){const o=(-14+i*4)*U;[0,1024].forEach(e=>{g.fillRect(RW+U,e+o,6*U,2*U);g.fillRect(1024-RW-7*U,e+o,6*U,2*U);g.fillRect(e+o,RW+U,2*U,6*U);g.fillRect(e+o,1024-RW-7*U,2*U,6*U)})}
  const t=new T.CanvasTexture(gc);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(37,37);t.anisotropy=8;t.encoding=T.sRGBEncoding;
- const m=new T.Mesh(new T.PlaneGeometry(8880,8880),new T.MeshStandardMaterial({map:t,color:0xb8bccb,roughness:.28,metalness:.15}));m.rotation.x=-Math.PI/2;m.position.y=-.05;city.add(m)}
+ const m=new T.Mesh(new T.PlaneGeometry(8880,8880),new T.MeshStandardMaterial({map:t,color:0xb8bccb,roughness:.5,metalness:.1}));m.rotation.x=-Math.PI/2;m.position.y=-.05;city.add(m)}
 {const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,16,8),new T.MeshBasicMaterial({color:0x0c1024,side:T.BackSide})));
  [[0xff3d8b,-30,8,-20],[0x29d3ff,30,10,-15],[0xffae3d,0,6,30],[0x8a6cff,-25,14,25]].forEach(([c,x,y,z])=>{const q=new T.Mesh(new T.PlaneGeometry(14,6),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(3),side:T.DoubleSide}));q.position.set(x,y,z);q.lookAt(0,0,0);es.add(q)});
  scene.environment=pm.fromScene(es,.03).texture}
@@ -279,10 +279,10 @@ const placeProps=async()=>{
   const cp=(await parse(AS('cars'))).scene;cp.updateMatrixWorld(true);let best=cp;cp.traverse(n=>{if(n.children.length>best.children.length)best=n});
   const cars=[];best.children.forEach(ch=>{const bb=new T.Box3().setFromObject(ch);if(bb.isEmpty())return;const g=ch.clone();g.applyMatrix4(ch.parent.matrixWorld);cars.push(fitTo(g,15,'xz'))});
   {const lg=new T.BoxGeometry(1.2,1.2,1.2),lm=new T.MeshBasicMaterial({color:new T.Color(1.6,1.25,.8)});const P=[];
-    for(let r=-3;r<=4;r++)for(let k=-600;k<=840;k+=22){const c=120+r*240;P.push([c-11,k],[c+11,k],[k,c-11],[k,c+11])}
+    for(let r=-1;r<=2;r++)for(let k=-360;k<=600;k+=72){const c=120+r*240;P.push([c-11,k],[c+11,k],[k,c-11],[k,c+11])}
     const im=new T.InstancedMesh(lg,lm,P.length);const m4=new T.Matrix4();P.forEach(([x,z],i)=>{m4.makeTranslation(x,9,z);im.setMatrixAt(i,m4)});props.add(im);
     const pg=new T.CylinderGeometry(.15,.2,9,6),pm=new T.MeshStandardMaterial({color:0x2a2c33,roughness:.6,metalness:.5});const pi=new T.InstancedMesh(pg,pm,P.length);P.forEach(([x,z],i)=>{m4.makeTranslation(x,4.5,z);pi.setMatrixAt(i,m4)});props.add(pi)}
-  window.STREETL=[];[[96,96],[144,96],[96,144],[144,144],[120,84],[120,156],[84,120],[156,120],[104,176],[136,176],[100,64],[140,64]].forEach(([x,z])=>{const l=new T.PointLight(0xffd9a0,0,70,1.6);l.position.set(x,10,z);city.add(l);STREETL.push(l)});
+  window.STREETL=[];[[96,96],[144,144],[100,176],[140,64]].forEach(([x,z])=>{const l=new T.PointLight(0xffd9a0,0,70,1.6);l.position.set(x,10,z);city.add(l);STREETL.push(l)});
   const lanes=[];for(let i=0;i<14;i++){const horiz=i%2;const lane=(i%4<2?-1:1)*6;const off=-180+i*29;lanes.push(horiz?{x:off+120,z:120+lane,ry:Math.PI/2*(lane>0?1:-1)}:{x:120+lane,z:off+120,ry:lane>0?0:Math.PI})}
   carObjs=lanes.map((l,i)=>{if(!cars.length)return null;const c=cars[i%cars.length].clone();c.position.set(l.x,0,l.z);c.rotation.y=l.ry;props.add(c);c.userData.l=l;return c}).filter(Boolean)};
 
@@ -448,7 +448,7 @@ const buildHorde=async()=>{
 };
 // ---------- timeline helpers ----------
 const SUBS3=[[1.0,4.0,'Fifty years ago... the portals opened.'],[11.6,15.6,'Hundreds of gates. Each one ranked,\nfrom E to S.'],[15.85,18.0,'Nobody knows where they came from.'],
- [29.2,32.2,'Then they came through.\nAnd they were hungry.'],[34.2,36.2,'Our weapons were useless.'],[38.6,42.4,'Only blades forged from portal ore\ncan kill them.'],
+ [29.2,32.2,'Then they came through.\nAnd they were HUNGRY.'],[34.2,36.2,'Our weapons? Useless.'],[38.6,42.4,'Only blades forged from portal ore\ncan kill them.'],
  [44.2,48.6,'That day, every human awakened a rank.\nFrom E... to SS.'],[63.6,66.2,'That\'s me. Jake Lacey. Rank E.'],[66.6,68.6,'The lowest rank there is.'],[69.4,71.4,'Every raid, I almost die.'],
  [73.4,75.0,'Jake! Stay with me!'],[76.3,78.6,'And every time... she saves me.'],[82.4,84.2,'Why is it... glowing?']];
 let shake=0,fx={};const FOG_CAVE=new T.FogExp2(0x02040a,.02),FOG_CITY=new T.FogExp2(0x0b0f22,.0011);
@@ -567,7 +567,7 @@ const lineupScene=T0=>{const Y=0;const all=[...squad.slice(0,7),mia,jake];all.fo
   const k=ease(seg(T0,65,67));look(V(-7000+lerp(-6,2,k),6,lerp(26,20,k)),V(-7000,4,0));const f=new T.Group();
   all.forEach((p,i)=>{if(p.badge){setBadge(p.badge,p,8.4);p.badge.scale.setScalar(1.5)}});setBadge(bJ[0],jake,8.4);bJ[0].scale.setScalar(1.5)};
 const gateScene=T0=>{const Y=0,GZ=-10;GATEPLANE.constant=-GZ;portalB.visible=true;setRank(portalB,"C");portalB.scale.set(1.05,1.05,1);portalB.position.set(0,6.6,GZ);portalB.rotation.set(0,0,0);portalB.material.uniforms.open.value=seg(T0,67,68.2);portalB.material.uniforms.t.value=T0;
-  portalLight.color.set(0x3ae0ff);portalLight.position.set(0,7,GZ+5);portalLight.intensity=4+(window.__pulse||0)*5;portalLight.distance=60;STREETL.forEach(l=>l.intensity=4);
+  portalLight.color.set(0x3ae0ff);portalLight.position.set(0,7,GZ+5);portalLight.intensity=4+(window.__pulse||0)*5;portalLight.distance=60;STREETL.forEach(l=>l.intensity=1.2);
   const all=[...squad,jake];window.__pulse=0;
   all.forEach((p,i)=>{const row=Math.floor(i/3),col=i%3;const startZ=12+row*4.5,x=(col-1)*3.2;const tIn=69.4+i*.42+(p===jake?.8:0);
     let z;if(T0<tIn)z=lerp(startZ,startZ-6,seg(T0,67,69.2));else z=lerp(startZ-6,GZ-3.5,seg(T0,tIn,tIn+1.5));
@@ -589,7 +589,7 @@ const crystalTour=TT=>{cave.visible=true;scene.fog=FOG_CAVE;FOG_CAVE.density=.00
     const hp=new T.Vector3();if(mia.weapon){mia.weapon.getWorldPosition(hp)}else hp.set(x,Y+5,z);const k=ease(seg(TT,47,49.5));look(V(hp.x+lerp(8,5.5,k),hp.y+lerp(3,1.5,k),hp.z+lerp(9,7,k)),V(hp.x,hp.y+1.4,hp.z));r.toneMappingExposure=1.25;
     oreLight.color.set(0x7fd8ff);oreLight.position.set(hp.x+1,hp.y+3,hp.z+3);oreLight.intensity=1.5}};
 // ---------- v6: the hunters, geared up ----------
-const gearScene=TT=>{city.visible=true;rain.visible=true;scene.fog=FOG_CITY;FOG_CITY.density=.0009;hemi.intensity=1.0;moon.intensity=1.4;r.toneMappingExposure=1.35;STREETL.forEach(l=>l.intensity=2.6);
+const gearScene=TT=>{city.visible=true;rain.visible=true;scene.fog=FOG_CITY;FOG_CITY.density=.0009;hemi.intensity=1.0;moon.intensity=1.4;r.toneMappingExposure=1.15;STREETL.forEach(l=>l.intensity=1.2);
   const line=[...squad,jake];const X0=104,Z0=118;
   line.forEach((p,i)=>{p.g.visible=true;p.g.position.set(X0+i*4.2,0,Z0);p.g.rotation.y=0;pose2(p,TT+i*.7,'stance',i);p.setFace('serious');if(p.weapon)p.weapon.visible=true});
   pink.position.set(X0+18,16,Z0-10);pink.intensity=3;pink.distance=60;cyan.position.set(X0+2,16,Z0-12);cyan.intensity=3;cyan.distance=60;bloom.strength=.7;
@@ -610,8 +610,8 @@ const update=t=>{
   hideAll();shake=0;fx={flash:0,red:0,blood:0,black:0,title:null,beat:0,glitch:0,swirl:0,dateCard:0,card:0};
   const isCave=t>=49&&t<85,isOre=t>=38&&t<44,isCity=!isCave&&!isOre&&t<85;const aerial=t<6.5||(t>=10.5&&t<15);
   city.visible=isCity;cave.visible=isCave;ore.visible=isOre;rain.visible=isCity;scene.fog=isCave?FOG_CAVE:isOre?null:FOG_CITY;
-  hemi.intensity=isCave?.7:isOre?.05:(aerial?1.5:t>=15?1.0:.95);moon.intensity=isCave||isOre?0:(aerial?2.0:1.4);if(window.STREETL)STREETL.forEach(l=>l.intensity=isCity&&!aerial?2.6:0);bloom.strength=isCave?1.05:.9;grade.uniforms.t.value=t;grade.uniforms.warm.value=0;
-  FOG_CITY.density=aerial?.0003:.0009;r.toneMappingExposure=aerial?2.3:isCave?1.65:1.35;cam.near=aerial?3:isCity?.4:.1;cam.far=aerial?9000:isCity?5000:600;cam.updateProjectionMatrix();
+  hemi.intensity=isCave?.6:isOre?.05:(aerial?1.3:.75);moon.intensity=isCave||isOre?0:(aerial?1.8:1.1);if(window.STREETL)STREETL.forEach(l=>l.intensity=isCity&&!aerial?1.2:0);bloom.strength=isCave?1.05:.9;grade.uniforms.t.value=t;grade.uniforms.warm.value=0;
+  FOG_CITY.density=aerial?.0003:.0009;r.toneMappingExposure=aerial?2.0:isCave?1.4:1.1;bloom.threshold=.9;cam.near=aerial?3:isCity?.4:.1;cam.far=aerial?9000:isCity?5000:600;cam.updateProjectionMatrix();
   skyU.mid.value.set(t>=10.9&&t<38?0x4a1670:0x1a1340);skyU.bot.value.set(0x3a1d4a);
   smallPortals.forEach(p=>{p.material.uniforms.t.value=t});giant.material.uniforms.t.value=t;
   setClip(isCity&&t>=15&&t<30);
@@ -627,7 +627,7 @@ const update=t=>{
   else if(t<29.5){giant.rotation.set(0,0,0);portalLight.position.set(GP.x,18,GP.z+14);portalLight.intensity=4;
     // point of view of a man running for his life
     const f=seg(t,24,29.5),x=lerp(113,109,f),z=lerp(103,178,f),y=5.4+Math.abs(Math.sin(t*11))*.35;const back=Math.max(0,Math.min(1,(t-25.3)/.4))*Math.max(0,Math.min(1,(27.6-t)/.4));
-    const yaw=back*Math.PI*.92+Math.sin(t*5.5)*.06;cam.position.set(x,y,z);const dir=V(Math.sin(yaw)*.25+(back>0?-.1:0),-.05-back*.12,Math.cos(yaw));cam.lookAt(x+dir.x*20,y+dir.y*20,z+dir.z*20);cam.rotation.z+=Math.sin(t*5.5)*.04;shake=.35;fx.red=.12;pink.position.set(x-8,9,z+6);pink.intensity=4;cyan.position.set(x+8,9,z-10);cyan.intensity=4;crowd.forEach(p=>{if(p.g.visible&&p.g.position.distanceTo(cam.position)<7)p.g.visible=false});victim0.g.visible=victim0.g.position.distanceTo(cam.position)>7&&victim0.g.visible}
+    const yaw=back*Math.PI*.92+Math.sin(t*5.5)*.06;cam.position.set(x,y,z);const dir=V(Math.sin(yaw)*.25+(back>0?-.1:0),-.05-back*.12,Math.cos(yaw));cam.lookAt(x+dir.x*20,y+dir.y*20,z+dir.z*20);cam.rotation.z+=Math.sin(t*5.5)*.04;shake=.35;fx.red=.12;carObjs.forEach(c=>c.visible=false);pink.position.set(x-8,9,z+6);pink.intensity=4;cyan.position.set(x+8,9,z-10);cyan.intensity=4;crowd.forEach(p=>{if(p.g.visible&&p.g.position.distanceTo(cam.position)<7)p.g.visible=false});victim0.g.visible=victim0.g.position.distanceTo(cam.position)>7&&victim0.g.visible}
   else if(t<33.5){giant.rotation.set(0,0,0);giant.visible=true;const k=ease(seg(t,29.5,33.5));look(V(lerp(130,126,k),lerp(26,20,k),lerp(206,196,k)),V(121,2,110));fx.red=.2;portalLight.intensity=6;portalLight.distance=260}
   else if(t<38){giant.visible=true;crowd.forEach(p=>{if(!p.victim)p.g.visible=false});
     police.forEach((p,i)=>{p.g.visible=true;p.g.position.set([104,121,137][i],0,[168,162,169][i]);p.g.rotation.y=Math.PI;pose2(p,t,'aim',i);p.setFace('serious')});
@@ -693,15 +693,15 @@ const overlay=(t,TT)=>{ctx.drawImage(r.domElement,0,0);
     ctx.globalAlpha=seg(t,89.6,90.4)*.8;ctx.font='700 20px Nunito, sans-serif';ctx.fillText('3D models: CC BY 4.0, credits in description',W/2,H-80);ctx.restore()}
   for(const [a,b,txt] of SUBS5){if(TT>=a-.1&&TT<=b+.25)sub(txt,seg(TT,a-.1,a+.15)*(1-seg(TT,b,b+.25)))}};
 const SUBS5=[[1.0,3.6,'Fifty years ago... the portals opened.'],[12.6,16.8,'Hundreds of gates. Each one ranked,\nfrom E to S.'],[18.0,20.4,'Nobody knows where they came from.'],
- [34.0,37.2,'Then they came through.\nAnd they were hungry.'],[39.2,41.2,'Our weapons were useless.'],[44.2,48.4,'Only blades forged from the ore\ninside the gates can kill them.'],
+ [34.0,37.2,'Then they came through.\nAnd they were HUNGRY.'],[39.2,41.2,'Our weapons? Useless.'],[44.2,48.4,'Only blades forged from the ore\ninside the gates can kill them.'],
  [50.0,54.8,'That day, every human awakened a rank.\nFrom E... to SS.'],[55.4,59.6,'Hunters forge their weapons and armor\nfrom that ore.'],[60.4,63.6,'It\'s the only thing\nthat keeps them alive.'],
- [67.6,72.8,'Clearing squads go in after the strong.\nNine of us go in. Not all come back.'],[88.6,91.2,'That\'s me. Jake Lacey. Rank E.'],[91.6,93.6,'The lowest rank there is.'],[94.4,96.6,'Every raid, I almost die.'],
+ [67.6,72.8,'Clearing squads go in after the strong.\nNine of us go in. Not all of us come back.'],[88.6,91.2,'That\'s me. Jake Lacey. Rank E.'],[91.6,93.6,'The lowest rank there is.'],[94.4,96.6,'Every raid, I almost die.'],
  [98.4,100.0,'Jake! Stay with me!'],[101.3,103.6,'And every time... she saves me.'],[104.0,105.4,'Jake? ...Jake!'],[106.0,108.6,'But that day...\nsomething changed.']];
 const MAP=[[0,7,0,6.5],[7,12,6.5,10.5],[12,17.5,10.5,15],[17.5,24,15,21],[24,27.5,21,24],[27.5,33.5,24,29.5],[33.5,38.5,29.5,33.5],[38.5,43.5,33.5,38],[43.5,49.5,38,44],[49.5,55,44,49]];
 const mapT=T=>{for(const [a,b,c,d] of MAP)if(T<b)return c+(T-a)/(b-a)*(d-c);return 49};
 const restoreCave=()=>{cave.traverse(n=>{if(n.isPointLight&&n.userData.i0!==undefined)n.intensity=n.userData.i0})};
 const sceneBase=()=>{hideAll();shake=0;fx={flash:0,red:0,blood:0,black:0,title:null,beat:0,glitch:0,swirl:0,dateCard:0,card:0};armory.visible=false;city.visible=false;cave.visible=false;ore.visible=false;rain.visible=false;scene.fog=null;
-  r.toneMappingExposure=1.45;bloom.strength=.9;hemi.intensity=.5;moon.intensity=.8;grade.uniforms.t.value=0;cam.near=.2;cam.far=4000;cam.updateProjectionMatrix();portalLight.color.set(0xff3b2c);oreLight.color.set(0x4fc3ff)};
+  r.toneMappingExposure=1.2;bloom.strength=.8;bloom.threshold=.9;hemi.intensity=.5;moon.intensity=.8;grade.uniforms.t.value=0;cam.near=.2;cam.far=4000;cam.updateProjectionMatrix();portalLight.color.set(0xff3b2c);oreLight.color.set(0x4fc3ff)};
 let cbMade=false;let gbMade=false;
 window.__armdbg=()=>ARM_W.map(it=>{it.g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(it.g);let n=0,vis=0;it.g.traverse(o=>{if(o.isMesh){n++;if(o.visible)vis++}});return [it.name,b.min.toArray().map(v=>+v.toFixed(1)),b.max.toArray().map(v=>+v.toFixed(1)),n,vis]});
 window.renderAt=T=>{let t;restoreCave();if(!gbMade){gbMade=true;gateBursts()}
@@ -709,7 +709,7 @@ window.renderAt=T=>{let t;restoreCave();if(!gbMade){gbMade=true;gateBursts()}
   if(T>=43.5&&T<49.5){t=-5;sceneBase();crystalTour(T)}
   else if(T<55){t=mapT(T);update(t)}
   else if(T<67){t=-5;sceneBase();gearScene(T)}
-  else if(T<74){t=-5;sceneBase();city.visible=true;rain.visible=true;scene.fog=FOG_CITY;FOG_CITY.density=.0009;hemi.intensity=1.0;moon.intensity=1.4;r.toneMappingExposure=1.5;gateClip(true);gateScene(T);hideNearCars();drawParticles(-1e9,T);drawRain(T)}
+  else if(T<74){t=-5;sceneBase();city.visible=true;rain.visible=true;scene.fog=FOG_CITY;FOG_CITY.density=.0009;hemi.intensity=.8;moon.intensity=1.1;r.toneMappingExposure=1.2;gateClip(true);gateScene(T);hideNearCars();drawParticles(-1e9,T);drawRain(T)}
   else{t=T-25;oreLight.color.set(0x4fc3ff);update(t)}
   grade.uniforms.t.value=T;comp.render();overlay(t,T);return true};
 window.frame=(t,q)=>{window.renderAt(t);return out.toDataURL('image/jpeg',q||.88)};
