@@ -199,7 +199,12 @@ const build=async()=>{
     // the inner crown surface (lowest hair point straight above the head's centre) sits on the top of the head
     let crown=1e9;for(const q of Q)if(Math.hypot(q[0],q[2])<.18)crown=Math.min(crown,q[1]);if(crown>1e8)crown=-.15;
     const TOP={1:1.62,3:1.38,4:1.32,5:1.28,6:1.28,7:1.75,8:1.3};const lift=TOP[i]||1.3;const ROT={1:Math.PI,7:-Math.PI/2};
-    HT[i]={g:grp,cx,cz,s,ry:ry+(ROT[i]||0),ty:lift,ymax};console.log('HAIR',i,'ry',ry.toFixed(2),'lift',lift.toFixed(2))}catch(e){console.log('hair fail',i,e)}}
+    const RY=ry+(ROT[i]||0),cR=Math.cos(RY),sR=Math.sin(RY),S=s*1.04;
+    // cut strands that hang in front of the face (below the brows), so eyes and mouth stay visible
+    grp.children.forEach(m=>{const g=m.geometry,a=g.attributes.position;let idx=g.index?Array.from(g.index.array):[...Array(a.count).keys()];
+      const inFace=j=>{const x=(a.getX(j)-cx)*S,z=(a.getZ(j)-cz)*S,y=(a.getY(j)-ymax)*S+lift;const X=x*cR+z*sR,Z=-x*sR+z*cR;return Z>.2&&Math.abs(X)<.5&&y<.76&&y>-.2};
+      const keep=[];for(let t=0;t<idx.length;t+=3){if(!(inFace(idx[t])||inFace(idx[t+1])||inFace(idx[t+2])))keep.push(idx[t],idx[t+1],idx[t+2])}g.setIndex(keep)});
+    HT[i]={g:grp,cx,cz,s,ry:RY,ty:lift,ymax};console.log('HAIR',i,'ry',ry.toFixed(2),'lift',lift.toFixed(2))}catch(e){console.log('hair fail',i,e)}}
   await placeCity();await placeCave();
   jake=makePerson({shirt:0x1f2f5a,sleeve:0x1f2f5a,pants:0x6f93c9,skin:0xf1bf96,hair:0x111116,hairStyle:'anime',face:'smile',shoes:0xf7f7f5});scene.add(jake.g);
   const tc=[{shirt:0x1d1d22,vest:0x3a3f47,pants:0x1d1d22,hair:0xc0392b,hairStyle:4,rank:'C'},{shirt:0x2a2f38,vest:0x14161a,pants:0x2a2f38,hair:0x1b1b1f,hairStyle:3,rank:'B'},{shirt:0x3a3f47,vest:0x1d1d22,pants:0x1d1d22,hair:0xd9b45a,hairStyle:6,rank:'D'}];
