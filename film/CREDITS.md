@@ -72,3 +72,7 @@ English description line: Voices: Piper TTS (joe CC0, bryce public domain, Libri
 - "Female screams" — congusbongus, сборник: thanvannispen (CC BY 3.0, freesound.org/s/9429), tcrocker68 (CC0), pushkin (CC0)
 - "Male Grunt/Yelling sounds" — HaelDB (CC0)
 - "High pitch scream sounds" — pauliuw (CC0)
+
+Версия 6:
+- Голос рассказчика: Piper TTS, en_GB vctk, speaker 24 (VCTK, CC BY 4.0).
+- Крики толпы: Pixabay (Pixabay Content License, бесплатно, коммерческое использование разрешено, указание автора не требуется): "crowdpanic" (freesound_community), "crowd screaming" (freesound_community), "Crowd Panic Scream 1" (time-traveling-city).
