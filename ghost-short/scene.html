@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+// "Жилец" — вертикальный хоррор-шорт с плот-твистом. Каждый кадр детерминирован: drawFrame(f).
+const W = 1080, H = 1920, FPS = 30, N = 1500;
+const PLUM = '#241726', INK = '#08070a';
+const cv = document.getElementById('cv'), X = cv.getContext('2d');
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+const L = layer.getContext('2d');
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+const T = tmp.getContext('2d');
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ramp = (f, a, b) => clamp((f - a) / (b - a));
+const sst = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+const ease = (f, a, b) => sst(ramp(f, a, b));
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function curScale(c) { const m = c.getTransform(); return Math.hypot(m.a, m.b); }
+function ink(c, px = 5, col = PLUM) { c.lineWidth = px / curScale(c); c.strokeStyle = col; c.lineJoin = 'round'; c.lineCap = 'round'; }
+function fs(c, fill, px = 5, col = PLUM) { if (fill) { c.fillStyle = fill; c.fill(); } if (px) { ink(c, px, col); c.stroke(); } }
+function poly(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function ell(c, x, y, rx, ry, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot, 0, Math.PI * 2); }
+function stick(c, x1, y1, x2, y2, px = 8, col = PLUM) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); ink(c, px, col); c.stroke(); }
+function dot(c, x, y, r, col = PLUM) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
+function glow(c, x, y, r, col, a = 1) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.fillStyle = g;
+  c.fillRect(x - r, y - r, r * 2, r * 2); c.restore();
+}
+function overlay(c, col, mode, a = 1) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = mode; c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, W, H); c.restore(); }
+// blinking: closed for 4 frames at pseudo-random 0.5–2.3 s intervals
+function blinkAt(f, seed = 1) { let t = 0, i = 0; while (t < f + 10) { const gap = 15 + Math.floor(hash(seed * 31 + i) * 54); t += gap; if (f >= t && f < t + 4) return true; i++; } return false; }
+// ---------- characters ----------
+const KINDS = {
+  anya:  { skin: '#f0dccb', hair: '#2b1f2e', top: '#8d93a6', bottom: '#4a4f66', style: 'bob' },
+  man:   { skin: '#e2b593', hair: '#5a3a28', top: '#4f6f5c', bottom: '#34405a', style: 'short', beard: true },
+  woman: { skin: '#f2cfb3', hair: '#b07a45', top: '#c99a3e', bottom: '#3e3550', style: 'pony' },
+};
+function head(c, K, o) {
+  const w = 150, h = 141;
+  const ghost = o.ghost;
+  // back hair
+  if (K.style === 'bob') { c.beginPath(); c.ellipse(0, 6, w * .6, h * .62, 0, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(w * .6, 40); c.quadraticCurveTo(w * .62, 74, w * .44, 70); c.lineTo(-w * .44, 70); c.quadraticCurveTo(-w * .62, 74, -w * .6, 40); c.closePath(); fs(c, K.hair, 5); }
+  if (K.style === 'pony') { c.save(); c.rotate(o.sleep ? .3 : 0); ell(c, w * .52, -10, 26, 52, .5); fs(c, K.hair, 5); c.restore(); }
+  // face
+  ell(c, 0, 0, w / 2, h / 2); fs(c, K.skin, 5.5);
+  // front hair
+  c.beginPath();
+  if (K.style === 'bob') { c.moveTo(-w * .52, 10); c.bezierCurveTo(-w * .6, -h * .7, w * .6, -h * .7, w * .52, 10); c.lineTo(w * .4, -16); c.lineTo(w * .2, -26); c.lineTo(0, -22); c.lineTo(-w * .22, -28); c.lineTo(-w * .42, -14); c.closePath(); }
+  else if (K.style === 'short') { c.moveTo(-w * .5, -4); c.bezierCurveTo(-w * .56, -h * .66, w * .56, -h * .66, w * .5, -4); c.quadraticCurveTo(w * .1, -h * .42, -w * .5, -4); c.closePath(); }
+  else { c.moveTo(-w * .5, 2); c.bezierCurveTo(-w * .58, -h * .7, w * .58, -h * .7, w * .5, 2); c.quadraticCurveTo(w * .3, -h * .34, -w * .05, -h * .3); c.quadraticCurveTo(-w * .35, -h * .3, -w * .5, 2); c.closePath(); }
+  fs(c, K.hair, 5);
+  if (K.beard) { c.beginPath(); c.moveTo(-w * .46, 8); c.quadraticCurveTo(-w * .4, h * .58, 0, h * .56); c.quadraticCurveTo(w * .4, h * .58, w * .46, 8); c.quadraticCurveTo(w * .2, h * .28, 0, h * .3); c.quadraticCurveTo(-w * .2, h * .28, -w * .46, 8); c.closePath(); fs(c, K.hair, 4); }
+  // eyes
+  const ex = 20, ey = -2, lx = (o.look ? o.look[0] : 0) * 8, ly = (o.look ? o.look[1] : 0) * 6;
+  const closed = o.blink || o.sleep;
+  for (const s of [-1, 1]) {
+    const x = s * ex;
+    if (closed) { c.beginPath(); c.arc(x, ey, 9, .15 * Math.PI, .85 * Math.PI); ink(c, 4.5); c.stroke(); }
+    else if (o.eyes === 'wide') { ell(c, x, ey, 15, 17); fs(c, ghost ? '#e9fbff' : '#fffaf2', 4); dot(c, x + lx, ey + ly, 6.5, INK); }
+    else dot(c, x + lx, ey + ly, 8.5, INK);
+  }
+  // brows
+  const b = o.brows || 'none';
+  if (b !== 'none') for (const s of [-1, 1]) {
+    const x = s * ex; let y1 = -30, y2 = -30;
+    if (b === 'scared') { y1 = -40; y2 = -30; } if (b === 'angry') { y1 = -24; y2 = -36; } if (b === 'sad') { y1 = -38; y2 = -30; }
+    stick(c, x - s * -3 * 0 + s * 4, y1, x + s * 16, y2, 4.5);
+  }
+  // mouth
+  const m = o.mouth || 'flat'; c.beginPath();
+  if (m === 'flat') { c.moveTo(-9, 34); c.lineTo(9, 34); ink(c, 4.5); c.stroke(); }
+  else if (m === 'o') { ell(c, 0, 36, 7, 9); fs(c, '#3b1d2b', 4); }
+  else if (m === 'shout') { c.moveTo(-22, 24); c.quadraticCurveTo(0, 18, 22, 24); c.quadraticCurveTo(14, 60, 0, 60); c.quadraticCurveTo(-14, 60, -22, 24); c.closePath(); fs(c, '#3b1d2b', 4.5); ell(c, 0, 52, 9, 5); c.fillStyle = '#b5566a'; c.fill(); }
+  else if (m === 'smile') { c.moveTo(-14, 30); c.quadraticCurveTo(0, 42, 14, 30); ink(c, 4.5); c.stroke(); }
+  else if (m === 'frown') { c.moveTo(-12, 38); c.quadraticCurveTo(0, 30, 12, 38); ink(c, 4.5); c.stroke(); }
+  else if (m === 'wobble') { c.moveTo(-14, 36); c.quadraticCurveTo(-7, 31, 0, 36); c.quadraticCurveTo(7, 41, 14, 36); ink(c, 4.5); c.stroke(); }
+}
+// person: feet at (x,y) when standing; hips at (x,y) when sitting
+const POSES = {
+  down: [[-74, -8], [74, -8]], up: [[-140, -320], [140, -320]], hold: [[-32, -118], [32, -118]],
+  clutch: [[-40, -110], [40, -100]], fists: [[-70, -60], [70, -60]], cover: [[-26, -205], [26, -205]],
+  point: [[-74, -8], [190, -150]],
+};
+function person(c, x, y, s, o) {
+  const K = KINDS[o.kind];
+  c.save(); c.translate(x, y); c.scale(s * (o.flip || 1), s);
+  if (!o.sit) c.translate(0, -195);
+  if (o.rot) c.rotate(o.rot);
+  const sh = o.shake ? Math.sin(o.shake * 2.7) * 4 : 0;
+  // legs
+  if (o.sit) { stick(c, -24, 0, -32, 128); stick(c, 24, 0, 32, 128); ell(c, -40, 132, 16, 8); fs(c, K.bottom === '#4a4f66' ? '#d8d2e0' : '#2a2430', 4); ell(c, 40, 132, 16, 8); fs(c, K.bottom === '#4a4f66' ? '#d8d2e0' : '#2a2430', 4); }
+  else { stick(c, -22, 0, -26, 190); stick(c, 22, 0, 26, 190); ell(c, -32, 192, 17, 8); fs(c, '#d8d2e0', 4); ell(c, 32, 192, 17, 8); fs(c, '#d8d2e0', 4); }
+  // bottoms
+  rrect(c, -50, -30, 100, 54, 12); fs(c, K.bottom, 5);
+  // arms (behind torso for shoulders)
+  const hands = o.hands || POSES[o.pose || 'down'];
+  const shY = -138;
+  for (let i = 0; i < 2; i++) { const sx = i ? 50 : -50; const [hx, hy] = hands[i]; stick(c, sx, shY + 8, hx + (i ? sh : -sh), hy); }
+  // torso (sweater)
+  c.beginPath(); c.moveTo(-54, shY); c.quadraticCurveTo(0, shY - 16, 54, shY); c.lineTo(70, 4); c.quadraticCurveTo(0, 14, -70, 4); c.closePath(); fs(c, K.top, 5.5);
+  if (o.kind === 'man') { for (let i = -2; i <= 2; i++) stick(c, i * 22, shY + 6, i * 26, 4, 2.5, 'rgba(36,23,38,.35)'); }
+  if (o.kind === 'woman') { stick(c, 0, shY - 4, 0, 6, 3); for (let i = 0; i < 4; i++) dot(c, 8, shY + 24 + i * 32, 3.5); }
+  // hands
+  for (let i = 0; i < 2; i++) { const [hx, hy] = hands[i]; dot(c, hx + (i ? sh : -sh), hy, 9.5); }
+  // neck + head
+  rrect(c, -12, shY - 30, 24, 26, 6); fs(c, K.skin, 4);
+  c.save(); c.translate(sh * .6, shY - 92 + (o.headDy || 0)); if (o.headRot) c.rotate(o.headRot); head(c, K, o); c.restore();
+  c.restore();
+}
+// draw something on an offscreen layer and composite with alpha / ghost tint
+function withLayer(c, alpha, ghost, fn) {
+  L.setTransform(1, 0, 0, 1, 0, 0); L.clearRect(0, 0, W, H); L.setTransform(c.getTransform());
+  fn(L);
+  if (ghost > 0) {
+    L.save(); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-atop';
+    L.globalAlpha = ghost; L.fillStyle = '#7fd9ee'; L.fillRect(0, 0, W, H); L.restore();
+  }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alpha; c.drawImage(layer, 0, 0); c.restore();
+}
+// ---------- world ----------
+const NIGHT = { ceil: '#151829', side: '#1c2138', wall: '#272e4a', stripe: 'rgba(0,0,0,.10)', floor: '#2f2530', plank: 'rgba(0,0,0,.35)', base: '#1a1d30' };
+const MORN = { ceil: '#5d6476', side: '#69728a', wall: '#8890a6', stripe: 'rgba(0,0,0,.06)', floor: '#6d5650', plank: 'rgba(0,0,0,.30)', base: '#525a70' };
+function room(c, P, bw = [110, 470, 970, 1250]) {
+  const [x0, y0, x1, y1] = bw, vx = (x0 + x1) / 2, vy = (y0 + y1) / 2 - 40;
+  const far = 2.6;
+  const ext = (px, py) => [vx + (px - vx) * far * 2.2, vy + (py - vy) * far * 2.2];
+  poly(c, [ext(x0, y0), ext(x1, y0), [x1, y0], [x0, y0]]); fs(c, P.ceil, 0);
+  poly(c, [ext(x0, y0), [x0, y0], [x0, y1], ext(x0, y1)]); fs(c, P.side, 0);
+  poly(c, [ext(x1, y0), [x1, y0], [x1, y1], ext(x1, y1)]); fs(c, P.side, 0);
+  poly(c, [[x0, y1], [x1, y1], ext(x1, y1), ext(x0, y1)]); fs(c, P.floor, 0);
+  c.fillStyle = P.wall; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  c.fillStyle = P.stripe; for (let x = x0 + 30; x < x1; x += 64) c.fillRect(x, y0, 22, y1 - y0);
+  // planks converging to the vanishing point
+  c.save(); poly(c, [[x0, y1], [x1, y1], ext(x1, y1), ext(x0, y1)]); c.clip();
+  ink(c, 3, P.plank);
+  for (let i = -14; i <= 14; i++) { const px = vx + i * 62; c.beginPath(); c.moveTo(px, y1); const e = ext(px, y1); c.lineTo(e[0], e[1]); c.stroke(); }
+  for (let k = 1; k < 9; k++) { const t = Math.pow(k / 9, 1.8); const yy = y1 + t * 1400; c.beginPath(); c.moveTo(-800, yy); c.lineTo(1900, yy); c.globalAlpha = .5; c.stroke(); c.globalAlpha = 1; }
+  c.restore();
+  c.fillStyle = P.base; c.fillRect(x0, y1 - 26, x1 - x0, 26);
+  // soft corner shading (no ink on wall joins)
+  const g = c.createLinearGradient(0, y1 - 160, 0, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.25)');
+  c.fillStyle = g; c.fillRect(x0, y1 - 160, x1 - x0, 160);
+}
+function windowNight(c, x, y, w, h, f, flash = 0) {
+  rrect(c, x - 14, y - 14, w + 28, h + 28, 6); fs(c, '#3a3350', 5);
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0d1430'); g.addColorStop(1, '#283a66');
+  c.save(); rrect(c, x, y, w, h, 3); c.fillStyle = g; c.fill(); c.clip();
+  dot(c, x + w * .72, y + h * .25, w * .13, '#dfe6f2'); glow(c, x + w * .72, y + h * .25, w * .6, 'rgba(160,190,255,.35)');
+  // city silhouettes
+  c.fillStyle = '#0a0d1c'; for (let i = 0; i < 6; i++) { const bx = x + i * w / 5 - 10, bh = h * (.18 + hash(i + 3) * .25); c.fillRect(bx, y + h - bh, w / 5 - 6, bh); }
+  // rain
+  ink(c, 2, 'rgba(190,210,255,.35)');
+  for (let i = 0; i < 28; i++) { const rx = x + hash(i) * w, sp = 22 + hash(i + 9) * 18, ry = y + ((hash(i + 4) * h + f * sp) % (h + 60)) - 30; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 5, ry + 26); c.stroke(); }
+  if (flash > 0) { c.fillStyle = `rgba(230,240,255,${flash})`; c.fillRect(x, y, w, h); }
+  c.restore();
+  stick(c, x + w / 2, y, x + w / 2, y + h, 9, '#3a3350'); stick(c, x, y + h * .45, x + w, y + h * .45, 9, '#3a3350');
+  rrect(c, x - 14, y - 14, w + 28, h + 28, 6); ink(c, 5); c.stroke();
+}
+function moonShaft(c, x, y, w, h, a = .10) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
+  const g = c.createLinearGradient(0, y, 0, y + h + 900); g.addColorStop(0, 'rgba(150,180,255,1)'); g.addColorStop(1, 'rgba(150,180,255,0)');
+  c.fillStyle = g; poly(c, [[x, y], [x + w, y], [x + w + 420, y + h + 900], [x + 140, y + h + 900]]); c.fill(); c.restore();
+}
+function sofa(c, x0, x1, yTop, ySeat, yBot, col = '#5b4a6e') {
+  const w = x1 - x0;
+  rrect(c, x0 + 20, yTop, w - 40, ySeat - yTop + 30, 26); fs(c, col, 5.5);
+  rrect(c, x0 + 40, ySeat, w - 80, (yBot - ySeat) * .55, 14); fs(c, shade(col, .9), 5);
+  rrect(c, x0 + 30, ySeat + (yBot - ySeat) * .45, w - 60, (yBot - ySeat) * .55, 12); fs(c, shade(col, .78), 5);
+  rrect(c, x0, ySeat - 50, 64, yBot - ySeat + 50, 22); fs(c, shade(col, 1.08), 5.5);
+  rrect(c, x1 - 64, ySeat - 50, 64, yBot - ySeat + 50, 22); fs(c, shade(col, 1.08), 5.5);
+  stick(c, x0 + 40, yBot, x0 + 36, yBot + 22, 8); stick(c, x1 - 40, yBot, x1 - 36, yBot + 22, 8);
+}
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16); const r = clamp(((n >> 16) & 255) * k, 0, 255) | 0, g = clamp(((n >> 8) & 255) * k, 0, 255) | 0, b = clamp((n & 255) * k, 0, 255) | 0; return `rgb(${r},${g},${b})`; }
+function floorLamp(c, x, y, ang, on) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  ell(c, 0, 0, 46, 12); fs(c, '#2b2432', 5);
+  stick(c, 0, 0, 0, -420, 9, PLUM);
+  c.beginPath(); c.moveTo(-70, -400); c.lineTo(70, -400); c.lineTo(46, -500); c.lineTo(-46, -500); c.closePath(); fs(c, on ? '#f3d29a' : '#8b7a66', 5.5);
+  c.restore();
+}
+function lampGlowPos(x, y, ang) { const dx = Math.sin(ang) * 440, dy = -Math.cos(ang) * 440; return [x + dx, y + dy]; }
+function door(c, x0, y0, x1, y1, open) {
+  rrect(c, x0 - 14, y0 - 14, x1 - x0 + 28, y1 - y0 + 14, 4); fs(c, '#3a3047', 5);
+  c.fillStyle = '#07080f'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  const w = (x1 - x0) * (1 - open * .82);
+  poly(c, [[x0, y0], [x0 + w, y0 - open * 30], [x0 + w, y1 + open * 30], [x0, y1]]); fs(c, '#54405a', 5);
+  dot(c, x0 + w - 18, (y0 + y1) / 2 + 20, 7, '#c9a86a');
+}
+function boxes(c, x, y, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  const bx = (bx, by, bw, bh) => { rrect(c, bx, by, bw, bh, 4); fs(c, '#a07a52', 5); c.fillStyle = 'rgba(220,210,190,.55)'; c.fillRect(bx + bw / 2 - 12, by, 24, bh); poly(c, [[bx, by], [bx + bw, by], [bx + bw - 14, by - 22], [bx + 14, by - 22]]); fs(c, '#b88d62', 4); };
+  bx(0, -170, 230, 170); bx(26, -330, 180, 140); bx(240, -140, 150, 140);
+  c.restore();
+}
+function camcorder(c, x, y, s, recOn, screenOpen = 0, faceAway = false) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  rrect(c, -70, -44, 140, 88, 16); fs(c, '#2e2c36', 5);
+  rrect(c, faceAway ? -96 : 60, -30, 40, 60, 10); fs(c, '#1b1a22', 5);
+  ell(c, faceAway ? -96 : 100, 0, 24, 30); fs(c, '#121218', 5); ell(c, faceAway ? -96 : 100, 0, 12, 16); c.fillStyle = '#3d5a8a'; c.fill();
+  if (screenOpen > 0) { rrect(c, -78, -38, 10 + screenOpen * 0, 76, 4); fs(c, '#222', 4); }
+  dot(c, 40, -28, 8, recOn ? '#ff2b2b' : '#5a1a1a');
+  if (recOn) glow(c, 40, -28, 46, 'rgba(255,40,40,.9)', .9);
+  c.restore();
+}
+function photoFrame(c, x, y, w, h) {
+  rrect(c, x, y, w, h, 6); fs(c, '#2a1d1c', 6);
+  c.save(); rrect(c, x + 16, y + 16, w - 32, h - 32, 3); c.fillStyle = '#c9c1b2'; c.fill(); c.clip();
+  person(c, x + w / 2, y + h + 140, .55, { kind: 'anya', mouth: 'smile', pose: 'down' });
+  c.restore();
+  rrect(c, x + 16, y + 16, w - 32, h - 32, 3); ink(c, 4); c.stroke();
+  // mourning ribbon across the corner
+  c.save(); rrect(c, x, y, w, h, 6); c.clip(); c.translate(x + w, y); c.rotate(Math.PI / 4); c.fillStyle = '#050406'; c.fillRect(-90, 30, 180, 30); c.restore();
+}
+// ---------- camera ----------
+let cam = { z: 1, x: 540, y: 960, roll: 0 };
+const KICKS = [[675, 26], [718, 34], [925, 16], [994, 20], [1468, 30]];
+function kick(f) { let o = 0; for (const [k, a] of KICKS) { const d = f - k; if (d >= 0 && d < 8) o += a * (1 - d / 8) * (d % 2 ? -1 : 1); } return o; }
+function applyCam(c, f, k) {
+  const ko = kick(f);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.translate(W / 2 + ko, H / 2 + ko * .4); c.rotate(k.roll || 0); c.scale(k.z, k.z); c.translate(-k.x, -k.y);
+}
+function glide(f, keys) { // keys: [frame, z, x, y, roll]
+  if (f <= keys[0][0]) return { z: keys[0][1], x: keys[0][2], y: keys[0][3], roll: keys[0][4] || 0 };
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (f <= b[0]) { const t = sst((f - a[0]) / (b[0] - a[0])); return { z: lerp(a[1], b[1], t), x: lerp(a[2], b[2], t), y: lerp(a[3], b[3], t), roll: lerp(a[4] || 0, b[4] || 0, t) }; }
+  }
+  const e = keys[keys.length - 1]; return { z: e[1], x: e[2], y: e[3], roll: e[4] || 0 };
+}
+// ---------- shots ----------
+function flick(f, seed) { return hash(Math.floor(f / 2) * 7.3 + seed) > .45 ? 1 : 0; }
+
+function S1(c, f) { // exterior: rainy night, one lit window
+  const lightning = f >= 38 && f < 48 ? (f < 41 ? 1 : f < 43 ? .2 : f < 46 ? .7 : 0) : 0;
+  applyCam(c, 0, { z: 1, x: 540, y: 960 }); c.setTransform(1, 0, 0, 1, 0, 0);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070a18'); g.addColorStop(1, '#1d2440'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const k = glide(f, [[0, 1.0, 540, 980, -.01], [150, 2.35, 670, 985, .035]]);
+  applyCam(c, f, k);
+  dot(c, 830, 260, 70, '#dfe5f0'); glow(c, 830, 260, 300, 'rgba(150,170,230,.35)');
+  c.fillStyle = '#0d1124'; for (let i = 0; i < 4; i++) { const cx = ((i * 380 + f * 1.2) % 1600) - 300; ell(c, cx, 200 + i * 90, 260, 46); c.fill(); }
+  // building
+  c.fillStyle = '#232840'; c.fillRect(140, 500, 800, 1700);
+  c.fillStyle = '#1a1e33'; c.fillRect(120, 470, 840, 50);
+  ink(c, 2, 'rgba(0,0,0,.25)'); for (let y = 540; y < 2100; y += 34) { c.beginPath(); c.moveTo(140, y); c.lineTo(940, y); c.stroke(); }
+  const cols = [210, 410, 610, 810], rows = [640, 900, 1160, 1420, 1680];
+  for (const yy of rows) for (const xx of cols) {
+    const lit = xx === 610 && yy === 900;
+    rrect(c, xx - 10, yy - 10, 140, 190, 4); fs(c, '#30344c', 4);
+    let col = '#111527';
+    if (lit) { const fl = (f > 70 && f < 110) ? (flick(f, 3) ? 1 : .35) : 1; col = fl > .5 ? '#ffcf7a' : '#7a5c3a'; }
+    c.fillStyle = col; c.fillRect(xx, yy, 120, 170);
+    if (lit) {
+      glow(c, xx + 60, yy + 85, 260, 'rgba(255,190,110,.55)', (f > 70 && f < 110 && !flick(f, 3)) ? .3 : 1);
+      // curtain + nothing in the window
+      c.fillStyle = '#c9925a'; c.fillRect(xx, yy, 26, 170); c.fillRect(xx + 94, yy, 26, 170);
+    }
+    stick(c, xx + 60, yy, xx + 60, yy + 170, 5, '#30344c');
+    rrect(c, xx - 10, yy - 10, 140, 190, 4); ink(c, 4); c.stroke();
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  // foreground branches
+  c.save(); c.translate(-20 + kick(f), -30); ink(c, 26, '#04050b'); c.beginPath(); c.moveTo(-40, 520); c.quadraticCurveTo(160, 330, 380, 260); c.moveTo(150, 380); c.quadraticCurveTo(200, 230, 330, 120); c.moveTo(60, 440); c.lineTo(-30, 300); c.stroke(); ink(c, 12, '#04050b'); c.beginPath(); c.moveTo(280, 290); c.lineTo(420, 330); c.moveTo(250, 190); c.lineTo(190, 70); c.stroke(); c.restore();
+  // rain
+  ink(c, 2.5, 'rgba(170,190,240,.28)');
+  for (let i = 0; i < 160; i++) { const rx = hash(i) * 1300 - 100, sp = 50 + hash(i + 5) * 30, ry = ((hash(i + 2) * 2200 + f * sp) % 2200) - 140; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 12, ry + 70); c.stroke(); }
+  if (lightning) overlay(c, '#dfe8ff', 'screen', lightning * .55);
+}
+
+function S2(c, f) { // bedroom, footsteps; eyes follow
+  const k = glide(f, [[0, 1.55, 540, 1150, .0], [150, 1.85, 540, 1185, -.03]]);
+  applyCam(c, f, k);
+  room(c, NIGHT, [60, 470, 1020, 1250]);
+  windowNight(c, 100, 600, 150, 300, f);
+  moonShaft(c, 100, 600, 150, 300, .08);
+  door(c, 830, 760, 970, 1250, .25);
+  // headboard + pillow + Anya + blanket
+  rrect(c, 250, 960, 580, 320, 30); fs(c, '#3e3046', 6);
+  rrect(c, 330, 1090, 420, 190, 60); fs(c, '#b9bfd4', 5.5);
+  const steps = [20, 45, 70, 95, 120];
+  let lookX = 1; for (let i = 0; i < steps.length; i++) if (f >= steps[i]) lookX = lerp(1, -1, i / (steps.length - 1));
+  const lk = [lookX, -.6];
+  c.save(); c.translate(540, 1185); c.rotate(-.06); c.scale(1.05, 1.05);
+  head(c, KINDS.anya, { eyes: 'wide', look: lk, brows: 'scared', mouth: f > 100 ? 'wobble' : 'flat', blink: f < 15 && blinkAt(f, 2) });
+  c.restore();
+  const bl = ease(f, 118, 136) * 42;
+  c.beginPath(); c.moveTo(180, 1262 - bl); c.quadraticCurveTo(540, 1226 - bl, 900, 1262 - bl); c.lineTo(1300, 2400); c.lineTo(-220, 2400); c.closePath(); fs(c, '#5e4670', 6);
+  c.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 40; i++) { dot(c, 200 + hash(i) * 680, 1320 + hash(i + 7) * 500 - bl, 9, 'rgba(255,230,255,.10)'); }
+  // nightstand + clock 3:07
+  rrect(c, 860, 1180, 170, 200, 10); fs(c, '#33283b', 5);
+  rrect(c, 885, 1120, 120, 64, 10); fs(c, '#111', 5);
+  seg(c, 900, 1132, '3:07', 15, '#ff3b3b'); glow(c, 945, 1150, 90, 'rgba(255,40,40,.45)');
+  overlay(c, '#4a5890', 'multiply', .55);
+  glow(c, 175, 750, 380, 'rgba(120,150,230,.25)');
+}
+function seg(c, x, y, str, s, col) { // tiny 7-segment display
+  const SEG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd' };
+  c.save(); c.fillStyle = col; let cx = x;
+  for (const ch of str) {
+    if (ch === ':') { c.fillRect(cx + 2, y + s * .5, 4, 4); c.fillRect(cx + 2, y + s * 1.3, 4, 4); cx += 12; continue; }
+    const on = SEG[ch] || ''; const w = s, h = s;
+    const R = { a: [cx, y, w, 4], b: [cx + w, y, 4, h], c: [cx + w, y + h, 4, h], d: [cx, y + 2 * h, w, 4], e: [cx - 1, y + h, 4, h], f: [cx - 1, y, 4, h], g: [cx, y + h, w, 4] };
+    for (const k of on) c.fillRect(...R[k]);
+    cx += w + 12;
+  }
+  c.restore();
+}
+
+function S3(c, f) { // kitchen: mug slides by itself, light flickers, Anya peeks
+  const k = glide(f, [[0, 1.55, 430, 1390, .02], [70, 1.62, 470, 1395, .02], [92, 1.55, 640, 1050, -.03], [120, 1.68, 650, 1030, -.035]]);
+  applyCam(c, f, k);
+  room(c, NIGHT, [110, 470, 970, 1250]);
+  // fridge left
+  rrect(c, 150, 760, 220, 490, 16); fs(c, '#606a84', 5.5); stick(c, 340, 880, 340, 980, 7);
+  // doorway with Anya peeking
+  c.fillStyle = '#05060c'; c.fillRect(600, 800, 210, 450);
+  c.save(); c.beginPath(); c.rect(600, 800, 210, 450); c.clip();
+  person(c, 612, 1300, 1.05, { kind: 'anya', eyes: 'wide', brows: 'scared', mouth: 'o', look: [-.6, .7], pose: 'cover', blink: blinkAt(f, 5) });
+  c.restore();
+  rrect(c, 586, 786, 238, 470, 4); ink(c, 6); c.lineWidth = 16 / curScale(c); c.strokeStyle = '#3a3047'; c.stroke(); ink(c, 5); c.stroke();
+  // pendant lamp
+  const on = (f > 30 && f < 95) ? flick(f, 11) : 1;
+  stick(c, 540, 0, 540, 600, 4);
+  c.beginPath(); c.moveTo(480, 660); c.lineTo(600, 660); c.lineTo(560, 600); c.lineTo(520, 600); c.closePath(); fs(c, '#3f4458', 5);
+  ell(c, 540, 664, 22, 10); fs(c, on ? '#fff1c4' : '#555', 3);
+  // table
+  poly(c, [[60, 1330], [1020, 1330], [1300, 1760], [-220, 1760]]); fs(c, '#5a3f36', 6);
+  c.fillStyle = '#3e2b26'; c.fillRect(-220, 1760, 1520, 60);
+  ink(c, 2.5, 'rgba(0,0,0,.25)'); for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(60 + i * 192, 1330); c.lineTo(-220 + i * 304, 1760); c.stroke(); }
+  // mug slides
+  const mx = lerp(330, 640, ease(f, 22, 78)) + (f > 22 && f < 78 ? Math.sin(f * 3) * 2 : 0);
+  ell(c, mx, 1452, 66, 16); c.fillStyle = 'rgba(0,0,0,.35)'; c.fill();
+  c.beginPath(); c.arc(mx + 54, 1395, 26, -1.2, 1.2); ink(c, 13, PLUM); c.stroke(); ink(c, 7, '#d9d3e6'); c.stroke();
+  rrect(c, mx - 50, 1330, 100, 122, 14); fs(c, '#d9d3e6', 5.5);
+  ell(c, mx, 1332, 50, 12); fs(c, '#3a2318', 4);
+  overlay(c, '#4a5890', 'multiply', on ? .45 : .75);
+  if (on) { glow(c, 540, 700, 700, 'rgba(255,215,150,.35)'); }
+}
+
+function S4(c, f) { // camcorder goes on the shelf
+  const k = glide(f, [[0, 1.2, 560, 1220, .0], [70, 1.42, 620, 1190, .02], [100, 1.5, 650, 1190, .02], [140, 2.5, 760, 1172, .045]]);
+  applyCam(c, f, k);
+  room(c, NIGHT, [110, 470, 970, 1250]);
+  windowNight(c, 160, 600, 170, 300, f + 200);
+  // shelf
+  rrect(c, 600, 1240, 340, 26, 4); fs(c, '#4a3a33', 5); stick(c, 650, 1266, 650, 1310, 8); stick(c, 890, 1266, 890, 1310, 8);
+  const reach = 1 - ease(f, 48, 72);
+  const hx = (740 - 420) / 1.3, hy = (1208 - 1446) / 1.3;
+  person(c, 420, 1700, 1.3, { kind: 'anya', eyes: f > 70 ? 'dot' : 'dot', brows: f > 72 ? 'angry' : 'none', mouth: f > 72 ? 'flat' : 'flat', look: [f > 72 ? .2 : .9, -.2], hands: [[-60, -20], [lerp(80, hx, reach), lerp(-20, hy, reach)]], blink: blinkAt(f, 9) });
+  const rec = f > 62 && (Math.floor((f - 62) / 15) % 2 === 0);
+  camcorder(c, 760, 1196, 1.0, rec, 0, true);
+  overlay(c, '#4a5890', 'multiply', .5);
+  glow(c, 245, 760, 360, 'rgba(120,150,230,.2)');
+  if (rec) glow(c, 800, 1168, 160, 'rgba(255,30,30,.35)');
+}
+
+// living room layout shared by S5/S7/S10 — the camcorder's point of view
+function livingRoom(c, f, P, o) {
+  room(c, P, [110, 470, 970, 1250]);
+  windowNight(c, 145, 600, 160, 300, f, 0);
+  door(c, 820, 840, 950, 1250, o.doorOpen);
+  sofa(c, 390, 790, 1010, 1150, 1290, '#5b4a6e');
+  if (o.blanket) { rrect(c, 640, 1110, 110, 46, 14); fs(c, '#8e7aa0', 4); }
+  o.drawSofaPeople && o.drawSofaPeople(c);
+  // rug
+  ell(c, 560, 1500, 380, 110); fs(c, '#4e2f3b', 5); ell(c, 560, 1500, 300, 80); ink(c, 3, 'rgba(255,220,200,.15)'); c.stroke();
+  floorLamp(c, 330, 1290, o.lampAng, o.lampOn);
+  boxes(c, 40, 1720, 1.0);
+}
+function S5(c, f) { // she shouts at the "ghost"; the lamp falls, the door slams
+  const k = glide(f, [[0, 1.0, 540, 1080, 0], [110, 1.06, 540, 1090, .01], [116, 1.06, 540, 1090, .01], [200, 1.16, 545, 1150, -.02]]);
+  applyCam(c, f, k);
+  const lampAng = -ease(f, 100, 115) * 1.45 * (1 + 0) ;
+  const lampOn = f < 115 || (f < 125 && flick(f, 4));
+  livingRoom(c, f, NIGHT, { doorOpen: lerp(.65, 0, ramp(f, 150, 158)), blanket: true, lampAng, lampOn });
+  const shout = f > 26 && f < 96;
+  const flinch = f > 115;
+  person(c, 580, 1580, 1.05, { kind: 'anya', eyes: flinch ? 'wide' : 'dot', brows: shout ? 'angry' : (flinch ? 'scared' : 'angry'), mouth: shout ? 'shout' : (flinch ? 'o' : 'flat'), pose: shout ? 'up' : (flinch ? 'clutch' : 'fists'), look: flinch ? [f > 150 ? 1 : -1, 0] : [0, 0], shake: shout ? f : 0, blink: !shout && !flinch && blinkAt(f, 4) });
+  overlay(c, '#4a5890', 'multiply', lampOn ? .42 : .7);
+  if (lampOn) { const [gx, gy] = lampGlowPos(330, 1290, lampAng); glow(c, gx, gy, 620, 'rgba(255,200,130,.42)'); }
+  glow(c, 225, 750, 300, 'rgba(120,150,230,.18)');
+}
+function S6(c, f) { // morning, she checks the tape
+  const k = glide(f, [[0, 1.25, 540, 1300, 0], [90, 1.55, 540, 1260, .03]]);
+  applyCam(c, f, k);
+  livingRoom(c, f + 900, MORN, { doorOpen: 0, blanket: true, lampAng: -1.45, lampOn: false });
+  overlay(c, '#a8b4d8', 'multiply', .35);
+  person(c, 540, 1960, 1.65, { kind: 'anya', eyes: 'dot', brows: 'sad', mouth: 'flat', pose: 'hold', look: [0, .9], blink: blinkAt(f, 12) });
+  camcorder(c, 540, 1960 - 195 * 1.65 - 118 * 1.65 - 10, 1.4, false, 0, false);
+  if (f > 30) glow(c, 540, 1960 - 195 * 1.65 - 260 * 1.65, 260, 'rgba(140,255,170,.25)');
+}
+// footage post: night-vision green + scanlines + noise + REC overlay
+function footage(c, f, drawFn, zoom) {
+  T.setTransform(1, 0, 0, 1, 0, 0); T.fillStyle = '#000'; T.fillRect(0, 0, W, H);
+  drawFn(T);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.filter = 'grayscale(1) contrast(1.25) brightness(1.55)';
+  // tape roll / tearing
+  const tear = (hash(Math.floor(f / 3) + 17) > .9) ? (hash(f) * 60 - 30) : 0;
+  c.drawImage(tmp, 0, 0); c.filter = 'none';
+  if (tear) { const y = (hash(f + 3) * H) | 0, hh = 40 + hash(f + 9) * 120; c.drawImage(tmp, 0, y, W, hh, tear * 2, y, W, hh); }
+  overlay(c, '#3dff7a', 'multiply', 1);
+  overlay(c, '#0b2a12', 'screen', .6);
+  // scanlines
+  c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += 6) c.fillRect(0, y, W, 2);
+  // noise speckles
+  for (let i = 0; i < 900; i++) { const x = hash(i + f * 13.1) * W, y = hash(i * 1.7 + f * 7.7) * H; c.fillStyle = `rgba(200,255,210,${hash(i + f) * .22})`; c.fillRect(x, y, 3, 3); }
+  // vignette
+  const g = c.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 1150); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // HUD: brackets, REC dot, battery (no text)
+  ink(c, 6, 'rgba(220,255,225,.85)');
+  const m = 70, l = 90;
+  for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]) { c.beginPath(); c.moveTo(x, y + sy * l); c.lineTo(x, y); c.lineTo(x + sx * l, y); c.stroke(); }
+  if (Math.floor(f / 15) % 2 === 0) { dot(c, 130, 150, 18, '#ff3434'); glow(c, 130, 150, 50, 'rgba(255,50,50,.6)'); }
+  rrect(c, W - 210, 128, 100, 44, 6); ink(c, 5, 'rgba(220,255,225,.85)'); c.stroke(); c.fillStyle = 'rgba(220,255,225,.85)'; c.fillRect(W - 110, 140, 10, 20); c.fillRect(W - 200, 138, 50, 24);
+  seg(c, 110, H - 190, '03:07', 26, 'rgba(220,255,225,.85)');
+}
+function couple(c, f, mode) {
+  if (mode === 'scared') {
+    const pointing = f > 150;
+    person(c, 520, 1160, .92, { kind: 'man', sit: true, eyes: 'wide', brows: 'scared', mouth: 'o', look: [.5, .5], pose: 'clutch', blink: blinkAt(f, 21) });
+    person(c, 670, 1160, .86, { kind: 'woman', sit: true, eyes: 'wide', brows: 'scared', mouth: f > 125 ? 'shout' : 'o', look: [-.5, .7], hands: pointing ? [[-150, -100], [-170, -10]] : [[-130, -110], [-110, -90]], headRot: -.08, blink: blinkAt(f, 23) });
+  } else {
+    person(c, 540, 1160, .92, { kind: 'man', sit: true, sleep: true, mouth: 'flat', pose: 'down', headRot: .25, headDy: 8 });
+    person(c, 660, 1160, .86, { kind: 'woman', sit: true, sleep: true, mouth: 'flat', pose: 'clutch', headRot: -.35, headDy: 12 });
+  }
+}
+function S7(c, f) { // the tape: new tenants, terrified of an empty room
+  footage(c, f, (t) => {
+    const z = lerp(1.0, 1.12, ramp(f, 0, 240));
+    applyCam(t, 0, { z, x: 540, y: 1100 });
+    const lampAng = -ease(f, 60, 75) * 1.45;
+    const lampOn = f < 75 || (f < 85 && flick(f, 4));
+    livingRoom(t, f, NIGHT, { doorOpen: lerp(.65, 0, ramp(f, 136, 144)), blanket: false, lampAng, lampOn, drawSofaPeople: (cc) => couple(cc, f, 'scared') });
+    overlay(t, '#000', 'multiply', 0);
+    if (lampOn) { const [gx, gy] = lampGlowPos(330, 1290, lampAng); glow(t, gx, gy, 520, 'rgba(255,255,255,.25)'); }
+    if (!lampOn) overlay(t, '#555', 'multiply', .5);
+  });
+  if (f < 10) overlay(c, '#cfe', 'screen', (1 - f / 10) * .8);
+}
+function S8(c, f) { // realization: she is not on the tape — her hand fades
+  const k = glide(f, [[0, 2.3, 540, 1220, 0], [40, 2.45, 540, 1210, .02], [62, 1.9, 540, 1330, .05], [90, 2.0, 540, 1345, .055]]);
+  applyCam(c, f, k);
+  livingRoom(c, f + 900, MORN, { doorOpen: 0, blanket: true, lampAng: -1.45, lampOn: false });
+  overlay(c, '#a8b4d8', 'multiply', .4);
+  const fade = ease(f, 40, 80);
+  withLayer(c, 1 - fade * .55, fade * .55, (l) => {
+    person(l, 540, 1960, 1.65, { kind: 'anya', eyes: 'wide', brows: 'scared', mouth: f > 50 ? 'o' : 'flat', pose: 'hold', look: f > 45 ? [0, 1] : [0, .9], ghost: fade > .3 });
+    camcorder(l, 540, 1960 - 195 * 1.65 - 118 * 1.65 - 10, 1.4, false, 0, false);
+  });
+  glow(c, 540, 1960 - 195 * 1.65 - 260 * 1.65, 280, 'rgba(140,255,170,.28)');
+}
+function S9(c, f) { // mirror without a reflection; her photo with a mourning ribbon
+  const k = glide(f, [[0, 1.35, 480, 1000, 0], [40, 1.42, 500, 990, 0], [80, 2.4, 840, 930, .03], [120, 2.65, 845, 925, .04]]);
+  applyCam(c, f, k);
+  room(c, MORN, [110, 470, 970, 1250]);
+  overlay(c, '#a8b4d8', 'multiply', .35);
+  // mirror: shows the room behind, no Anya
+  rrect(c, 380, 640, 300, 520, 140); fs(c, '#3b2f2a', 8);
+  c.save(); rrect(c, 400, 660, 260, 480, 125); c.clip();
+  c.fillStyle = '#7d869c'; c.fillRect(380, 640, 300, 520);
+  c.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 400; x < 680; x += 60) c.fillRect(x, 640, 20, 520);
+  sofa(c, 420, 760, 1010, 1100, 1200, '#5b4a6e');
+  floorLamp(c, 460, 1220, -1.45, false);
+  c.fillStyle = 'rgba(255,255,255,.18)'; poly(c, [[420, 700], [470, 700], [400, 900], [400, 820]]); c.fill();
+  c.restore();
+  photoFrame(c, 770, 800, 150, 190);
+  rrect(c, 740, 1040, 210, 18, 4); fs(c, '#4a3a33', 4);
+  rrect(c, 830, 975, 26, 66, 6); fs(c, '#efe6d2', 4);
+  const fl = 1 + Math.sin(f * .9) * .12 + Math.sin(f * 2.3) * .06;
+  ell(c, 843, 958, 7 * fl, 15 * fl); c.fillStyle = '#ffcf6a'; c.fill(); glow(c, 843, 955, 120, 'rgba(255,190,100,.6)');
+  withLayer(c, .5, .55, (l) => person(l, 230, 1640, 1.25, { kind: 'anya', eyes: 'wide', brows: 'sad', mouth: 'frown', pose: 'down', look: [1, -.2], ghost: true }));
+}
+function S10(c, f) { // the tape at night: a pale figure in the corner
+  footage(c, f + 300, (t) => {
+    const k = glide(f, [[0, 1.0, 540, 1100], [20, 1.0, 540, 1100], [95, 1.75, 300, 1180]]);
+    applyCam(t, 0, k);
+    livingRoom(t, f, NIGHT, { doorOpen: 0, blanket: false, lampAng: -1.45, lampOn: false, drawSofaPeople: (cc) => couple(cc, f, 'sleep') });
+    overlay(t, '#666', 'multiply', .45);
+    const a = .10 + ease(f, 50, 90) * .16 + (hash(f) > .88 ? .18 : 0);
+    withLayer(t, a, .2, (l) => person(l, 235, 1460, .95, { kind: 'anya', eyes: 'dot', mouth: 'flat', pose: 'down', look: [0, 0], ghost: true }));
+  });
+  if (f > 90) { for (let i = 0; i < 2500; i++) { c.fillStyle = hash(i + f * 3.3) > .5 ? '#ddd' : '#111'; c.fillRect(hash(i * 1.3 + f) * W, hash(i * 2.1 + f * 1.7) * H, 6, 4); } }
+}
+function S11(c, f) { // she looks into our lens. Lights out.
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#04050a'; c.fillRect(0, 0, W, H);
+  const k = glide(f, [[0, 2.7, 540, 1040, -.04], [70, 3.2, 540, 1010, .03]]);
+  applyCam(c, f, k);
+  const lookIn = ease(f, 18, 30);
+  withLayer(c, .82, .45, (l) => person(l, 540, 1500, 1.0, { kind: 'anya', eyes: f > 18 ? 'dot' : 'dot', brows: f > 40 ? 'angry' : 'none', mouth: f > 40 ? 'smile' : 'flat', pose: 'down', look: [lerp(-1, 0, lookIn), 0], ghost: true, blink: f > 50 && f < 54 }));
+  glow(c, 540, 1180, 420, 'rgba(110,210,240,.18)');
+  overlay(c, '#000', 'source-over', 0);
+}
+const SHOTS = [
+  [0, 150, S1], [150, 300, S2], [300, 420, S3], [420, 560, S4], [560, 760, S5],
+  [760, 850, S6], [850, 1090, S7], [1090, 1180, S8], [1180, 1300, S9], [1300, 1400, S10], [1400, 1468, S11],
+];
+const DIPS = [[150, 8], [760, 10], [1180, 6]]; // fade-through-black at these cuts
+function drawFrame(f) {
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over'; X.filter = 'none';
+  X.fillStyle = '#000'; X.fillRect(0, 0, W, H);
+  const s = SHOTS.find(([a, b]) => f >= a && f < b);
+  if (s) { X.save(); s[2](X, f - s[0]); X.restore(); }
+  X.setTransform(1, 0, 0, 1, 0, 0);
+  // vignette
+  const g = X.createRadialGradient(W / 2, H * .48, 380, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  for (const [cut, d] of DIPS) { const dd = Math.abs(f - cut + .5); if (dd < d) { X.fillStyle = `rgba(0,0,0,${1 - dd / d})`; X.fillRect(0, 0, W, H); } }
+  if (!s) { X.fillStyle = '#000'; X.fillRect(0, 0, W, H); }
+}
+window.drawFrame = drawFrame; window.N = N;
+drawFrame(Number(new URLSearchParams(location.search).get('f') || 0));
+</script></body></html>

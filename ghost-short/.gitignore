@@ -1,0 +1,11 @@
+out/
+audio/*.mp3
+audio/*.wav
+audio/*.npz
+audio/models/
+voices/zhilets_en_af_heart.mp4
+voices/zhilets_en_af_bella.mp4
+voices/zhilets_en_bf_emma.mp4
+__pycache__/
+voices/zhilets_narrator_am_onyx.mp4
+voices/zhilets_narrator_bm_fable.mp4
