@@ -1,3 +1,8 @@
 out/
 audio/*.mp3
-audio/mix.wav
+audio/*.wav
+audio/*.npz
+audio/models/
+voices/zhilets_en_af_heart.mp4
+voices/zhilets_en_af_bella.mp4
+voices/zhilets_en_bf_emma.mp4

@@ -175,6 +175,7 @@ boom = lp(noise(3), 90, 4) * env(int(3 * SR), .003, .7) * 5 + np.sin(2 * np.pi *
 put(music, fr(1468), boom, 1.0)
 music *= 1 - seg(fr(1468) + 2.0, 50, .5) * 0  # keep boom tail
 
+np.savez('/home/user/Cloud-/ghost-short/audio/stems.npz', music=music, sfx=sfx)
 # ---------- mix ----------
 db = lambda x: 10 ** (x / 20)
 mix = music * db(3) + sfx * db(-6)
