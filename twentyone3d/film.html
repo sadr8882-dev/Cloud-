@@ -158,10 +158,10 @@ const makePerson=o=>{const g=new T.Group(),b=new T.Group();g.add(b);const P={g,b
   P.torso=bones[1];P.arms=[bones[3],bones[5]];P.fores=[bones[4],bones[6]];P.legs=[bones[7],bones[9]];P.shins=[bones[8],bones[10]];P.neck=bones[2];
   // hand anchor (for props) at the right palm
   P.handR=new T.Group();P.handR.position.set(0,-.95,.05);P.fores[1].add(P.handR);P.handL=new T.Group();P.handL.position.set(0,-.95,.05);P.fores[0].add(P.handL);
-  if(o.scarf){const sm=mat(o.scarf,{roughness:.85});const ring=new T.Mesh(new T.TorusGeometry(.52,.15,10,24),sm);ring.rotation.x=Math.PI/2;ring.scale.set(1.3,1,1.05);ring.position.set(0,3.86,0);b.add(ring);
-    const tail=bx(.3,.95,.12,o.scarf,.36,3.3,.6,b,{roughness:.85});tail.rotation.z=.06;const tail2=bx(.28,.65,.12,o.scarf,.1,3.42,.64,b,{roughness:.85});tail2.rotation.z=-.12}
+  if(o.scarf){const sm=mat(o.scarf,{roughness:.85});const ring=new T.Mesh(new T.TorusGeometry(.52,.15,10,24),sm);ring.rotation.x=Math.PI/2;ring.scale.set(1.3,1,1.05);ring.position.set(0,1.86,0);P.torso.add(ring);
+    const tp=new T.Group();tp.position.set(.36,1.78,.6);P.torso.add(tp);bx(.3,.95,.12,o.scarf,0,-.475,0,tp,{roughness:.85});const tp2=new T.Group();tp2.position.set(.1,1.745,.64);P.torso.add(tp2);bx(.28,.65,.12,o.scarf,0,-.325,0,tp2,{roughness:.85});P.scarfT=[tp,tp2]}
   if(o.skirt){const sk=new T.Mesh(new T.CylinderGeometry(.98,1.32,1.25,28,1,true),mat(o.skirt,{roughness:.7,side:T.DoubleSide}));sk.position.set(0,1.55,0);sk.scale.set(1,1,.62);b.add(sk);P.skirt=sk}
-  if(o.buttons){for(let i=0;i<3;i++){const bt=new T.Mesh(new T.SphereGeometry(.055,8,6),mat(0x111111));bt.position.set(0,3.4-i*.42,.6);b.add(bt)}}
+  if(o.buttons){for(let i=0;i<3;i++){const bt=new T.Mesh(new T.SphereGeometry(.055,8,6),mat(0x111111));bt.position.set(0,1.4-i*.42,.6);P.torso.add(bt)}}
   const hd=new T.Group();P.neck.add(hd);P.head=hd;
   const skinM=new T.MeshStandardMaterial({color:o.skin,roughness:.62});hd.add(new T.Mesh(headGeo,skinM));P.skinM=skinM;
   const fm=new T.MeshStandardMaterial({map:faceTex('neutral|X|0|0|0|'+new T.Color(o.skin).getHexString()),transparent:true,roughness:.6});const f=new T.Mesh(faceGeo,fm);f.position.y=.5;hd.add(f);P.faceMat=fm;
@@ -176,7 +176,7 @@ const makePerson=o=>{const g=new T.Group(),b=new T.Group();g.add(b);const P={g,b
     const shell=new T.Mesh(new T.SphereGeometry(.82,28,18,Math.PI*.5+.95,Math.PI*2-1.9,0,Math.PI*.62),hc);shell.position.set(0,.5,-.06);shell.scale.set(.96,1.1,1.0);hg.add(shell);
     const rim=new T.Mesh(new T.TorusGeometry(.66,.06,8,30,Math.PI*1.25),hc);rim.position.set(0,.55,.46);rim.rotation.set(-.12,0,-Math.PI*.125);rim.scale.set(1,1.2,1);hg.add(rim);
     const drape=bx(1.5,.9,.5,0,0,-.15,-.55,hg,hc,.2);
-    const pocket=bx(1.0,.5,.12,0,0,2.55,.56,b,hc,.05);const sl=new T.MeshStandardMaterial({color:0x8a8a8a,roughness:.9});[-.18,.18].forEach(x=>{const st=new T.Mesh(new T.CylinderGeometry(.025,.025,.6,6),sl);st.position.set(x,3.5,.6);b.add(st)});
+    const pocket=bx(1.0,.5,.12,0,0,.55,.56,P.torso,hc,.05);const sl=new T.MeshStandardMaterial({color:0x8a8a8a,roughness:.9});[-.18,.18].forEach(x=>{const st=new T.Mesh(new T.CylinderGeometry(.025,.025,.6,6),sl);st.position.set(x,1.5,.6);P.torso.add(st)});
     P.hoodP=hp;P.setHood=k=>{hp.rotation.x=lerp(-2.3,0,k);hg.scale.setScalar(lerp(.86,1,k));P.hairG.visible=k<.75;P.shade=k;fm.color.setScalar(lerp(1,.6,k));skinM.color.set(o.skin).multiplyScalar(lerp(1,.6,k))};P.setHood(o.hood)}
   const sh=new T.Mesh(new T.CircleGeometry(1.3,20),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;g.add(sh);P.sh=sh;
   const k=(o.h||6)/4.96;b.scale.setScalar(k);sh.scale.setScalar(k*.8);P.k=k;
@@ -187,15 +187,58 @@ const makePerson=o=>{const g=new T.Group(),b=new T.Group();g.add(b);const P={g,b
   P.setKey=key=>{if(P.cf===key)return;P.cf=key;fm.map=faceTex(key);fm.needsUpdate=true};
   P.setFace=kind=>{const [e,o2,t2]=kind.split('|');P.face(e==='talk'?'neutral':e,0,{old:o2==='1',tear:t2==='1'})};
   P.setHair=c=>{P.hairC=c;hm.color.set(c);capM.color.set(c)};return P};
-const resetPose=P=>{[...P.legs,...P.shins,...P.arms,...P.fores].forEach(l=>l.rotation.set(0,0,0));P.b.position.set(0,0,0);P.b.rotation.set(0,0,0);P.head.rotation.set(0,0,0)};
-const pose=(P,t,mode,amp=1)=>{resetPose(P);const a=mode==='run'?1:mode==='walk'?.55:0,sp=mode==='walk'?7:11;const ph=t*sp,s=Math.sin(ph)*a*amp;
-  P.legs[0].rotation.x=s;P.legs[1].rotation.x=-s;P.shins[0].rotation.x=Math.max(0,Math.sin(ph+.9))*a*1.3;P.shins[1].rotation.x=Math.max(0,Math.sin(ph+.9+Math.PI))*a*1.3;
-  P.arms[0].rotation.x=-s*.9;P.arms[1].rotation.x=s*.9;P.fores[0].rotation.x=-(.25+a*.9);P.fores[1].rotation.x=-(.25+a*.9);
-  P.b.position.y=(mode==='idle'?Math.sin(t*2)*.02:Math.abs(Math.sin(ph))*.14*a)*P.k;if(mode==='run')P.b.rotation.x=.16;
-  if(mode==='idle'){P.arms[0].rotation.z=-.06+Math.sin(t*1.7)*.02;P.arms[1].rotation.z=.06-Math.sin(t*1.7)*.02;P.fores[0].rotation.x=-.18;P.fores[1].rotation.x=-.18;P.head.rotation.x=Math.sin(t*.9)*.03}};
+// ---------- animation: procedural body language ----------
+// smooth deterministic noise, roughly in [-1,1]
+const nz=(t,s)=>Math.sin(t*1.13+s*3.1)*.5+Math.sin(t*.71+s*7.7)*.3+Math.sin(t*2.33+s*1.9)*.2;
+const resetPose=P=>{[...P.legs,...P.shins,...P.arms,...P.fores].forEach(l=>l.rotation.set(0,0,0));P.torso.rotation.set(0,0,0);P.neck.rotation.set(0,0,0);P.b.position.set(0,0,0);P.b.rotation.set(0,0,0);P.head.rotation.set(0,0,0);
+  if(P.scarfT)P.scarfT.forEach((p,i)=>p.rotation.set(0,0,i?-.12:.06));if(P.skirt)P.skirt.rotation.set(0,0,0);P._mv=0};
+// mode: idle | walk | run ; amp scales the stride ; breath: 1 calm .. 2.5 panting
+const pose=(P,t,mode,amp=1,breath=1)=>{resetPose(P);const sd=P.seed,k=P.k;
+  if(mode==='idle'){
+    const br=Math.sin(t*1.7*breath+sd),sw=nz(t*.45,sd),lk=nz(t*.6,sd+4);
+    // breathing lifts the chest and shoulders; weight drifts from leg to leg while the feet stay planted
+    P.torso.rotation.x=-.015+br*.012*breath;P.torso.rotation.z=sw*.03;P.torso.rotation.y=nz(t*.35,sd+2)*.05;
+    P.b.position.x=sw*.07*k;P.b.position.y=(br*.01-Math.abs(sw)*.015)*k;P.b.rotation.z=-sw*.02;
+    P.legs.forEach(l=>l.rotation.z=-sw*.015);const fr=sw>0?1:0;P.legs[fr].rotation.x=-.04;P.shins[fr].rotation.x=.08;
+    P.arms[0].rotation.set(-.04+br*.015,0,-.07-br*.015*breath+sw*.02);P.arms[1].rotation.set(-.04+br*.015,0,.07+br*.015*breath+sw*.02);
+    P.fores[0].rotation.x=-.2-nz(t*.5,sd+1)*.05;P.fores[1].rotation.x=-.2-nz(t*.5,sd+3)*.05;
+    P.head.rotation.set(nz(t*.5,sd+5)*.04-br*.01,lk*.12,-sw*.04)}
+  else{const run=mode==='run',a=(run?1:.6)*amp,sp=run?11:7.2,ph=t*sp+sd,s=Math.sin(ph),c=Math.cos(ph);
+    P.legs[0].rotation.x=s*a;P.legs[1].rotation.x=-s*a;
+    // knees fold in the swing phase, a slight bend on contact
+    P.shins[0].rotation.x=(Math.max(0,Math.sin(ph+1.1))*1.35+.08)*a;P.shins[1].rotation.x=(Math.max(0,Math.sin(ph+1.1+Math.PI))*1.35+.08)*a;
+    // pelvis turns with the stride, the chest counter-rotates, the head stays steady
+    P.b.rotation.y=s*.09*a;P.torso.rotation.y=-s*.2*a;P.torso.rotation.z=c*.035*a;P.torso.rotation.x=run?.2:.05;P.b.rotation.x=run?.06:0;
+    P.head.rotation.y=s*.11*a;P.head.rotation.x=run?-.16:-.03;
+    P.b.position.y=(Math.abs(Math.cos(ph))*(run?.26:.12)-(run?.12:.04))*a*k;P.b.position.x=c*.05*a*k;
+    P.arms[0].rotation.set(-s*a*(run?1.1:.75),0,-.08-(run?.1:0));P.arms[1].rotation.set(s*a*(run?1.1:.75),0,.08+(run?.1:0));
+    P.fores[0].rotation.x=-(run?1.35:.35)-Math.max(0,-s)*.35*a;P.fores[1].rotation.x=-(run?1.35:.35)-Math.max(0,s)*.35*a;P._mv=a*(run?1.6:.8)}
+  secondary(P,t)};
+// scarf tails and skirt swing with movement and breathing
+const secondary=(P,t)=>{const sd=P.seed,mv=P._mv||0;const lean=P.torso.rotation.x+P.b.rotation.x;
+  if(P.scarfT)P.scarfT.forEach((p,i)=>{p.rotation.x=-lean*.85-mv*.35-Math.abs(Math.sin(t*(4+mv*5)+i))*.08*mv+Math.sin(t*1.3+sd+i)*.03;p.rotation.z=(i?-.12:.06)+Math.sin(t*(2+mv*4)+sd+i*1.7)*(.05+.12*mv)-P.torso.rotation.z*.8});
+  if(P.skirt){P.skirt.rotation.x=-mv*.08+Math.sin(t*(3+mv*6)+sd)*.03*(1+mv);P.skirt.rotation.z=Math.sin(t*(2.6+mv*5)+sd)*.025*(1+mv)}};
+// two-bone IK: put a hand on a world point (i: 0 = arms[0]/handL, 1 = arms[1]/handR); w blends from the current pose
+const reach=(P,i,pt,w=1,pole=null)=>{if(w<=0)return;w=Math.min(w,1);P.g.updateMatrixWorld(true);const arm=P.arms[i],fore=P.fores[i];const L1=1.0,L2=.95;
+  const d=P.torso.worldToLocal(pt.clone()).sub(arm.position);const dl=clamp(d.length(),.35,L1+L2-.02);d.setLength(dl);
+  const bend=Math.PI-Math.acos(clamp((L1*L1+L2*L2-dl*dl)/(2*L1*L2),-1,1));
+  const h0=V(0,-L1-L2*Math.cos(bend),L2*Math.sin(bend)).normalize();const dn=d.clone().normalize();const q=new T.Quaternion().setFromUnitVectors(h0,dn);
+  // swing the elbow toward the pole (default: down, out and back)
+  const pp=(pole||V(i?1:-1,-1,-.6)).clone().normalize();pp.sub(dn.clone().multiplyScalar(pp.dot(dn)));const e=V(0,-1,0).applyQuaternion(q);e.sub(dn.clone().multiplyScalar(e.dot(dn)));
+  if(e.lengthSq()>1e-6&&pp.lengthSq()>1e-6){let ang=e.angleTo(pp);if(V().crossVectors(e,pp).dot(dn)<0)ang=-ang;q.premultiply(new T.Quaternion().setFromAxisAngle(dn,ang))}
+  arm.quaternion.slerp(q,w);fore.rotation.set(lerp(fore.rotation.x,-bend,w),fore.rotation.y*(1-w),fore.rotation.z*(1-w))};
+// turn the head (and a little of the chest) toward a world point
+const headTo=(P,pt,w=1)=>{if(w<=0)return;w=Math.min(w,1);P.g.updateMatrixWorld(true);const lp=P.torso.worldToLocal(pt.clone()).sub(P.neck.position);const yaw=Math.atan2(lp.x,lp.z),pit=-Math.atan2(lp.y-.6,Math.hypot(lp.x,lp.z));
+  const y=clamp(yaw,-1.1,1.1),x=clamp(pit,-.5,.6);P.head.rotation.y=lerp(P.head.rotation.y,y*.8,w);P.head.rotation.x=lerp(P.head.rotation.x,x*.85,w);P.torso.rotation.y+=y*.2*w};
+// speaking: head nods on syllables, small hand beats
+const talk=(P,T_,line,amt=1)=>{const lt=T_-VT[line];const al=ALIGN[line];if(!al||lt<0)return;const end=al[al.length-1][2];if(lt>end+.2)return;const on=seg(lt,0,.15)*(1-seg(lt,end,end+.2));
+  const v=visemeAt(line,lt);const e=v&&v!=='M'?1:.3;P.head.rotation.x+=(Math.sin(lt*9)*.035*e+Math.sin(lt*2.3)*.03)*on*amt;P.head.rotation.z+=Math.sin(lt*1.7)*.04*on*amt;P.head.rotation.y+=Math.sin(lt*1.1+1)*.05*on*amt;
+  P.torso.rotation.x+=Math.sin(lt*2.3)*.02*on*amt;P.fores[0].rotation.x-=Math.max(0,Math.sin(lt*4.2))*.25*on*amt;P.arms[0].rotation.x-=Math.max(0,Math.sin(lt*4.2))*.1*on*amt};
+// sobbing: short shudders of shoulders and head
+const sob=(P,t,amt=1)=>{const s=Math.pow(Math.max(0,Math.sin(t*7.5)),3)*amt;P.torso.rotation.x+=.06*s+.04*amt;P.head.rotation.x+=.05*s;P.arms.forEach((a,i)=>a.rotation.z+=(i?1:-1)*.04*s);P.b.position.y-=.02*s*P.k};
 const kneel=(P,t)=>{resetPose(P);P.b.position.y=-.92*P.k;P.legs[0].rotation.x=-1.45;P.shins[0].rotation.x=1.45;P.legs[1].rotation.x=.1;P.shins[1].rotation.x=1.5;P.b.rotation.x=.1;
-  P.arms[0].rotation.x=-.25+Math.sin(t*3)*.02;P.arms[1].rotation.x=-.35;P.fores[0].rotation.x=-.4;P.fores[1].rotation.x=-.5;P.head.rotation.x=.18};
-const sit=P=>{resetPose(P);P.legs.forEach(l=>l.rotation.x=-1.5);P.shins.forEach(s=>s.rotation.x=1.35);P.arms.forEach(a=>{a.rotation.x=-.9});P.fores.forEach(f=>f.rotation.x=-.7);P.arms[0].rotation.z=.12;P.arms[1].rotation.z=-.12};
+  P.arms[0].rotation.x=-.25+Math.sin(t*3)*.02;P.arms[1].rotation.x=-.35;P.fores[0].rotation.x=-.4;P.fores[1].rotation.x=-.5;P.head.rotation.x=.18;P.torso.rotation.x=.12+Math.sin(t*1.9+P.seed)*.02;secondary(P,t)};
+const sit=P=>{resetPose(P);P.legs.forEach(l=>l.rotation.x=-1.5);P.shins.forEach(s=>s.rotation.x=1.35);P.arms.forEach(a=>{a.rotation.x=-.9});P.fores.forEach(f=>f.rotation.x=-.7);P.arms[0].rotation.z=.12;P.arms[1].rotation.z=-.12;P.torso.rotation.x=-.05};
 
 const SK=0xf1c49c;
 const ALEXO={skin:SK,top:0x3b4f6b,inner:0xe4ded2,belt:0x2a1d14,pants:0x2b2f38,shoe:0x1d1b19,cuff:0x2e3e55,collar:0x34465f,scarf:0xb3262d,hair:0x3a2618,seed:1.1};
@@ -480,7 +523,7 @@ const openingScene=(t,fin,T_)=>{sceneBase();nightCity(t);const P=ghost;P.g.visib
     pose(P,t,'idle');P.setHood(1);
     if(t<tc+.15){const k=ease(seg(t,0,tc));look(lv(V(-4.1,8.2,9.5),V(-3.9,7.6,12.5),k),V(2.5,3.6,40));cam.fov=46;fx.fadeIn=1-seg(t,0,1.2)}
     else{ // front close-up of the hooded face lit by the fire
-      P.face(t>6.2?'sad':'tired',T_,{old:1,tear:t>6.0,line:1});const k=ease(seg(t,tc,7.4));faceCam(P,lerp(7.2,5.8,k),-.8,.05,-.45);cam.fov=40;
+      P.face(t>6.2?'sad':'tired',T_,{old:1,tear:t>6.0,line:1});talk(P,T_,1,.5);const k=ease(seg(t,tc,7.4));faceCam(P,lerp(7.2,5.8,k),-.8,.05,-.45);cam.fov=40;
       lightFace(P,0xff9a50,7+Math.sin(t*23)*1.5,4,-1.2,.4);keyL.color.set(0xffb070);keyL.intensity=Math.sin(t*10)>0?.9:.4;keyL.position.copy(facePos(P).add(V(1.5,0,3)))}
     if(t<tc+.15)P.face('neutral',T_,{old:1})}
   cam.updateProjectionMatrix();fx.flash=flashAt(t,tc);fx.drops=0};
@@ -493,15 +536,21 @@ const kitchenLight=()=>{kitchen.visible=true;sky.visible=false;kWin.sun.intensit
 const kitchenScene=(t,d,T_)=>{sceneBase();kitchenLight();motes.rotation.y=t*.03;motes.position.y=Math.sin(t*.3)*.3;
   steam.forEach((s,i)=>{const k=(t*.4+i/6)%1;s.position.set(3+Math.sin(i+t)*.2,3.9+k*3,-3.5);s.scale.setScalar(.4+k*1.2);s.material.opacity=.25*(1-k)});
   anna.g.visible=alex.g.visible=true;alex.setHair(ALEXO.hair);
-  anna.g.position.set(KX-1.45,0,3);anna.g.rotation.y=.9;alex.g.position.set(KX+1.6,0,3.2);alex.g.rotation.y=-.95;pose(anna,t,'idle');pose(alex,t,'idle');
-  const give=ease(seg(t,.2,1.1)),take=ease(seg(t,1.3,2.0)),pull=ease(seg(t,2.2,3.0));
-  anna.arms[1].rotation.x=-1.25*give*(1-pull*.85);anna.fores[1].rotation.x=-.35*give-(.2);
-  alex.arms[0].rotation.x=-1.1*take*(1-pull*.3);alex.fores[0].rotation.x=-.3-1.0*pull;alex.arms[0].rotation.z=.15*pull;
-  if(t<1.9)holdWatch(anna,'R');else holdWatch(alex,'L');miniWatch.userData.l.intensity=2.5;miniWatch.userData.glint.material.opacity=.35+.3*Math.sin(t*5);
-  anna.face(t<2.6?'happy':'smile',T_,{line:3});alex.face(t<1.2?'neutral':t<2.4?'happy':'love',T_);anna.head.rotation.y=.12;
+  anna.g.position.set(KX-1.45,0,3);anna.g.rotation.y=.68;alex.g.position.set(KX+1.6,0,3.2);alex.g.rotation.y=-.95;pose(anna,t,'idle');pose(alex,t+3,'idle');
+  // the hand-over: Anna leans in and offers the watch, Alex takes it, looks at it, then at her
+  const give=ease(seg(t,.15,.95)),take=ease(seg(t,.75,1.35)),pass=t>=1.5,back=ease(seg(t,1.55,2.2)),hold=ease(seg(t,1.5,2.3));
+  const M=V(KX+.05,3.75,4.15);alex.g.updateMatrixWorld(true);const chest=alex.g.localToWorld(V(.8,lerp(3.2,2.75,seg(t,2.6,3.2)),1.0));const watchAt=pass?M.clone().lerp(chest,hold):M;
+  anna.torso.rotation.x+=.12*give*(1-back);anna.torso.rotation.y+=.1*give*(1-back);alex.torso.rotation.x+=.06*take+.05*hold;
+  headTo(anna,t<1.6?watchAt.clone().lerp(facePos(alex),give*.5+.5*back):facePos(alex),.5);
+  headTo(alex,t<.6||t>2.75?facePos(anna):watchAt,ease(seg(t,0,.4))*(t>2.75?.4:.6));
+  reach(anna,0,M.clone().add(V(-.18,0,0)),give*(1-back));
+  reach(alex,1,watchAt.clone().add(V(.16,.04,0)),take);if(t>2.9)alex.torso.rotation.x+=.04*Math.sin((t-2.9)*2);
+  talk(anna,T_,3,1.2);
+  if(pass)holdWatch(alex,'R');else holdWatch(anna,'L');miniWatch.userData.l.intensity=t<2.5?1.6:.6;miniWatch.userData.glint.material.opacity=.3+.2*Math.sin(t*5);
+  anna.face(t<2.6?'happy':'smile',T_,{line:3});alex.face(t<.9?'neutral':t<1.6?'shock':t<2.8?'happy':'love',T_);
   if(t<2.5){const k=ease(seg(t,0,2.5));look(lv(V(KX+.2,5.6,17.5),V(KX+.1,5.4,15.2),k),V(KX+.1,4.2,3.1));cam.fov=42}
   else{ // over Alex's shoulder onto Anna speaking
-    const k=ease(seg(t,2.5,d));const f=facePos(anna);look(lv(V(KX+4.4,6.3,6.9),V(KX+4.0,6.1,6.3),k),f.clone().add(V(.2,-.25,0)));cam.fov=40}
+    const k=ease(seg(t,2.5,d));const f=facePos(anna);look(lv(V(KX+4.9,6.9,8.4),V(KX+4.4,6.7,7.8),k),f.clone().add(V(.35,-.3,0)));cam.fov=38}
   cam.updateProjectionMatrix()};
 // 3) watch close-up (engraving faces the camera)
 const watchScene=(t,{rainy=false,open=1}={})=>{sceneBase();watchSet.visible=true;sky.visible=false;
@@ -518,6 +567,7 @@ const wreckScene=(t,d,T_)=>{sceneBase();nightCity(t+20);
   drawSmoke(t,-2,V(7,2,45),1.1);addBurst(-1,V(6,4,45),V(0,1,0),0xff8a3a,60,3,1,40,1);
   const P=alex;P.g.visible=true;P.setHair(ALEXO.hair);P.g.position.set(-6,0,41.6);P.g.rotation.y=-1.83;kneel(P,t);
   P.face(t<1.9?'cry':t<2.2?'sad':'determined',T_,{tear:1,line:5});
+  {const u=ease(seg(t,1.9,2.6));sob(P,t,1-u);P.head.rotation.x+=-.12*(1-u)-.22*u;P.arms.forEach(a=>a.rotation.x-=.2*(1-u)+.35*u);P.fores.forEach(f=>f.rotation.x-=.9*u);P.torso.rotation.x-=.08*u;talk(P,T_,5,1.3)}
   lightFace(P,0xffb070,5+Math.sin(t*23)*1,4.5,-1,1.4);rimL.position.set(-3,6,42.5);rimL.color.set(0xff8a3a);rimL.intensity=5+Math.sin(t*19);
   if(t<1.9){const k=ease(seg(t,0,1.9));look(lv(V(-19,5.6,37.8),V(-17,5.2,38.4),k),V(-1,3.3,43));cam.fov=40;fx.drops=0}
   else{const k=ease(seg(t,1.9,d));faceCam(P,lerp(6.6,5.4,k),-.9,.1,-.45);cam.fov=40;fx.drops=1}
@@ -535,7 +585,7 @@ const labScene=(t,d,T_)=>{sceneBase();labLight();
     for(let i=0;i<20;i++)addBurst(i*.1,tip,V(0,.8,0),i%2?0xbfe6ff:0xffd890,55,7,14,.7,2.2);
     flashL.position.copy(tip);flashL.intensity=1.6+Math.sin(t*90)*.7;flashL.color.set(0xbfe4ff);
     const k=ease(seg(t,0,2));look(lv(V(LX+4.6,5.0,9.4),V(LX+4.0,4.8,8.2),k),V(LX+2.9,3.4,.2));cam.fov=46}
-  else{P.g.position.set(LX+3,0,7);P.g.rotation.y=-2.94;pose(P,t,'idle');P.face(on?'shock':'neutral',T_);if(on){P.arms.forEach(a=>a.rotation.x=-.45);P.head.rotation.x=-.18}
+  else{P.g.position.set(LX+3,0,7);P.g.rotation.y=-2.94;pose(P,t,'idle');P.face(on?'shock':'neutral',T_);if(on){P.b.position.z=-.35*on*P.k;P.torso.rotation.x-=.12*on;P.head.rotation.x=-.12;P.arms[1].rotation.x=-.35;const f=facePos(P),fw=fwdOf(P),lt=V(fw.z,0,-fw.x);reach(P,0,f.clone().add(fw.multiplyScalar(1.15)).add(lt.multiplyScalar(-.95)).add(V(0,-.7,0)),on*.9)}
     if(t<3.3){const k=ease(seg(t,2.0,3.3));look(lv(V(LX+7.5,8.6,21),V(LX+7,8.4,19.5),k),V(LX+.5,8.4,-6));cam.fov=50}
     else{const k=ease(seg(t,3.3,d));faceCam(P,lerp(7.6,6.6,k),.6,-.9,-.7);cam.fov=42;lightFace(P,0x9fd8ff,2.6+Math.sin(t*25)*.8,4,.4,.8)}
     rimL.position.set(LX+1,9,-3);rimL.intensity=.25+on*.25;rimL.color.set(0x7fc4ff);
@@ -558,7 +608,7 @@ const attemptsScene=(t,d,T_)=>{sceneBase();const sg=d/5,i=Math.min(4,Math.floor(
     look(V(-3.0,7.2,22.6),V(lerp(.5,3.5,k),4.2,lerp(32,38,k)));cam.fov=46}
   if(i===3){P.g.position.set(.6,0,32.2);P.g.rotation.y=-2.58;pose(P,lt,'idle');P.arms.forEach((a,k)=>{a.rotation.x=-2.9;a.rotation.z=(k?-1:1)*.25});P.fores.forEach(f=>f.rotation.x=-.3);P.face(lt<tc?'scared':'cry',T_,{old:1,tear:lt>tc});
     faceCam(P,lerp(7.6,6.6,seg(lt,0,sg)),.1,-.3,-.9);cam.fov=44;lightFace(P,0xffc890,5,4,-1,1)}
-  if(i===4){const k=seg(lt,.1,1.2);P.g.position.set(lerp(2.4,.4,k),0,lerp(35,31.4,k));P.g.rotation.y=-2.58;if(lt<1.2)pose(P,lt,'run');else{kneel(P,lt);P.arms.forEach(a=>a.rotation.x=-.3)}P.face(lt<tc?'determined':'cry',T_,{old:1,tear:lt>tc});
+  if(i===4){const k=seg(lt,.1,1.2);P.g.position.set(lerp(2.4,.4,k),0,lerp(35,31.4,k));P.g.rotation.y=-2.58;if(lt<1.2)pose(P,lt,'run');else{kneel(P,lt);P.arms.forEach(a=>a.rotation.x=-.3);if(lt>tc)sob(P,lt,1)}P.face(lt<tc?'determined':'cry',T_,{old:1,tear:lt>tc});
     look(V(-3.2,4.0,25.4),V(lerp(1.6,1.0,k),3.9,lerp(37,34,k)));cam.fov=46}
   lightFace(P,0xffb070,6,4.5,1,1);
   cam.updateProjectionMatrix();
@@ -566,13 +616,13 @@ const attemptsScene=(t,d,T_)=>{sceneBase();const sg=d/5,i=Math.min(4,Math.floor(
 // 7) years later — old Alex in the lab
 const oldScene=(t,d,T_)=>{sceneBase();labLight();hemi.intensity=.35;labO.work.forEach(l=>l.intensity=2.5);labO.bulbL.intensity=.8+(Math.sin(t*31)>.7?.6:0);
   portalMat.uniforms.cA.value.set(.2,.55,1);portalMat.uniforms.cR.value.set(.7,.9,1);portalMat.uniforms.open.value=.55+.05*Math.sin(t*3);portalMat.uniforms.t.value=t;labO.ringL.intensity=.6+Math.sin(t*14)*.1;labO.inner.material.color.set(0x9fdcff);labO.spinner.rotation.z=t*1.2;labO.spinner.children.forEach(s=>s.material.opacity=.4);
-  const P=alex;P.g.visible=true;P.setHair(0x9a948e);P.g.position.set(LX+1.5,0,7);P.g.rotation.y=.12;pose(P,t,'idle');P.b.rotation.x=.06;P.face(t<.25?'tired':'tired',T_,{old:1,line:8});
+  const P=alex;P.g.visible=true;P.setHair(0x9a948e);P.g.position.set(LX+1.5,0,7);P.g.rotation.y=.12;pose(P,t,'idle');P.b.rotation.x=.06;P.face(t<.25?'tired':'tired',T_,{old:1,line:8});talk(P,T_,8,1.1);
   drawArcs(t,V(LX,10.5,-7.6),7.2,.3+.3*Math.sin(t*9),0xbfe6ff);lightFace(P,0xffd2a8,7,4,1.4,1.3);rimL.position.set(LX+1.5,9,3);rimL.intensity=5;rimL.color.set(0x7fc4ff);
   const k=ease(seg(t,0,d));faceCam(P,lerp(8.4,6.8,k),1.2,.05,-.9);cam.fov=42;cam.updateProjectionMatrix();bloom.strength=.9};
 // 8) attempt 21 — he hides by the alley wall
 const HPOS=V(-3.6,0,28.6);
-const hideScene=(t,d,T_)=>{sceneBase();nightCity(t+33);const P=alex;P.g.visible=true;P.setHair(0x9a948e);P.g.position.copy(HPOS);P.g.rotation.y=.2;pose(P,t,'idle');P.arms[0].rotation.x=-.6;P.fores[0].rotation.x=-.9;
-  P.face(t<1.7?'scared':'determined',T_,{old:1});P.head.rotation.y=.25;
+const hideScene=(t,d,T_)=>{sceneBase();nightCity(t+33);const P=alex;P.g.visible=true;P.setHair(0x9a948e);P.g.position.copy(HPOS);P.g.rotation.y=.2;pose(P,t,'idle',1,2.6);P.arms[0].rotation.x=-.6;P.fores[0].rotation.x=-.9;
+  P.face(t<1.7?'scared':'determined',T_,{old:1});P.head.rotation.y+=.25+Math.sin(t*2.1)*.12*(t<1.7?1:0);
   streetPortal.visible=t<.8;streetPortal.material.uniforms.open.value=1-seg(t,.3,.8);streetPortal.material.uniforms.t.value=t;streetPortal.position.set(-6.5,6,26);streetPortal.lookAt(-6.5,6,40);
   carA.g.visible=carB.g.visible=true;carA.lights(true);carB.lights(true);carB.driver.g.visible=false;const vA=26,vB=30;const tc=d+2.4;
   carA.drive(-1.5-vA*(tc-t),0,1,vA,t);carA.g.position.z=42;carB.drive(13.5+vB*(tc-t),0,-1,vB,t);carB.g.position.z=35.5;
@@ -591,6 +641,7 @@ const windshieldScene=(t,d,T_)=>{sceneBase();nightCity(t+36);
 // 10) reaction — "It was always me."
 const reactScene=(t,d,T_)=>{sceneBase();nightCity(t+40);const P=alex;P.g.visible=true;P.setHair(0x9a948e);P.g.position.copy(HPOS);P.g.rotation.y=.2;pose(P,t,'idle');
   P.face(t<.15?'shock':t<1.9?'shock':'cry',T_,{old:1,tear:t>.6,line:9});lightFace(P,0xffcfa8,6,4,1,1.2);
+  {const w=ease(seg(t,.25,1.0));const f=facePos(P),fw=fwdOf(P),lt=V(fw.z,0,-fw.x);P.torso.rotation.x+=.1*w;reach(P,0,f.clone().add(lt.clone().multiplyScalar(-.85)).add(fw.clone().multiplyScalar(.45)).add(V(0,.05,0)),w*.95,V(-1,-.2,-.2));reach(P,1,f.clone().add(lt.clone().multiplyScalar(.85)).add(fw.clone().multiplyScalar(.45)).add(V(0,.05,0)),w*.95,V(1,-.2,-.2));if(t>1.9)sob(P,t,seg(t,1.9,2.3));talk(P,T_,9,.6)}
   const k=ease(seg(t,0,d));faceCam(P,lerp(6.4,5.2,k),.9,.05,-.35);cam.fov=40;cam.updateProjectionMatrix();fx.drops=1;grade.uniforms.sat.value=.65};
 // 11) the dial — he picks the last morning instead
 const drawScreen=(warm,txt,sub)=>{const g=labO.sc.getContext('2d');g.fillStyle='#04070c';g.fillRect(0,0,384,512);const col=warm?'#ffc070':'#7fc4ff';g.strokeStyle=col;g.lineWidth=6;g.strokeRect(12,12,360,488);g.fillStyle=col;g.shadowColor=col;g.shadowBlur=18;g.textAlign='center';
@@ -608,24 +659,28 @@ const dialScene=(t,d,T_)=>{sceneBase();labLight();hemi.intensity=.35;labO.work.f
 // 12) the last morning — he hugs her
 const hugScene=(t,d,T_)=>{sceneBase();kitchenLight();grade.uniforms.warm.value=.62;
   anna.g.visible=alex.g.visible=true;alex.setHair(0xd8d4d0);const h=ease(seg(t,.35,1.3));
-  anna.g.position.set(lerp(KX-2.1,KX-1.05,h),0,3);anna.g.rotation.y=Math.PI/2;alex.g.position.set(lerp(KX+2.2,KX+1.1,h),0,3);alex.g.rotation.y=-Math.PI/2;pose(anna,t,'idle');pose(alex,t,'idle');
-  [anna,alex].forEach(P=>{P.arms.forEach((a,i)=>{a.rotation.x=-1.35*h;a.rotation.z=(i?-1:1)*.55*h});P.fores.forEach(f=>f.rotation.x=-1.0*h)});alex.head.rotation.x=.12*h;
+  anna.g.position.set(lerp(KX-2.3,KX-.74,h),0,3);anna.g.rotation.y=Math.PI/2;alex.g.position.set(lerp(KX+2.4,KX+.74,h),0,3);alex.g.rotation.y=-Math.PI/2;pose(anna,t,t<1.0?'walk':'idle',.5*(1-h));pose(alex,t+2,t<1.0?'walk':'idle',.5*(1-h));
+  const sway=Math.sin(t*1.4)*.035*h;[anna,alex].forEach((P,j)=>{P.b.rotation.z+=sway*(j?-1:1);P.torso.rotation.x+=.08*h});
+  anna.g.updateMatrixWorld(true);alex.g.updateMatrixWorld(true);
+  reach(anna,0,alex.g.localToWorld(V(.7,3.5,-.75)),h,V(-1,-.3,0));reach(anna,1,alex.g.localToWorld(V(-.7,3.3,-.75)),h,V(1,-.3,0));
+  reach(alex,0,anna.g.localToWorld(V(.6,4.15,-.7)),h,V(-1,.1,0));reach(alex,1,anna.g.localToWorld(V(-.6,3.9,-.7)),h,V(1,.1,0));
+  anna.head.rotation.y=-.75*h;anna.head.rotation.z=.08*h;alex.head.rotation.y=.9*h;alex.head.rotation.x=.08*h;if(t>1.6)sob(alex,t,.5);
   anna.face(t<1.0?'shock':'closed',T_);alex.face(t<1.2?'sad':'closed',T_,{old:1,tear:1});
-  const k=ease(seg(t,0,d));look(lv(V(KX-4.6,6.0,11.5),V(KX-4.0,5.9,10.0),k),V(KX+.6,5.0,3));cam.fov=42;lightFace(alex,0xffd0a0,6,4,1.2,1);cam.updateProjectionMatrix()};
+  const k=ease(seg(t,0,d));look(lv(V(KX-.6,6.0,12.8),V(KX-.3,5.8,11.0),k),V(KX+.1,4.7,3));cam.fov=42;lightFace(alex,0xffd0a0,6,4,1.2,1);cam.updateProjectionMatrix()};
 // 13) the door — "Don't be late."
 const doorScene=(t,d,T_)=>{sceneBase();kitchen.visible=true;sky.visible=false;kWin.sun.intensity=1.6;kWin.lamp.intensity=1.5;kWin.fill.intensity=.8;hemi.intensity=.7;moon.intensity=0;kWin.m.color.set(0xfff0c8).multiplyScalar(2);kWin.rays.visible=true;motes.visible=true;
   steam.forEach(s=>s.material.opacity=0);grade.uniforms.warm.value=.45;r.toneMappingExposure=1.05;
   anna.g.visible=alex.g.visible=true;alex.setHair(0xd8d4d0);
   const dk=ease(seg(t,.1,.8)),leave=seg(t,2.35,3.4);kWin.door.rotation.y=lerp(0,-1.6,dk);
   anna.g.position.set(lerp(KX-11.5,KX-17.2,leave),0,4);anna.g.rotation.y=leave>0?-Math.PI/2:1.2;pose(anna,t,leave>0?'walk':'idle');
-  if(leave===0){anna.arms[1].rotation.z=-2.5+Math.sin(t*9)*.25;anna.fores[1].rotation.z=-.2}anna.face('smile',T_,{line:11});
-  alex.g.position.set(KX+1.5,0,6.5);alex.g.rotation.y=-1.45;pose(alex,t,'idle');alex.face(t<2.6?'sad':'closed',T_,{old:1,tear:1});
+  if(leave===0){anna.g.updateMatrixWorld(true);reach(anna,1,anna.g.localToWorld(V(1.85+Math.sin(t*8)*.4,5.55,.7)),ease(seg(t,.4,.9)),V(1,-1,0));headTo(anna,facePos(alex),.6);talk(anna,T_,11,1.2)}anna.face('smile',T_,{line:11});
+  alex.g.position.set(KX+1.5,0,6.5);alex.g.rotation.y=-1.45;pose(alex,t,'idle');alex.face(t<2.6?'sad':'closed',T_,{old:1,tear:1});{const w=ease(seg(t,1.6,2.4))*(1-ease(seg(t,3.0,3.5)));alex.arms[1].rotation.x-=.55*w;alex.fores[1].rotation.x-=.3*w;alex.torso.rotation.x+=.05*w}if(t>2.5)sob(alex,t,.6);
   if(t<2.5){const k=ease(seg(t,0,2.5));look(lv(V(KX+6.2,6.4,9.6),V(KX+5.6,6.3,9.0),k),V(KX-9.5,4.6,4.4));cam.fov=40}
   else{const k=ease(seg(t,2.5,d));faceCam(alex,lerp(6.6,5.6,k),1,.05,-.4);cam.fov=40;lightFace(alex,0xffd0a0,6,4,1,1)}
   cam.updateProjectionMatrix()};
 // 14) final face under the hood
 const faceFinal=(t,d,T_)=>{sceneBase();nightCity(t+60);const P=ghost;P.g.visible=true;P.g.position.copy(GPOS);P.g.rotation.y=.3;pose(P,t,'idle');P.setHood(1);
-  P.face(t<1.25?'sad':'closed',T_,{old:1,tear:1,line:12});
+  P.face(t<1.25?'sad':'closed',T_,{old:1,tear:1,line:12});talk(P,T_,12,.5);sob(P,t,.35);
   fireL.position.set(4,3,40);fireL.intensity=3+Math.sin(t*20)*1;hazL.position.set(5,3,41);hazL.intensity=Math.sin(t*10)>0?2.2:0;lightFace(P,0xff9a50,10+Math.sin(t*23)*2,4,-1.2,.4);
   const k=ease(seg(t,0,d));faceCam(P,lerp(6.4,5.4,k),-.6,.05,-.35);cam.fov=40;cam.updateProjectionMatrix();fx.drops=1;grade.uniforms.sat.value=.75};
 const endScene=t=>{sceneBase();nightCity(t+70);look(V(-30,40,-10),V(0,0,40));fx.dim=.86;fx.end=t};
@@ -655,6 +710,7 @@ const overlay=(T_)=>{ctx.drawImage(r.domElement,0,0);
 
 window.renderAt=T_=>{let i=SC.findIndex(s=>T_>=s[0]&&T_<s[1]);if(i<0)i=SC.length-1;const s=SC[i];const t=T_-s[0];
   s[2](t,s[1]-s[0],T_);
+  cam.rotateX(nz(T_*.7,1)*.004);cam.rotateY(nz(T_*.6,2)*.004);
   if(shake){cam.position.x+=Math.sin(T_*61)*shake*.5;cam.position.y+=Math.sin(T_*47)*shake*.4;cam.rotation.z+=Math.sin(T_*33)*shake*.03}
   drawParticles(t);if(rain.visible)drawRain(T_);if(splash.visible)drawSplash(T_);
   grade.uniforms.t.value=T_;comp.render();overlay(T_);
@@ -672,7 +728,7 @@ window.tiles=(cfg)=>{const n=cfg.list.length,cols=cfg.cols,rows=Math.ceil(n/cols
   return tmp.toDataURL('image/jpeg',.9)};
 window.studio=(mode)=>{sceneBase();sky.visible=false;scene.background=new T.Color(0xd9dee6);hemi.intensity=1.6;moon.intensity=.6;kWin.sun.intensity=0;watch.light.intensity=0;flashL.intensity=0;r.toneMappingExposure=1.25;if(!window.STL){window.STL=new T.DirectionalLight(0xfff2e0,2.2);scene.add(STL,STL.target)}STL.visible=true;STL.position.set(mode.cam.x+8,mode.cam.y+12,mode.cam.z+10);STL.target.position.copy(mode.tg);bloom.strength=.2;grade.uniforms.grain.value=0;
   const ppl=mode.people;ppl.forEach(([P,x,ry,fn,y=0],i)=>{P.g.visible=true;P.g.position.set(x,y,0);P.g.rotation.y=ry;fn(P)});look(mode.cam,mode.tg);cam.fov=mode.fov||40;cam.updateProjectionMatrix();comp.render();ctx.drawImage(r.domElement,0,0);scene.background=null;grade.uniforms.grain.value=.04;STL.visible=false;return out.toDataURL('image/jpeg',.9)};
-window.DBG={carA,carB,fireL,hazL,alleyFill,moon,lamps,comp,bloom,overlay,out,r,labO,portalMat,keyL,rimL,faceL,hemi,grade,flashL};window.K={cam,alex,anna,ghost,alexB,pose,kneel,sit,resetPose,makePerson,ALEXO,ANNAO,V,T,carB,scene,EMO};
+window.DBG={carA,carB,fireL,hazL,alleyFill,moon,lamps,comp,bloom,overlay,out,r,labO,portalMat,keyL,rimL,faceL,hemi,grade,flashL};window.K={reach,headTo,cam,alex,anna,ghost,alexB,pose,kneel,sit,resetPose,makePerson,ALEXO,ANNAO,V,T,carB,scene,EMO};
 placeCity().then(()=>{window.READY=1}).catch(e=>{window.FAIL=String(e&&e.stack||e)});
 }
 </script>
