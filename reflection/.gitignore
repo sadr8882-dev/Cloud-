@@ -4,3 +4,5 @@ assets/hdri/
 assets/woman.glb
 render/
 *.blend1
+*.blend
+audio/mix.wav
