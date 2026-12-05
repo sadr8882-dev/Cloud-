@@ -374,12 +374,12 @@ const SceneStart: React.FC<SceneProps> = ({t}) => {
   const calK = sp(t, 24.7, 13);
   const gx = lin(t, 24.9, 27.2, 2100, 1300, Easing.out(Easing.quad));
   const walking = t < 27.2;
-  const pose = t > 29.0 ? cheer(t) : walking ? walk(t) : idle(t);
+  const pose = t > 28.3 ? cheer(t) : walking ? walk(t) : idle(t);
   const icons = [
-    {at: 27.0, icon: 'trophy', color: P.gold, x: 1080, y: 360},
-    {at: 27.6, icon: 'star', color: P.coral, x: 1300, y: 260},
-    {at: 28.2, icon: 'mic', color: P.teal, x: 1520, y: 360},
-    {at: 28.9, icon: 'flag', color: P.purple, x: 1640, y: 540},
+    {at: 26.9, icon: 'trophy', color: P.gold, x: 1080, y: 360},
+    {at: 27.4, icon: 'star', color: P.coral, x: 1300, y: 260},
+    {at: 27.9, icon: 'mic', color: P.teal, x: 1520, y: 360},
+    {at: 28.3, icon: 'flag', color: P.purple, x: 1640, y: 540},
   ];
   return (
     <>
@@ -408,7 +408,7 @@ const Lectern: React.FC<{x: number; color: string}> = ({x, color}) => (
   </g>
 );
 const SceneDebate: React.FC<SceneProps> = ({t}) => {
-  const guestTalk = Math.floor((t - 30) / 0.9) % 2 === 0;
+  const guestTalk = Math.floor((t - 30.4) / 0.9) % 2 === 0;
   return (
     <>
       <Room>
@@ -418,10 +418,10 @@ const SceneDebate: React.FC<SceneProps> = ({t}) => {
         <Person x={1360} y={760} s={1.2} look={F2} pose={!guestTalk ? talk(t, 1) : idle(t, 1)} face={-8} />
         <Lectern x={560} color={C.cyan} />
         <Lectern x={1360} color={P.coral} />
-        {[30.1, 31.9, 33.7].map((a) => (
+        {[30.5, 32.3].map((a) => (
           <Bubble key={a} x={780} y={280} k={t >= a && t < a + 0.9 ? sp(t, a, 10) : 0} icon="bolt" />
         ))}
-        {[31.0, 32.8, 34.6].map((a) => (
+        {[31.4, 33.2].map((a) => (
           <Bubble key={a} x={1140} y={280} k={t >= a && t < a + 0.9 ? sp(t, a, 10) : 0} icon="chat" flip />
         ))}
         {/* audience */}
@@ -433,8 +433,8 @@ const SceneDebate: React.FC<SceneProps> = ({t}) => {
           </g>
         ))}
         <Label x={560} y={180} k={sp(t, 31.7, 9)} text="МЕНТОР" bg={P.gold} color={P.ink} size={44} />
-        <Badge x={330} y={330} k={sp(t, 34.3, 9)} icon="mic" color={P.teal} r={50} />
-        <Badge x={330} y={480} k={sp(t, 34.9, 9)} icon="chat" color={P.purple} r={50} />
+        <Badge x={330} y={330} k={sp(t, 33.4, 9)} icon="mic" color={P.teal} r={50} />
+        <Badge x={330} y={480} k={sp(t, 33.9, 9)} icon="chat" color={P.purple} r={50} />
       </Room>
       <Chip t={t} inT={29.8} text="Дебаты" />
     </>
@@ -445,7 +445,7 @@ const SceneDebate: React.FC<SceneProps> = ({t}) => {
 const SceneFriends: React.FC<SceneProps> = ({t}) => {
   const arrive = (from: number, to: number, a: number) => lin(t, a, a + 1.3, from, to, Easing.out(Easing.quad));
   const happy = t > 40.0;
-  const pf = (a: number, seed: number) => (happy ? cheer(t, seed) : t < a + 1.3 ? walk(t, seed) : t > 37.9 ? wave(t, seed) : idle(t, seed));
+  const pf = (a: number, seed: number) => (happy ? cheer(t, seed) : t < a + 1.3 ? walk(t, seed) : t > 38.3 ? wave(t, seed) : idle(t, seed));
   const bK = lin(t, 39.2, 39.8, 0, 1, Easing.out(Easing.back(1.4)));
   const dash = lin(t, 39.7, 40.5, 0, 1);
   return (
@@ -463,12 +463,12 @@ const SceneFriends: React.FC<SceneProps> = ({t}) => {
           pathLength={1}
           style={{strokeDasharray: `${dash} 1`}}
         />
-        <Person x={arrive(-300, 260, 36.9)} y={830} look={F3} pose={pf(36.9, 3)} s={0.95} />
-        <Person x={arrive(-200, 480, 36.3)} y={830} look={F1} pose={pf(36.3, 1)} s={0.95} />
+        <Person x={arrive(-300, 260, 37.25)} y={830} look={F3} pose={pf(37.25, 3)} s={0.95} />
+        <Person x={arrive(-200, 480, 36.75)} y={830} look={F1} pose={pf(36.75, 1)} s={0.95} />
         <Person x={700} y={830} look={GUEST} pose={happy ? cheer(t) : idle(t)} />
-        <Person x={arrive(2200, 920, 36.6)} y={830} look={F2} pose={pf(36.6, 2)} s={0.95} face={-6} />
+        <Person x={arrive(2200, 920, 37.0)} y={830} look={F2} pose={pf(37.0, 2)} s={0.95} face={-6} />
         {[0, 1, 2].map((i) => (
-          <g key={i} transform={`translate(${380 + i * 240},${420 - (t - 38) * 30}) scale(${sp(t, 38.0 + i * 0.15, 9)})`} opacity={lin(t, 38.8, 39.4, 1, 0)}>
+          <g key={i} transform={`translate(${380 + i * 240},${420 - (t - 38.3) * 30}) scale(${sp(t, 38.3 + i * 0.15, 9)})`} opacity={lin(t, 39.0, 39.5, 1, 0)}>
             <foreignObject x={-30} y={-30} width={60} height={60}>
               <Icon name="heart" size={60} color={P.coral} />
             </foreignObject>
@@ -518,14 +518,14 @@ const SceneChildhood: React.FC<SceneProps> = ({t}) => {
         {/* trophy shelf */}
         <rect x={1460} y={560} width={400} height={20} rx={6} fill="#9C6B4E" />
         <rect x={1460} y={380} width={400} height={20} rx={6} fill="#9C6B4E" />
-        <Trophy x={1560} y={380} k={sp(t, 52.6, 9)} />
-        <Trophy x={1760} y={380} k={sp(t, 53.6, 9)} />
-        <Trophy x={1660} y={560} k={sp(t, 54.6, 9)} />
+        <Trophy x={1560} y={380} k={sp(t, 50.8, 9)} />
+        <Trophy x={1760} y={380} k={sp(t, 51.3, 9)} />
+        <Trophy x={1660} y={560} k={sp(t, 51.8, 9)} />
         {/* stars on the left */}
         {[0, 1, 2].map((i) => (
-          <Badge key={i} x={220 + (i % 2) * 150} y={330 + i * 150} k={sp(t, 52.6 + i, 9)} icon="star" color={P.gold} r={46} />
+          <Badge key={i} x={220 + (i % 2) * 150} y={330 + i * 150} k={sp(t, 50.6 + i * 0.4, 9)} icon="star" color={P.gold} r={46} />
         ))}
-        <Confetti t={t} t0={55.1} />
+        <Confetti t={t} t0={51.0} />
       </Sky>
       <Chip t={t} inT={46.0} text="С детства" />
     </>
@@ -632,7 +632,7 @@ const Bus: React.FC<{x: number; t: number}> = ({x, t}) => (
   </g>
 );
 const SceneTrip: React.FC<SceneProps> = ({t}) => {
-  const bx = lin(t, 72.7, 76.4, -400, 760, Easing.out(Easing.cubic));
+  const bx = lin(t, 74.8, 77.4, -400, 760, Easing.out(Easing.cubic));
   const pinY = lin(t, 79.3, 79.8, -100, 190, Easing.out(Easing.bounce));
   return (
     <>
@@ -654,8 +654,8 @@ const SceneTrip: React.FC<SceneProps> = ({t}) => {
         {new Array(12).fill(0).map((_, i) => (
           <rect key={i} x={((i * 200 - t * 220) % 2400) + 2400 * (i * 200 - t * 220 < 0 ? 1 : 0) - 200} y={898} width={100} height={12} rx={6} fill="white" opacity={0.8} />
         ))}
-        <Building x={1580} y={830} k={lin(t, 77.5, 78.1, 0, 1, Easing.out(Easing.back(1.4)))} sign="Келажак маркази" />
-        <Bus x={bx} t={t < 76.4 ? t : 76.4} />
+        <Building x={1580} y={830} k={lin(t, 77.7, 78.3, 0, 1, Easing.out(Easing.back(1.4)))} sign="Келажак маркази" />
+        <Bus x={bx} t={t < 77.4 ? t : 77.4} />
         {t >= 79.3 && (
           <g transform={`translate(1580,${pinY})`}>
             <path d="M0,60 C-50,0 -60,-30 -60,-60 A60,60 0 0 1 60,-60 C60,-30 50,0 0,60Z" fill={P.coral} stroke="white" strokeWidth={6} />
@@ -664,7 +664,7 @@ const SceneTrip: React.FC<SceneProps> = ({t}) => {
         )}
         <Label x={1230} y={170} k={sp(t, 79.6, 10)} text="Ташкент" bg={P.ink} size={46} />
       </Sky>
-      <Chip t={t} inT={72.6} text="Поездка в Ташкент" />
+      <Chip t={t} inT={74.6} text="Поездка в Ташкент" />
     </>
   );
 };
@@ -680,18 +680,18 @@ const SceneMinisters: React.FC<SceneProps> = ({t}) => (
       <rect x={870} y={110} width={10} height={260} fill="#8A8F99" />
       <Person x={430} y={830} look={F1} pose={idle(t, 1)} s={0.9} />
       <Person x={640} y={830} look={GUEST} pose={t > 80.6 && t < 82 ? wave(t) : talk(t)} face={8} />
-      <Person x={1250} y={830} look={MIN1} pose={t > 81.6 ? talk(t, 2) : idle(t, 2)} face={-8} />
+      <Person x={1250} y={830} look={MIN1} pose={t > 81.8 ? talk(t, 2) : idle(t, 2)} face={-8} />
       <Person x={1520} y={830} look={MIN2} pose={t > 82.9 ? talk(t, 3) : idle(t, 3)} face={-8} />
       {/* table */}
       <rect x={760} y={640} width={400} height={30} rx={8} fill="#8B5E3C" />
       <rect x={790} y={670} width={20} height={160} fill="#6E4A2F" />
       <rect x={1110} y={670} width={20} height={160} fill="#6E4A2F" />
-      <Badge x={1250} y={330} k={sp(t, 81.6, 8)} icon="laptop" color={C.cyan} r={62} />
+      <Badge x={1250} y={330} k={sp(t, 81.8, 8)} icon="laptop" color={C.cyan} r={62} />
       <Badge x={1520} y={330} k={sp(t, 82.9, 8)} icon="cap" color={P.purple} r={62} />
-      <Label x={1250} y={190} k={sp(t, 81.8, 10)} text="IT" bg={C.cyan} size={40} />
+      <Label x={1250} y={190} k={sp(t, 82.0, 10)} text="IT" bg={C.cyan} size={40} />
       <Label x={1520} y={190} k={sp(t, 83.1, 10)} text="Образование" bg={P.purple} size={36} />
     </Room>
-    <Chip t={t} inT={80.2} text="Встреча с министрами" />
+    <Chip t={t} inT={81.4} text="Встреча с министрами" />
   </>
 );
 
@@ -701,12 +701,12 @@ const SceneTasks: React.FC<SceneProps> = ({t}) => {
   return (
     <>
       <Room>
-        <g transform={`translate(600,520) scale(${sp(t, 84.7, 12)})`}>
+        <g transform={`translate(600,520) scale(${sp(t, 85.7, 12)})`}>
           <rect x={-260} y={-300} width={520} height={600} rx={30} fill="#B98A5E" />
           <rect x={-225} y={-260} width={450} height={530} rx={14} fill="white" />
           <rect x={-90} y={-320} width={180} height={60} rx={20} fill="#8A8F99" />
           {[0, 1, 2].map((i) => {
-            const ck = sp(t, 86.0 + i * 1.0, 9);
+            const ck = sp(t, 86.3 + i * 0.8, 9);
             return (
               <g key={i} transform={`translate(0,${-150 + i * 150})`}>
                 <rect x={-190} y={-45} width={90} height={90} rx={16} fill="none" stroke={P.ink} strokeWidth={7} />
@@ -725,7 +725,7 @@ const SceneTasks: React.FC<SceneProps> = ({t}) => {
         <Person x={1400} y={830} look={GUEST} pose={done ? cheer(t) : idle(t)} />
         <Person x={1650} y={830} look={F3} pose={done ? cheer(t, 4) : idle(t, 4)} s={0.9} face={-6} />
         {!done && (
-          <g transform={`translate(1400,330) scale(${sp(t, 85.0, 10)})`}>
+          <g transform={`translate(1400,330) scale(${sp(t, 85.9, 10)})`}>
             <text textAnchor="middle" fontSize={120} fontWeight={900} fill={P.ink} fontFamily="Inter">
               ?
             </text>
@@ -733,7 +733,7 @@ const SceneTasks: React.FC<SceneProps> = ({t}) => {
         )}
         <Confetti t={t} t0={88.3} x={950} w={950} />
       </Room>
-      <Chip t={t} inT={84.6} text="Сложные задания" />
+      <Chip t={t} inT={85.6} text="Сложные задания" />
     </>
   );
 };
@@ -746,31 +746,31 @@ const s = (at: number, src: string, vol = 0.45): Sfx => ({at, src, vol});
 export const SCENES: SceneDef[] = [
   {
     inT: 24.6,
-    outT: 29.8,
+    outT: 28.7,
     Comp: SceneStart,
-    sfx: [s(24.7, 'sfx_bubble.mp3'), s(24.9, 'sfx_flip.mp3', 0.5), s(26.4, 'sfx_bubble.mp3'), s(27.0, 'pop.mp3', 0.5), s(27.6, 'pop.mp3', 0.5), s(28.2, 'pop.mp3', 0.5), s(28.9, 'pop.mp3', 0.5), s(29.0, 'sfx_ding.mp3', 0.35)],
+    sfx: [s(24.9, 'sfx_flip.mp3', 0.5), s(26.4, 'sfx_bubble.mp3'), s(26.9, 'pop.mp3', 0.5), s(27.4, 'pop.mp3', 0.5), s(27.9, 'pop.mp3', 0.5), s(28.3, 'pop.mp3', 0.5)],
   },
   {
-    inT: 29.8,
-    outT: 36.1,
+    inT: 30.3,
+    outT: 34.6,
     Comp: SceneDebate,
-    sfx: [s(30.1, 'sfx_bubble.mp3'), s(31.0, 'sfx_bubble.mp3'), s(31.7, 'sfx_ding.mp3', 0.45), s(31.9, 'sfx_bubble.mp3'), s(32.8, 'sfx_bubble.mp3'), s(33.7, 'sfx_bubble.mp3'), s(34.3, 'pop.mp3', 0.5), s(34.9, 'pop.mp3', 0.5)],
+    sfx: [s(30.5, 'sfx_bubble.mp3'), s(31.4, 'sfx_bubble.mp3'), s(31.7, 'sfx_ding.mp3', 0.45), s(32.3, 'sfx_bubble.mp3'), s(33.2, 'sfx_bubble.mp3'), s(33.4, 'pop.mp3', 0.5), s(33.9, 'pop.mp3', 0.5)],
   },
   {
-    inT: 36.1,
+    inT: 36.6,
     outT: 40.9,
     Comp: SceneFriends,
-    sfx: [s(36.3, 'sfx_step.mp3', 0.35), s(36.9, 'sfx_step.mp3', 0.35), s(38.0, 'pop.mp3', 0.45), s(39.0, 'sfx_ding.mp3', 0.45), s(39.2, 'sfx_riser.mp3', 0.45), s(40.0, 'sfx_cheer.mp3', 0.3)],
+    sfx: [s(36.8, 'sfx_step.mp3', 0.35), s(37.3, 'sfx_step.mp3', 0.35), s(38.3, 'pop.mp3', 0.45), s(39.0, 'sfx_ding.mp3', 0.45), s(39.2, 'sfx_riser.mp3', 0.45), s(40.0, 'sfx_cheer.mp3', 0.3)],
   },
   {
     inT: 46.0,
-    outT: 57.6,
+    outT: 52.4,
     Comp: SceneChildhood,
-    sfx: [s(46.3, 'sfx_step.mp3', 0.35), s(47.7, 'sfx_boing.mp3', 0.5), s(50.0, 'sfx_ding.mp3', 0.5), s(52.6, 'pop.mp3', 0.5), s(53.6, 'pop.mp3', 0.5), s(54.6, 'pop.mp3', 0.5), s(55.1, 'sfx_cheer.mp3', 0.35)],
+    sfx: [s(46.3, 'sfx_step.mp3', 0.35), s(47.7, 'sfx_boing.mp3', 0.5), s(50.0, 'sfx_ding.mp3', 0.5), s(50.8, 'pop.mp3', 0.5), s(51.3, 'pop.mp3', 0.5), s(51.8, 'pop.mp3', 0.5), s(51.0, 'sfx_cheer.mp3', 0.3)],
   },
   {
     inT: 57.6,
-    outT: 63.4,
+    outT: 62.9,
     Comp: SceneStairs,
     sfx: [
       ...[0, 1, 2, 3, 4].map((i) => s(58.1 + i * 0.72, 'sfx_step.mp3', 0.4)),
@@ -785,22 +785,22 @@ export const SCENES: SceneDef[] = [
     sfx: [...[0, 1, 2, 3].map((i) => s(69.6 + i * 0.35, 'pop.mp3', 0.45)), ...[0, 1, 2, 3].map((i) => s(70.9 + i * 0.3, 'sfx_tick.mp3', 0.45))],
   },
   {
-    inT: 72.6,
-    outT: 80.2,
+    inT: 74.6,
+    outT: 80.4,
     Comp: SceneTrip,
-    sfx: [s(72.7, 'sfx_bus.mp3', 0.45), s(77.5, 'sfx_riser.mp3', 0.45), s(79.3, 'sfx_boing.mp3', 0.4)],
+    sfx: [s(74.8, 'sfx_bus.mp3', 0.45), s(77.7, 'sfx_riser.mp3', 0.45), s(79.3, 'sfx_boing.mp3', 0.4)],
   },
   {
-    inT: 80.2,
+    inT: 81.4,
     outT: 84.6,
     Comp: SceneMinisters,
-    sfx: [s(81.6, 'pop.mp3', 0.5), s(82.9, 'pop.mp3', 0.5)],
+    sfx: [s(81.8, 'pop.mp3', 0.5), s(82.9, 'pop.mp3', 0.5)],
   },
   {
-    inT: 84.6,
-    outT: 89.8,
+    inT: 85.6,
+    outT: 89.6,
     Comp: SceneTasks,
-    sfx: [s(85.0, 'sfx_bubble.mp3'), ...[0, 1, 2].map((i) => s(86.0 + i, 'sfx_tick.mp3', 0.5)), s(88.3, 'sfx_cheer.mp3', 0.35)],
+    sfx: [s(85.9, 'sfx_bubble.mp3'), ...[0, 1, 2].map((i) => s(86.3 + i * 0.8, 'sfx_tick.mp3', 0.5)), s(88.3, 'sfx_cheer.mp3', 0.35)],
   },
 ];
 

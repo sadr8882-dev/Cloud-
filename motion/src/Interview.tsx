@@ -374,6 +374,133 @@ const QUESTIONS = [
   {inT: 64.0, outT: 69.2, num: 3, text: 'Как проходил республиканский этап конкурса?'},
 ];
 
+// ---------------------------------------------------------------- achievement cards on the footage
+type Ach = {at: number; icon: string; text: string; sub?: string; gold?: boolean};
+type AchPanel = {inT: number; outT: number; title: string; items: Ach[]};
+const ACH: AchPanel[] = [
+  {
+    inT: 28.6,
+    outT: 41.0,
+    title: 'Путь в Кенгаше',
+    items: [
+      {at: 28.9, icon: 'calendar', text: 'Старт полгода назад', sub: 'конкурсы и мероприятия'},
+      {at: 34.8, icon: 'mic', text: 'Ментор в дебатах', sub: 'спикер и дебатер'},
+      {at: 40.4, icon: 'people', text: 'Новые друзья', sub: '→ «Келажак маркази»', gold: true},
+    ],
+  },
+  {
+    inT: 52.3,
+    outT: 63.7,
+    title: 'Секрет лидерства',
+    items: [
+      {at: 52.6, icon: 'flag', text: 'Лидер с детства', sub: 'не первое соревнование'},
+      {at: 53.9, icon: 'trophy', text: 'Первые места', sub: 'в детских соревнованиях'},
+      {at: 56.0, icon: 'bolt', text: 'Опыт помог', sub: 'в новом конкурсе'},
+      {at: 62.95, icon: 'star', text: '2 место', sub: 'республиканский этап', gold: true},
+    ],
+  },
+  {
+    inT: 72.5,
+    outT: 90.5,
+    title: 'Республиканский этап',
+    items: [
+      {at: 72.8, icon: 'calendar', text: '4 дня конкурса'},
+      {at: 80.5, icon: 'pin', text: 'Ташкент', sub: '«Келажак маркази»'},
+      {at: 84.7, icon: 'people', text: 'Встреча с министрами', sub: 'IT и образования'},
+      {at: 89.65, icon: 'check', text: 'Сложные задания', sub: 'все справились', gold: true},
+    ],
+  },
+  {
+    inT: 91.4,
+    outT: 98.6,
+    title: 'Мы гордимся!',
+    items: [
+      {at: 91.7, icon: 'trophy', text: 'Новых побед', gold: true},
+      {at: 94.6, icon: 'rocket', text: 'Интересных проектов'},
+      {at: 96.8, icon: 'star', text: 'Больших успехов', sub: 'в будущем и в жизни'},
+    ],
+  },
+];
+
+const AchItem: React.FC<{t: number; it: Ach}> = ({t, it}) => {
+  const {fps} = useVideoConfig();
+  if (t < it.at) return null;
+  const k = spring({frame: Math.round((t - it.at) * fps), fps, config: {damping: 14, mass: 0.7}});
+  const ck = t < it.at + 0.35 ? 0 : spring({frame: Math.round((t - it.at - 0.35) * fps), fps, config: {damping: 9}});
+  const acc = it.gold ? C.gold : C.cyan;
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 18,
+        padding: '12px 18px',
+        marginBottom: 12,
+        borderRadius: 16,
+        background: 'linear-gradient(135deg, rgba(10,26,58,0.93), rgba(18,48,107,0.88))',
+        borderLeft: `6px solid ${acc}`,
+        boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+        transform: `translateY(${(1 - k) * 30}px) scale(${0.85 + 0.15 * k})`,
+        opacity: k,
+      }}
+    >
+      <div
+        style={{
+          width: 58,
+          height: 58,
+          minWidth: 58,
+          borderRadius: 29,
+          background: `${acc}22`,
+          border: `2px solid ${acc}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name={it.icon} size={32} color={acc} />
+      </div>
+      <div style={{flex: 1}}>
+        <div style={{fontSize: 30, fontWeight: 700, color: C.white, lineHeight: 1.15}}>{it.text}</div>
+        {it.sub && <div style={{fontSize: 22, fontWeight: 500, color: '#BFD7F5', marginTop: 4}}>{it.sub}</div>}
+      </div>
+      <div
+        style={{
+          width: 48,
+          height: 48,
+          minWidth: 48,
+          borderRadius: 24,
+          background: '#22B573',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: `scale(${ck}) rotate(${(1 - ck) * -90}deg)`,
+          boxShadow: '0 0 0 4px rgba(34,181,115,0.3)',
+        }}
+      >
+        <Icon name="check" size={32} color="white" />
+      </div>
+    </div>
+  );
+};
+
+const AchievementPanel: React.FC<{t: number; p: AchPanel}> = ({t, p}) => {
+  const v = useInOut(t, p.inT, p.outT);
+  if (v <= 0) return null;
+  return (
+    <div style={{position: 'absolute', top: 70, left: 620, width: 680, opacity: v, transform: `translateY(${(1 - v) * -30}px)`}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14}}>
+        <div style={{width: 46, height: 6, borderRadius: 3, background: C.gold}} />
+        <div style={{fontSize: 26, fontWeight: 800, letterSpacing: 4, color: C.white, textTransform: 'uppercase', textShadow: '0 2px 12px rgba(0,0,0,0.8)'}}>
+          {p.title}
+        </div>
+      </div>
+      {p.items.map((it, i) => (
+        <AchItem key={i} t={t} it={it} />
+      ))}
+    </div>
+  );
+};
+
 // ---------------------------------------------------------------- main
 export const Interview: React.FC = () => {
   const frame = useCurrentFrame();
@@ -393,6 +520,9 @@ export const Interview: React.FC = () => {
         <AbsoluteFill>
           <LowerThird t={t} inT={1.4} outT={4.6} name="Рустамов Шохруз" role="Ученик 11 «В» класса · школа №1" side="right" />
           <LowerThird t={t} inT={13.8} outT={18.0} name="Ведущая" role="Интервью · Ученический Кенгаш" side="left" />
+          {ACH.map((p, i) => (
+            <AchievementPanel key={i} t={t} p={p} />
+          ))}
           <SceneLayer t={t} />
           {QUESTIONS.map((q) => (
             <Question key={q.num} t={t} {...q} />
@@ -420,6 +550,10 @@ export const Interview: React.FC = () => {
         ...SCENES.flatMap((sc) => sc.sfx),
         ...TRANSITION_SFX,
         ...QUESTIONS.map((q) => ({at: q.inT, src: 'sfx_bubble.mp3', vol: 0.5})),
+        ...ACH.flatMap((p) => p.items.flatMap((it) => [
+          {at: it.at, src: 'pop.mp3', vol: 0.5},
+          {at: it.at + 0.35, src: it.gold ? 'sfx_ding.mp3' : 'sfx_tick.mp3', vol: 0.45},
+        ])),
         {at: 1.4, src: 'whoosh.mp3', vol: 0.3},
         {at: 13.8, src: 'whoosh.mp3', vol: 0.3},
         {at: 90.3, src: 'sfx_applause.mp3', vol: 0.3},
