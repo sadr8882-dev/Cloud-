@@ -4,6 +4,7 @@ import {
   Audio,
   Easing,
   Freeze,
+  getInputProps,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -19,6 +20,8 @@ import {SCENES, SceneLayer, TRANSITION_SFX} from './scenes';
 
 // ---------------------------------------------------------------- timing
 export const FPS = 30;
+// render with --props='{"voice":false}' to get a version with effects and music only
+const WITH_VOICE = (getInputProps() as {voice?: boolean}).voice !== false;
 const INTRO_S = 4;
 const INTERVIEW_S = 99.45; // length of trimmed footage
 const OUTRO_S = 6;
@@ -536,9 +539,11 @@ export const Interview: React.FC = () => {
       <Outro tg={tg} />
 
       {/* ------------- audio ------------- */}
-      <Sequence from={at(INTRO_S)}>
-        <Audio src={staticFile('voice.m4a')} />
-      </Sequence>
+      {WITH_VOICE && (
+        <Sequence from={at(INTRO_S)}>
+          <Audio src={staticFile('voice.m4a')} />
+        </Sequence>
+      )}
       <Audio
         src={staticFile('intro_music.mp3')}
         volume={(f) => interpolate(f / FPS, [0, 0.3, 3.6, 5.2], [0, 0.7, 0.55, 0], clamp)}
