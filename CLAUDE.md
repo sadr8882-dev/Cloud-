@@ -9,5 +9,6 @@
 - ElevenLabs key is a network secret injected by the proxy for `api.elevenlabs.io` (header `xi-api-key: proxy-injected`). Free tier: premade voices only, 10k chars/month, Music API not available (use sound-generation for music cues).
 - Narration style the user liked: third person, intriguing, emotional, short lines with pauses.
 - Format: vertical 1080x1920, 30 fps, plot twist ending, not for kids.
+- **Blender 4.5.9 is installed** (`blender` on PATH; the environment's setup script installs it into `/opt` with Mesa EGL). No GPU: Cycles on CPU is the practical engine (simple 540x960 frame at 32 spp ≈ 8 s); EEVEE runs on software GL but ≈ 60 s per 1080x1920 frame. Budget renders: around 720x1280, low samples + OpenImageDenoise, then upscale.
 - Pipeline used so far (three.js; replace with Blender for realistic films if available): `film.html` (frame-deterministic `window.frame(t)`) + `render.js` (Playwright, 4 parallel workers → JPEG frames → ffmpeg) + `audio/mix.py` (numpy mix of voice, SFX, music).
 - Credit CC BY models in the video description (see `CREDITS.md` next to each film).
