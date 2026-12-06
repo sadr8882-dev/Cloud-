@@ -199,12 +199,29 @@ class Char:
         for j, o in s.J.items():
             o.rotation_euler = P.get(j, (0, 0, 0))
 
+def scarf_mat():
+    """knitted blue scarf: stripes along the tail (UV v), a fine knit bump"""
+    m = bpy.data.materials.new('kai_scarf'); nt = nodes(m)
+    out = node(nt, 'ShaderNodeOutputMaterial', (700, 0)); bs = node(nt, 'ShaderNodeBsdfPrincipled', (400, 0)); link(nt, bs.outputs[0], out.inputs[0])
+    bs.inputs['Roughness'].default_value = .85; bs.inputs['Sheen Weight'].default_value = .6
+    uv = node(nt, 'ShaderNodeUVMap', (-900, 0)); sp = node(nt, 'ShaderNodeSeparateXYZ', (-700, 0)); link(nt, uv.outputs[0], sp.inputs[0])
+    mu = node(nt, 'ShaderNodeMath', (-500, 0), operation='MULTIPLY'); mu.inputs[1].default_value = 6.0; link(nt, sp.outputs['Y'], mu.inputs[0])
+    fr = node(nt, 'ShaderNodeMath', (-300, 0), operation='FRACT'); link(nt, mu.outputs[0], fr.inputs[0])
+    gt = node(nt, 'ShaderNodeMath', (-100, 0), operation='GREATER_THAN'); gt.inputs[1].default_value = .8; link(nt, fr.outputs[0], gt.inputs[0])
+    mx = node(nt, 'ShaderNodeMix', (150, 0)); mx.data_type = 'RGBA'
+    mx.inputs[6].default_value = (.07, .22, .58, 1); mx.inputs[7].default_value = (.75, .8, .9, 1)
+    link(nt, gt.outputs[0], mx.inputs[0]); link(nt, mx.outputs[2], bs.inputs['Base Color'])
+    wv = node(nt, 'ShaderNodeTexWave', (-300, -300)); wv.inputs['Scale'].default_value = 40; wv.inputs['Distortion'].default_value = 2
+    tc = node(nt, 'ShaderNodeTexCoord', (-600, -300)); link(nt, tc.outputs['Object'], wv.inputs['Vector'])
+    bp = node(nt, 'ShaderNodeBump', (150, -300)); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .01
+    link(nt, wv.outputs['Fac'], bp.inputs['Height']); link(nt, bp.outputs[0], bs.inputs['Normal'])
+    return m
+
 def kai_build():
     c = Char('kai', .86, skin=(.93, .72, .55), shirt=(.13, .3, .12), pants=(.22, .15, .1), shoes=(.12, .08, .06),
              faces=['neutral', 'blink', 'worried', 'shock', 'scared', 'determined', 'grit', 'yell', 'hurt', 'evil'], face_glow=8)
     k = c.sc; P = c.part
     hair = plastic('kai_hair', (.24, .13, .06), rough=.5, noise=.2)
-    blue = plastic('kai_scarf', (.08, .25, .6), rough=.7, coat=0, noise=.3)
     leather = plastic('kai_leather', (.32, .18, .08), rough=.45)
     gold = plastic('kai_gold', (.9, .62, .2), rough=.25, metal=1)
     # hair: a cap plus chunky spikes / fringe
@@ -223,13 +240,16 @@ def kai_build():
         P('cuff' + side, (.33, .35, .08), (sx * .04, 0, -.35), 'el' + side, leather, bev=.02)
         P('boot' + side, (.4, .43, .2), (0, 0, -.32), 'kn' + side, c.mshoe, bev=.04)
         P('pad' + side, (.38, .4, .14), (sx * .03, 0, .02), 'sh' + side, leather, bev=.04)
-    P('scarf', (.82, .56, .16), (0, 0, .66), 'waist', blue, bev=.06)
-    # scarf tail: chain of segments that flutter in the wind (driven per frame)
-    c.tail = []; par = 'waist'
-    j = empty('kai_tail0', (.22 * k, .28 * k, .64 * k), c.J['waist']); c.J['tail0'] = j
-    for i in range(4):
-        P(f'tail{i}', (.2, .06, .26), (0, 0, -.12), f'tail{i}', blue, bev=.025)
-        if i < 3: c.J[f'tail{i + 1}'] = empty(f'kai_tail{i + 1}', (0, 0, -.24 * k), c.J[f'tail{i}'])
+    # scarf: a knitted, striped wrap (two layers + knot) and two cloth tails rebuilt per frame (shots.scarf_geo)
+    sm = scarf_mat()
+    P('scarf', (.84, .58, .14), (0, 0, .69), 'waist', sm, bev=.06)
+    P('scarf2', (.8, .55, .12), (0, .01, .6), 'waist', sm, bev=.055, rot=(0, .06, 0))
+    P('scarf_knot', (.2, .14, .18), (.2, .3, .6), 'waist', sm, bev=.06, rot=(.3, 0, .2))
+    c.tails = []
+    for i in range(2):
+        o = mesh_obj(f'kai_scarf_tail{i}', [], [], sm); o.parent = c.J['waist']
+        sd = o.modifiers.new('sd', 'SOLIDIFY'); sd.thickness = .022 * k; sd.offset = 0
+        c.tails.append(o); c.parts.append(o)
     # lantern in the left hand (shown only in the opening)
     c.lantern = empty('kai_lantern', (0, -.05 * k, -.22 * k), c.J['wrL'])
     rbox('lant_frame', (.18 * k, .18 * k, .26 * k), (0, 0, -.18 * k), plastic('lant_metal', (.15, .13, .1), metal=1, rough=.4), c.lantern, bev=.02)
@@ -583,6 +603,15 @@ def build_fx():
     # cracks on the plaza (red glowing lines, revealed per frame)
     F['crack_mat'] = fade_emission('crack', (1, .2, .05), 12)
     F['crack'] = mesh_obj('crack', [], [], F['crack_mat']); F['crack'].visible_shadow = False
+    # sword trails: emission ribbons, per-vertex 'fade' attribute = opacity
+    for nm, col, st in (('trail_b', (.25, .6, 1.0), 3), ('trail_r', (1, .15, .05), 2)):
+        m = bpy.data.materials.new(nm); nt = nodes(m)
+        out = node(nt, 'ShaderNodeOutputMaterial', (500, 0)); e = node(nt, 'ShaderNodeEmission', (0, 0)); tr = node(nt, 'ShaderNodeBsdfTransparent', (0, 150))
+        e.inputs['Color'].default_value = (*col, 1); e.inputs['Strength'].default_value = st
+        at = node(nt, 'ShaderNodeAttribute', (-300, 300)); at.attribute_name = 'fade'
+        mx = node(nt, 'ShaderNodeMixShader', (250, 0)); link(nt, at.outputs['Fac'], mx.inputs[0])
+        link(nt, tr.outputs[0], mx.inputs[1]); link(nt, e.outputs[0], mx.inputs[2]); link(nt, mx.outputs[0], out.inputs[0])
+        F[nm] = mesh_obj(nm, [], [], m); F[nm].visible_shadow = False
     return F
 
 def lights():

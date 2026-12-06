@@ -35,11 +35,12 @@ s.frame_start, s.frame_end = 0, NF - 1
 VT = {'v1': .6, 'v2': 9.6, 'v3': 16.6, 'v4': 40.8, 'v5': 43.8, 'k1': 46.6, 'v6': 51.0}   # mirrored in audio/mix.py
 ALTAR = Vector((0, 0, 0)); LAND = Vector((0, -6.5, 0)); CLIFF = Vector((.4, 19.4, 0))
 
+DEF_SW = (-.1, -.85, -.5)   # 'sw' = sword blade direction in Kai's body frame (forward -Y, his right -X, up +Z)
 # ------------------------------------------------------------------ poses (joint -> euler). forward swing = -X; L arm out = -Y rot; R arm out = +Y
 def mix(a, b, k):
     out = {}
     for j in set(a) | set(b):
-        z = 0.0 if j == 'hz' else (0, 0, 0); va, vb = a.get(j, z), b.get(j, z)
+        z = 0.0 if j == 'hz' else (DEF_SW if j == 'sw' else (0, 0, 0)); va, vb = a.get(j, z), b.get(j, z)
         out[j] = tuple(lerp(x, y, k) for x, y in zip(va, vb)) if isinstance(va, tuple) else lerp(va, vb, k)
     return out
 def keys(t, ks, f=ease):
@@ -69,42 +70,47 @@ def wind_tail(t, n, base, amp, sp, prefix):
     return {f'{prefix}{i}': (base + amp * math.sin(t * sp - i * .9) * (1 + i * .3), .25 * amp * math.sin(t * sp * .7 - i), 0) for i in range(n)}
 
 # Kai poses (sword in the right hand)
-GUARD = {'shR': (-.9, .25, .3), 'elR': (-.9, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-.6, -.2, -.3), 'elL': (-1.1, 0, 0),
+GUARD = {'sw': (.25, -.6, .76), 'shR': (-.9, .25, .3), 'elR': (-.9, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-.6, -.2, -.3), 'elL': (-1.1, 0, 0),
          'hpL': (-.35, 0, -.1), 'hpR': (.3, 0, .1), 'knL': (.4, 0, 0), 'knR': (.5, 0, 0), 'waist': (-.12, 0, -.25), 'neck': (0, 0, .2), 'hz': -.12}
-BLOCK_HI = {'shR': (-2.6, .5, 0), 'elR': (-.6, 0, 0), 'wrR': (0, 0, 1.5), 'shL': (-2.6, -.5, 0), 'elL': (-.6, 0, 0),
+BLOCK_HI = {'sw': (.85, -.1, .5), 'shR': (-2.6, .5, 0), 'elR': (-.6, 0, 0), 'wrR': (0, 0, 1.5), 'shL': (-2.6, -.5, 0), 'elL': (-.6, 0, 0),
             'hpL': (-.5, 0, 0), 'hpR': (.4, 0, 0), 'knL': (.7, 0, 0), 'knR': (.9, 0, 0), 'waist': (.1, 0, 0), 'neck': (-.35, 0, 0), 'hz': -.3}
-SLASH_A = {'shR': (-2.4, -.4, .6), 'elR': (-.3, 0, 0), 'wrR': (-.3, 0, 0), 'shL': (-.4, -.6, 0), 'elL': (-.8, 0, 0), 'waist': (.05, 0, .5), 'neck': (0, 0, -.3),
+SLASH_A = {'sw': (-.35, .45, .82), 'shR': (-2.4, -.4, .6), 'elR': (-.3, 0, 0), 'wrR': (-.3, 0, 0), 'shL': (-.4, -.6, 0), 'elL': (-.8, 0, 0), 'waist': (.05, 0, .5), 'neck': (0, 0, -.3),
            'hpL': (-.5, 0, 0), 'hpR': (.4, 0, 0), 'knL': (.5, 0, 0), 'knR': (.6, 0, 0), 'hz': -.15}
-SLASH_B = {'shR': (-1.0, .9, -.4), 'elR': (-.1, 0, 0), 'wrR': (.3, 0, 0), 'shL': (.3, -.5, 0), 'elL': (-.5, 0, 0), 'waist': (-.35, 0, -.6), 'neck': (0, 0, .4),
+SLASH_B = {'sw': (.8, -.55, -.2), 'shR': (-1.0, .9, -.4), 'elR': (-.1, 0, 0), 'wrR': (.3, 0, 0), 'shL': (.3, -.5, 0), 'elL': (-.5, 0, 0), 'waist': (-.35, 0, -.6), 'neck': (0, 0, .4),
            'hpL': (-.8, 0, 0), 'hpR': (.6, 0, 0), 'knL': (.8, 0, 0), 'knR': (.5, 0, 0), 'hz': -.3}
-RAISE = {'shR': (-3.0, .05, 0), 'elR': (-.05, 0, 0), 'wrR': (-1.4, 0, 0), 'shL': (-.3, -.7, 0), 'elL': (-.6, 0, 0), 'waist': (.12, 0, 0), 'neck': (-.5, 0, 0),
+RAISE = {'sw': (0, -.05, 1), 'shR': (-3.0, .05, 0), 'elR': (-.05, 0, 0), 'wrR': (-1.4, 0, 0), 'shL': (-.3, -.7, 0), 'elL': (-.6, 0, 0), 'waist': (.12, 0, 0), 'neck': (-.5, 0, 0),
          'hpL': (-.15, 0, -.15), 'hpR': (.1, 0, .15), 'knL': (.15, 0, 0), 'knR': (.15, 0, 0)}
-CROUCH = {'hpL': (-1.2, 0, -.1), 'hpR': (-1.2, 0, .1), 'knL': (1.9, 0, 0), 'knR': (1.9, 0, 0), 'anL': (-.6, 0, 0), 'anR': (-.6, 0, 0), 'waist': (-.5, 0, 0), 'hz': -.55,
+CROUCH = {'sw': (.25, -.7, .65), 'hpL': (-1.2, 0, -.1), 'hpR': (-1.2, 0, .1), 'knL': (1.9, 0, 0), 'knR': (1.9, 0, 0), 'anL': (-.6, 0, 0), 'anR': (-.6, 0, 0), 'waist': (-.5, 0, 0), 'hz': -.55,
           'shL': (-.6, -.3, 0), 'shR': (-.6, .3, 0), 'elL': (-.8, 0, 0), 'elR': (-.8, 0, 0)}
-TUCK = {'hpL': (-1.9, 0, 0), 'hpR': (-1.9, 0, 0), 'knL': (2.3, 0, 0), 'knR': (2.3, 0, 0), 'waist': (-.6, 0, 0), 'neck': (.4, 0, 0),
+TUCK = {'sw': (0, -.35, .94), 'hpL': (-1.9, 0, 0), 'hpR': (-1.9, 0, 0), 'knL': (2.3, 0, 0), 'knR': (2.3, 0, 0), 'waist': (-.6, 0, 0), 'neck': (.4, 0, 0),
         'shL': (-1.2, -.3, 0), 'shR': (-1.0, .3, 0), 'elL': (-1.2, 0, 0), 'elR': (-1.0, 0, 0)}
-THROWN = {'hpL': (-.6, 0, -.2), 'hpR': (-.2, 0, .2), 'knL': (.9, 0, 0), 'knR': (.5, 0, 0), 'waist': (.5, 0, 0), 'neck': (.4, 0, 0),
+THROWN = {'sw': (-.4, .2, .9), 'hpL': (-.6, 0, -.2), 'hpR': (-.2, 0, .2), 'knL': (.9, 0, 0), 'knR': (.5, 0, 0), 'waist': (.5, 0, 0), 'neck': (.4, 0, 0),
           'shL': (-2.0, -.8, 0), 'shR': (-1.6, .9, 0), 'elL': (-.3, 0, 0), 'elR': (-.3, 0, 0)}
-PULL = {'shR': (-1.5, 0, .78), 'elR': (-.2, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-1.5, 0, -.78), 'elL': (-.2, 0, 0),
+PULL = {'sw': (0, -.12, -1), 'shR': (-1.5, 0, .78), 'elR': (-.2, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-1.5, 0, -.78), 'elL': (-.2, 0, 0),
         'hpL': (-.25, 0, 0), 'hpR': (.15, 0, 0), 'knL': (.45, 0, 0), 'knR': (.35, 0, 0), 'waist': (.12, 0, 0), 'neck': (.2, 0, 0), 'hz': -.12}
-PULL_UP = {'shR': (-2.9, 0, .45), 'elR': (-.2, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-2.8, 0, -.45), 'elL': (-.25, 0, 0), 'waist': (.2, 0, 0), 'neck': (-.35, 0, 0),
+PULL_UP = {'sw': (0, -.12, 1), 'shR': (-2.9, 0, .45), 'elR': (-.2, 0, 0), 'wrR': (-.4, 0, 0), 'shL': (-2.8, 0, -.45), 'elL': (-.25, 0, 0), 'waist': (.2, 0, 0), 'neck': (-.35, 0, 0),
            'hpL': (-.1, 0, 0), 'hpR': (.05, 0, 0)}
-POINT = {'shR': (-1.5, .1, .1), 'elR': (-.05, 0, 0), 'wrR': (-1.55, 0, 0), 'shL': (.1, -.25, 0), 'elL': (-.4, 0, 0), 'hpL': (-.35, 0, -.1), 'hpR': (.3, 0, .1),
+POINT = {'sw': (0, -1, .08), 'shR': (-1.5, .1, .1), 'elR': (-.05, 0, 0), 'wrR': (-1.55, 0, 0), 'shL': (.1, -.25, 0), 'elL': (-.4, 0, 0), 'hpL': (-.35, 0, -.1), 'hpR': (.3, 0, .1),
          'knL': (.3, 0, 0), 'knR': (.3, 0, 0), 'waist': (-.05, 0, -.2), 'neck': (0, 0, .2), 'hz': -.06}
+SPIN = {'sw': (-1, -.1, .05), 'shR': (-.1, 1.45, 0), 'elR': (-.05, 0, 0), 'shL': (-1.3, -.2, -.7), 'elL': (-1.7, 0, 0),
+        'hpL': (-.5, 0, -.05), 'hpR': (.15, 0, .05), 'knL': (1.3, 0, 0), 'knR': (.25, 0, 0), 'neck': (-.2, 0, 0), 'waist': (-.1, 0, 0)}
+HERO = {'sw': (-.55, .8, -.12), 'shR': (-.1, 1.2, 0), 'elR': (-.2, 0, 0), 'shL': (-1.25, -.15, 0), 'elL': (-.15, 0, 0),
+        'hpL': (-1.5, 0, -.15), 'hpR': (-.15, 0, .1), 'knL': (1.7, 0, 0), 'knR': (2.2, 0, 0), 'anL': (-.3, 0, 0), 'anR': (.4, 0, 0),
+        'waist': (-.55, 0, 0), 'neck': (-.5, 0, 0), 'hz': -.62}
 LOOK_BACK = {'waist': (0, 0, .6), 'neck': (-.35, 0, .9), 'shL': (-.3, -.1, 0), 'elL': (-.8, 0, 0)}
 LANTERN = {'shL': (-.55, -.05, 0), 'elL': (-.9, 0, 0), 'wrL': (1.4, 0, 0)}
 # knight poses
-K_STAND = {'shR': (-.25, .2, 0), 'elR': (-.3, 0, 0), 'wrR': (-.2, 0, 0), 'shL': (0, -.2, 0), 'elL': (-.2, 0, 0)}
-K_LAND = {'hpL': (-1.45, 0, -.15), 'hpR': (.55, 0, .2), 'knL': (1.55, 0, 0), 'knR': (2.15, 0, 0), 'anL': (-.1, 0, 0), 'anR': (-.6, 0, 0), 'hz': -.62,
+K_STAND = {'sw': (-.25, -.85, -.45), 'shR': (-.25, .2, 0), 'elR': (-.3, 0, 0), 'wrR': (-.2, 0, 0), 'shL': (0, -.2, 0), 'elL': (-.2, 0, 0)}
+K_LAND = {'sw': (0, -.5, -.85), 'hpL': (-1.45, 0, -.15), 'hpR': (.55, 0, .2), 'knL': (1.55, 0, 0), 'knR': (2.15, 0, 0), 'anL': (-.1, 0, 0), 'anR': (-.6, 0, 0), 'hz': -.62,
           'waist': (-.55, 0, 0), 'neck': (.35, 0, 0), 'shL': (-1.1, -.4, 0), 'elL': (-.2, 0, 0), 'shR': (.4, .6, 0), 'elR': (-.3, 0, 0), 'wrR': (0, 0, 0)}
-K_FALL = {'hpL': (-.6, 0, -.2), 'hpR': (.2, 0, .2), 'knL': (.8, 0, 0), 'knR': (.6, 0, 0), 'shL': (-.3, -1.1, 0), 'shR': (-.3, 1.1, 0), 'elL': (-.3, 0, 0), 'elR': (-.3, 0, 0), 'waist': (-.2, 0, 0)}
-K_OVER_A = {'shR': (-3.1, .1, .2), 'elR': (-.5, 0, 0), 'wrR': (-.6, 0, 0), 'shL': (-2.9, -.2, -.2), 'elL': (-.6, 0, 0), 'waist': (.25, 0, 0), 'neck': (-.2, 0, 0),
+K_FALL = {'sw': (0, .3, .95), 'hpL': (-.6, 0, -.2), 'hpR': (.2, 0, .2), 'knL': (.8, 0, 0), 'knR': (.6, 0, 0), 'shL': (-.3, -1.1, 0), 'shR': (-.3, 1.1, 0), 'elL': (-.3, 0, 0), 'elR': (-.3, 0, 0), 'waist': (-.2, 0, 0)}
+K_OVER_A = {'sw': (0, .45, .9), 'shR': (-3.1, .1, .2), 'elR': (-.5, 0, 0), 'wrR': (-.6, 0, 0), 'shL': (-2.9, -.2, -.2), 'elL': (-.6, 0, 0), 'waist': (.25, 0, 0), 'neck': (-.2, 0, 0),
             'hpL': (-.4, 0, 0), 'hpR': (.3, 0, 0), 'knL': (.3, 0, 0), 'knR': (.4, 0, 0)}
-K_OVER_B = {'shR': (-1.25, .1, 0), 'elR': (-.1, 0, 0), 'wrR': (-.2, 0, 0), 'shL': (-1.2, -.1, 0), 'elL': (-.2, 0, 0), 'waist': (-.45, 0, 0), 'neck': (.15, 0, 0),
+K_OVER_B = {'sw': (0, -.97, -.22), 'shR': (-1.25, .1, 0), 'elR': (-.1, 0, 0), 'wrR': (-.2, 0, 0), 'shL': (-1.2, -.1, 0), 'elL': (-.2, 0, 0), 'waist': (-.45, 0, 0), 'neck': (.15, 0, 0),
             'hpL': (-.7, 0, 0), 'hpR': (.5, 0, 0), 'knL': (.7, 0, 0), 'knR': (.5, 0, 0), 'hz': -.2}
-K_SWEEP_A = {'shR': (-1.4, -.2, 1.3), 'elR': (-.3, 0, 0), 'wrR': (-1.0, 0, 0), 'shL': (-.3, -.4, 0), 'elL': (-.5, 0, 0), 'waist': (0, 0, 1.0), 'neck': (0, 0, -.7), 'hpL': (-.3, 0, 0), 'hpR': (.3, 0, 0), 'knL': (.4, 0, 0), 'knR': (.4, 0, 0), 'hz': -.15}
-K_SWEEP_B = {'shR': (-1.4, .4, -1.3), 'elR': (-.1, 0, 0), 'wrR': (-1.0, 0, 0), 'shL': (-.3, -.4, 0), 'elL': (-.5, 0, 0), 'waist': (0, 0, -1.0), 'neck': (0, 0, .7), 'hpL': (-.3, 0, 0), 'hpR': (.3, 0, 0), 'knL': (.4, 0, 0), 'knR': (.4, 0, 0), 'hz': -.2}
-K_SLAM = {'shR': (-1.0, .05, 0), 'elR': (0, 0, 0), 'wrR': (.45, 0, 0), 'shL': (-1.0, -.05, 0), 'elL': (0, 0, 0), 'waist': (-.75, 0, 0), 'neck': (.1, 0, 0),
+K_SWEEP_A = {'sw': (-.9, -.35, .05), 'shR': (-1.4, -.2, 1.3), 'elR': (-.3, 0, 0), 'wrR': (-1.0, 0, 0), 'shL': (-.3, -.4, 0), 'elL': (-.5, 0, 0), 'waist': (0, 0, 1.0), 'neck': (0, 0, -.7), 'hpL': (-.3, 0, 0), 'hpR': (.3, 0, 0), 'knL': (.4, 0, 0), 'knR': (.4, 0, 0), 'hz': -.15}
+K_SWEEP_B = {'sw': (.9, -.35, .05), 'shR': (-1.4, .4, -1.3), 'elR': (-.1, 0, 0), 'wrR': (-1.0, 0, 0), 'shL': (-.3, -.4, 0), 'elL': (-.5, 0, 0), 'waist': (0, 0, -1.0), 'neck': (0, 0, .7), 'hpL': (-.3, 0, 0), 'hpR': (.3, 0, 0), 'knL': (.4, 0, 0), 'knR': (.4, 0, 0), 'hz': -.2}
+K_SLAM = {'sw': (0, -.5, -.85), 'shR': (-1.0, .05, 0), 'elR': (0, 0, 0), 'wrR': (.45, 0, 0), 'shL': (-1.0, -.05, 0), 'elL': (0, 0, 0), 'waist': (-.75, 0, 0), 'neck': (.1, 0, 0),
           'hpL': (-1.0, 0, 0), 'hpR': (.3, 0, 0), 'knL': (1.2, 0, 0), 'knR': (1.1, 0, 0), 'hz': -.45}
 K_KNEEL = {'hpL': (-.05, 0, 0), 'hpR': (-.05, 0, 0), 'knL': (1.55, 0, 0), 'knR': (1.55, 0, 0), 'anL': (.3, 0, 0), 'anR': (.3, 0, 0), 'hz': -.62,
            'waist': (-.45, 0, 0), 'neck': (.45, 0, 0), 'shL': (-.35, -.1, 0), 'shR': (-.25, .1, 0), 'elL': (-.5, 0, 0), 'elR': (-.4, 0, 0)}
@@ -152,10 +158,16 @@ def particles(t):
                     out[kind].append((p, vel, sz * (1 - k)))
     return out
 
-def set_mesh(o, verts, faces):
+def set_mesh(o, verts, faces, uvs=None, fade=None, smooth=False):
     old = o.data; me = bpy.data.meshes.new(o.name + '_m'); me.from_pydata(verts, [], faces)
     for m in old.materials: me.materials.append(m)
-    if o.name in ('dust', 'smoke'): me.shade_smooth()
+    if o.name in ('dust', 'smoke') or smooth: me.shade_smooth()
+    if uvs and faces:
+        ul = me.uv_layers.new(name='UVMap')
+        for lp in me.loops: ul.data[lp.index].uv = uvs[lp.vertex_index]
+    if fade is not None and faces:
+        at = me.attributes.new('fade', 'FLOAT', 'POINT')
+        at.data.foreach_set('value', fade)
     o.data = me; bpy.data.meshes.remove(old)
 
 def streak_geo(items, width=.025, stretch=.035):
@@ -251,18 +263,20 @@ wave(T_PULL, 'wave_b', Vector((0, 0, 1.0)), 10, .9)
 burst(T_PULL, 'bspark', Vector((0, 0, 1.8)), 140, 9, 1.2, grav=-3, spread=1.0)
 shake(T_PULL, .6, 1.0)
 # fight
-CL1 = 25.15; CLS = [29.45, 30.05, 30.65]; T_SLAM = 32.4; T_ZAP = 35.2; T_STRIKE = 37.4
+T_JUMP = 26.95; T_TOUCH = 27.95; CL1 = 25.15; CLS = [29.45, 30.05, 30.65]; T_SLAM = 32.4; T_ZAP = 35.2; T_STRIKE = 37.4
 def clash(t0, p, big=1.0):
     burst(t0, 'spark', p, int(70 * big), 10 * big, .7); burst(t0, 'bspark', p, int(40 * big), 8 * big, .6)
     shake(t0, .35 * big, .4)
-clash(CL1, (0, -4.55, 2.55), 1.4)
-for i, t0 in enumerate(CLS): clash(t0, (.15 * (-1) ** i, -4.95, 1.75 + .25 * i), 1.0)
+wave(T_TOUCH, 'wave_b', Vector((0, -3.0, .1)), 4.0, .6, zs=.5)
+burst(T_TOUCH, 'bspark', (0, -3.0, .2), 55, 8, .8, grav=-6, spread=1.3); burst(T_TOUCH, 'debris', (0, -3.0, 0), 30, 6, 1.3, size=.6)
+burst(T_TOUCH, 'dust', (0, -3.0, 0), 18, 5, 1.6, dirv=(0, 0, .3), spread=1.6, size=.8); shake(T_TOUCH, .7, .7)
+burst(27.3, 'spark', (0, -3.4, 1.3), 40, 6, .5, spread=1.0)          # the sweep scrapes under him
 wave(T_SLAM, 'wave_r', Vector((0, -5.9, .12)), 9, .9)
 burst(T_SLAM, 'debris', (0, -5.0, 0), 45, 8, 1.6, size=.8); burst(T_SLAM, 'rspark', (0, -5.0, .2), 80, 11, .8)
 burst(T_SLAM, 'dust', (0, -5.0, 0), 25, 6, 2.0, dirv=(0, 0, .3), spread=1.5)
 shake(T_SLAM, 1.0, 1.0)
-bolt(T_ZAP, (0, -2, 30), (0, -1.1, 3.55), .9, .3, 5); bolt(T_ZAP + .25, (3, -2, 30), (0, -1.1, 3.55), .5, .2, 3)
-burst(T_ZAP, 'bspark', (0, -1.1, 3.4), 120, 7, 1.4, grav=-2, spread=1.2); shake(T_ZAP, .6, 1.2)
+bolt(T_ZAP, (0, -2, 30), (-.5, -1.15, 3.45), .9, .3, 5); bolt(T_ZAP + .25, (3, -2, 30), (-.5, -1.15, 3.45), .5, .2, 3)
+burst(T_ZAP, 'bspark', (-.5, -1.15, 3.35), 120, 7, 1.4, grav=-2, spread=1.2); shake(T_ZAP, .6, 1.2)
 wave(T_STRIKE, 'wave_b', Vector((0, -5.6, 1.4)), 12, .8, zs=1.0)
 burst(T_STRIKE, 'bspark', (0, -5.6, 1.6), 200, 14, 1.2, spread=1.2); burst(T_STRIKE, 'debris', (0, -6.0, 1.6), 30, 9, 1.6, size=.5)
 burst(T_STRIKE, 'rspark', (0, -6.0, 1.6), 60, 10, .8)
@@ -314,17 +328,18 @@ def kai_state(t):
             pos = Vector((0, -3.55, 0)); P = keys(t, [(24.8, CROUCH), (25.05, BLOCK_HI)], eo)
             if t > CL1: P = add(P, {'hz': -.06 * seg(t, CL1, CL1 + .2) + .03 * math.sin(t * 30) * seg(t, CL1, 26.6)})
         face = 'determined' if t < CL1 else 'grit'
-    elif t < 29.0:                                # backflip over the sweep
-        h = 0.0
-        if t < 27.0: pos = Vector((0, -3.55, 0)); P = keys(t, [(26.6, BLOCK_HI), (26.9, CROUCH)])
-        elif t < 27.9:
-            k = seg(t, 27.0, 27.9); pos = lv((0, -3.55, 0), (0, -2.6, 0), k); pos.z = math.sin(k * PI) * 2.1
-            rootrot = (2 * PI * ease(k), 0, 0); P = keys(t, [(27.0, CROUCH), (27.15, TUCK), (27.75, TUCK), (27.9, CROUCH)])
+    elif t < 29.0:                                # corkscrew aerial (720) over the sweep, hero landing
+        if t < T_JUMP: pos = Vector((0, -3.55, 0)); P = keys(t, [(26.6, BLOCK_HI), (T_JUMP, CROUCH)]); h = 0.0
+        elif t < T_TOUCH:
+            k = seg(t, T_JUMP, T_TOUCH); pos = lv((0, -3.55, 0), (0, -3.0, 0), k); pos.z = math.sin(k * PI) * 2.3
+            h = 4 * PI * ease(k); tilt = 1.25 * math.sin(min(1, k * 1.15) * PI)
+            rootrot = (tilt, 0, 0); P = keys(t, [(T_JUMP, CROUCH), (T_JUMP + .12, SPIN), (T_TOUCH - .12, SPIN), (T_TOUCH, HERO)])
         else:
-            pos = Vector((0, -2.6, 0)); P = keys(t, [(27.9, CROUCH), (28.4, GUARD)])
-        face = 'determined'
+            h = 0.0; pos = Vector((0, -3.0, 0)); P = keys(t, [(T_TOUCH, HERO), (28.45, HERO), (28.9, GUARD)])
+            P = add(P, {'hz': -.08 * math.exp(-(t - T_TOUCH) * 10) * math.sin((t - T_TOUCH) * 30)})
+        face = 'yell' if T_JUMP < t < T_TOUCH else 'determined'
     elif t < 31.6:                                # three quick exchanges
-        pos = lv((0, -2.6, 0), (0, -4.0, 0), ease(seg(t, 29.0, 29.4))); h = 0.0
+        pos = lv((0, -3.0, 0), (0, -4.0, 0), ease(seg(t, 29.0, 29.4))); h = 0.0
         P = keys(t, [(29.0, GUARD), (29.3, SLASH_A), (CLS[0], SLASH_B), (29.75, SLASH_A), (CLS[1], SLASH_B), (30.35, SLASH_A), (CLS[2], SLASH_B), (31.2, GUARD)])
         face = 'grit' if any(abs(t - c) < .2 for c in CLS) else 'yell'
     elif t < 34.2:                                # thrown back by the slam, rolls, gets up
@@ -404,6 +419,85 @@ def dark_state(t):
     sc = lerp(.8, 1.0, eo(seg(t, T_ARMOR, T_ARMOR + .4))) * (1 - .8 * ei(k))
     return pos, PI * 0 + 0.0, P, vis, sc
 
+# ------------------------------------------------------------------ Kai rig helpers: pose with pivot, sword aim, cloth scarf, sword trails
+KAI_CZ = 1.0 * kai.sc   # rotations of the whole body (flips, rolls) pivot around the belly, not the feet
+def pose_kai(t):
+    pos, h, P, face, sword, lant, rootrot = kai_state(t)
+    R = Euler((rootrot[0], rootrot[1], h), 'XYZ').to_matrix(); c = Vector((0, 0, KAI_CZ))
+    pos = Vector(pos) + c - R @ c
+    kai.pose(pos, h, P, P.get('hz', 0.0)); kai.root.rotation_euler = (rootrot[0], rootrot[1], h)
+    bpy.context.view_layer.update()
+    aim_sword(kai, R, P.get('sw', DEF_SW))
+    return pos, h, P, face, sword, lant, rootrot
+def aim_sword(ch, R, sw):
+    sw = Vector(sw); sw = sw.normalized() if sw.length > 1e-3 else Vector(DEF_SW).normalized()
+    Q = (R @ sw).to_track_quat('Z', 'Y').to_matrix(); W = ch.J['wrR'].matrix_world.to_3x3().normalized()
+    ch.sword.rotation_euler = (W.inverted() @ Q).to_euler(); bpy.context.view_layer.update()
+def pose_kn(t):
+    r = knight_state(t); kp, kh, KP = r[0], r[1], r[2]
+    kn.pose(kp, kh, KP, KP.get('hz', 0.0)); bpy.context.view_layer.update()
+    if 'sw' in KP: aim_sword(kn, Euler((0, 0, kh), 'XYZ').to_matrix(), KP['sw'])
+    return r
+def kai_vel(t):
+    return (kai_state(t + .05)[0] - kai_state(t - .05)[0]) / .1
+def scarf_geo(t, side, ln, n=14):
+    """one cloth tail in the waist's local frame: hangs with gravity, streams in the relative wind, travelling waves"""
+    k = kai.sc; Mw = kai.J['waist'].matrix_world.to_3x3().normalized(); inv = Mw.inverted()
+    wind = Vector((.9, 1.6, .1)) * (1.4 + .6 * nz(t * .7, 3)); air = inv @ (wind - kai_vel(t)); down = inv @ Vector((0, 0, -1))
+    am = min(1.0, air.length / 6)
+    d0 = (down + air * .3).normalized()
+    e1 = d0.cross(Vector((1, 0, 0))); e1 = e1.normalized() if e1.length > .1 else d0.cross(Vector((0, 1, 0))).normalized(); e2 = d0.cross(e1)
+    w0 = .16 * k; L = ln * k / n; om = 2 * PI * 1.9
+    p = Vector((.17 + .08 * side, .31, .58)) * k; pts = [p.copy()]; dirs = []
+    for i in range(n):
+        f = (i + 1) / n; A = .22 + .55 * am
+        th = A * math.sin(om * t - .75 * i + side * 1.7) * f
+        ps = .45 * A * math.sin(om * .61 * t - .5 * i + side * 2.3) * f
+        d = (d0 + e1 * th + e2 * ps).normalized()
+        if i < 2: d = d.lerp(Vector((.15, .45, -1)).normalized(), .6 - .3 * i).normalized()   # first bit lies on the back
+        p = p + d * L; p.y = max(p.y, .3 * k); pts.append(p.copy()); dirs.append(d)
+    dirs.append(dirs[-1])
+    vs, uvs, fs = [], [], []
+    for i, (q, d) in enumerate(zip(pts, dirs)):
+        X = Vector((1, 0, 0)); wv = (X - d * X.dot(d)); wv = wv.normalized() if wv.length > 1e-3 else Vector((0, 1, 0))
+        tw = .35 * math.sin(om * .5 * t - .4 * i + side); wv = (wv * math.cos(tw) + d.cross(wv) * math.sin(tw)).normalized()
+        w = w0 * (1 - .25 * i / n); vs += [q - wv * w / 2, q + wv * w / 2]; uvs += [(0, i / n), (1, i / n)]
+        if i: j = len(vs) - 4; fs.append((j, j + 1, j + 3, j + 2))
+    # fringe: little strands at the end
+    q, d = pts[-1], dirs[-1]; X = Vector((1, 0, 0)); wv = (X - d * X.dot(d)).normalized()
+    for f_ in range(5):
+        a = q + wv * w0 * .75 * (f_ / 4 - .5); b = a + (d + e1 * .3 * math.sin(om * t + f_)).normalized() * .07 * k; sw_ = wv * .012 * k
+        j = len(vs); vs += [a - sw_, a + sw_, b + sw_, b - sw_]; uvs += [(0, .99)] * 4; fs.append((j, j + 1, j + 2, j + 3))
+    return vs, fs, uvs
+TRAIL_N, TRAIL_DT = 12, 1 / 110
+def blade_pts(ch):
+    M = ch.sword.matrix_world; L = 1.35 * kai.sc if ch is kai else 1.9 * kn.sc
+    return M @ Vector((0, 0, .3 * L)), M @ Vector((0, 0, 1.05 * L))
+def trail_geo(samples):
+    """samples: newest first, list of (base, tip). Ribbon fading out with age and with low speed."""
+    vs, fs, fade = [], [], []
+    for i, (b, tp) in enumerate(samples):
+        sp = (tp - samples[i + 1][1]).length / TRAIL_DT if i + 1 < len(samples) else (tp - samples[i - 1][1]).length / TRAIL_DT
+        a = (1 - i / (len(samples) - 1)) ** 1.3 * min(1, max(0, (sp - 3) / 6))
+        vs += [b, tp]; fade += [a * .2, a * .85]
+        if i: j = len(vs) - 4; fs.append((j, j + 1, j + 3, j + 2))
+    return vs, fs, fade
+def sample_trails(t):
+    """re-poses both fighters a few times in the recent past to get the blade sweep"""
+    kb, rb = [], []
+    want_k = T_PULL + .4 < t < 40.0; want_r = 24.0 < t < 34.5
+    if not (want_k or want_r): return None, None
+    for i in range(TRAIL_N, -1, -1):
+        tt = t - i * TRAIL_DT
+        if want_k: pose_kai(tt); kb.append(blade_pts(kai))
+        if want_r:
+            pose_kn(tt); rb.append(blade_pts(kn))
+    return (kb[::-1] if want_k else None), (rb[::-1] if want_r else None)
+
+# clash sparks sit where Kai's blade actually is at each hit
+for t0, big in [(CL1, 1.4)] + [(c, 1.0) for c in CLS]:
+    pose_kai(t0); b_, tp_ = blade_pts(kai); clash(t0, b_.lerp(tp_, .75), big)
+
 # ------------------------------------------------------------------ cameras: (t0, t1, fn(t) -> (pos, target, lens))
 def C(t, a, b, pa, pb, ta, tb, la, lb=None, f=ease):
     k = f(seg(t, a, b)); return lv(pa, pb, k), lv(ta, tb, k), lerp(la, la if lb is None else lb, k)
@@ -434,12 +528,12 @@ def s6(t):
     if t < 21.9: return C(t, 20.5, 21.9, (1.9, -1.2, 2.3), (1.6, -1.0, 2.3), (0, .6, 2.0), (0, .7, 2.05), 30, 34)
     return C(t, 21.9, 24.0, (-1.2, -2.3, 1.3), (-1.4, -2.8, 1.1), (0, .7, 2.5), (0, .7, 2.8), 24, 22)
 @shot(24.0, 26.6)
-def s7a(t): return C(t, 24.0, 26.6, (5.8, -3.4, 1.6), (4.2, -4.4, 1.8), (0, -3.0, 1.8), (0, -4.6, 2.2), 26, 30)
+def s7a(t): return C(t, 24.0, 26.6, (4.4, -1.0, 1.8), (3.8, -1.6, 1.9), (0, -3.0, 1.9), (0, -4.4, 2.0), 24, 28)
 @shot(26.6, 29.0)
 def s7b(t): return C(t, 26.6, 29.0, (6.2, -2.4, .8), (6.0, -2.9, .9), (0, -3.6, 2.1), (0, -3.6, 1.7), 22, 22)
 @shot(29.0, 31.6)
 def s7c(t):
-    if t < 30.3: return C(t, 29.0, 30.3, (3.6, -8.6, 2.6), (3.7, -8.5, 2.6), (0, -4.2, 1.6), (0, -4.3, 1.6), 28)
+    if t < 30.3: return C(t, 29.0, 30.3, (5.6, -4.3, 2.0), (5.6, -4.0, 2.0), (0, -4.8, 1.6), (0, -4.8, 1.6), 26)
     return C(t, 30.3, 31.6, (-1.3, -1.2, 1.9), (-1.5, -1.0, 1.9), (0, -5.6, 2.0), (0, -5.7, 2.0), 28)
 @shot(31.6, 34.2)
 def s7d(t): return C(t, 31.6, 34.2, (8.5, -9.5, 3.6), (8.0, -8.0, 3.0), (0, -4.6, 1.0), (0, -3.0, 1.0), 24)
@@ -473,8 +567,14 @@ LAMPS = V['lamps']; CRATES = V['crates']; CRATE0 = [(c.location.copy(), c.rotati
 def apply(t):
     s.frame_current = int(round(t * FPS))
     # --- Kai
-    pos, h, P, face, sword, lant, rootrot = kai_state(t)
-    kai.pose(pos, h, P, P.get('hz', 0.0)); kai.root.rotation_euler = (rootrot[0], rootrot[1], h)
+    kt, rt = sample_trails(t)
+    for nm, sm in (('trail_b', kt), ('trail_r', rt)):
+        if sm: v_, f_, a_ = trail_geo(sm); set_mesh(F[nm], v_, f_, fade=a_)
+        else: set_mesh(F[nm], [], [])
+    pos, h, P, face, sword, lant, rootrot = pose_kai(t)
+    if not sword or t >= T_ARMOR: set_mesh(F['trail_b'], [], [])
+    for i, (o, ln) in enumerate(zip(kai.tails, (.95, .8))):
+        v_, f_, u_ = scarf_geo(t, i, ln); set_mesh(o, v_, f_, uvs=u_, smooth=True)
     kai.set_face(face); kai.hide(t >= T_ARMOR)
     for o in [c for c in kai.sword.children_recursive]: o.hide_render = not sword or t >= T_ARMOR
     for o in kai.lantern.children_recursive: o.hide_render = not lant
@@ -485,8 +585,8 @@ def apply(t):
     glow = 6 + (40 * math.exp(-max(0, t - T_PULL) * 2) if t >= T_PULL else 0) + (60 * seg(t, T_ZAP, T_ZAP + .1) * (1 - .6 * seg(t, T_ZAP + .3, 37.0)) if T_ZAP <= t < 37.8 else 0)
     kai.blade_mat.node_tree.nodes['em'].inputs['Strength'].default_value = glow
     # --- knight
-    kp, kh, KP, kface, kvis, helm, eyes, ksword = knight_state(t)
-    kn.pose(kp, kh, KP, KP.get('hz', 0.0)); kn.set_face(kface); kn.hide(not kvis)
+    kp, kh, KP, kface, kvis, helm, eyes, ksword = pose_kn(t)
+    kn.set_face(kface); kn.hide(not kvis)
     if kvis:
         for o in kn.sword.children_recursive: o.hide_render = not ksword
         dt = t - T_HELM

@@ -32,7 +32,8 @@ put('portal', 9.6, .8, fo=1.0); put('whoosh', 13.1, .6); put('impact', 14.0, 1.0
 put('footrun', 16.5, .5, 3.8, True, fo=.2)
 put('charge', 21.1, .7); put('strike', T := 22.4, .6); put('zap', 22.4, .3)
 # the fight
-for t in (24.9, 26.95, 27.1, 29.3, 29.9, 30.5, 32.15, 37.15): put('swoosh', t, .55)
+for t in (24.9, 26.95, 27.2, 27.45, 27.7, 29.3, 29.9, 30.5, 32.15, 37.15): put('swoosh', t, .55)
+put('impact', 27.95, .7); put('zap', 27.95, .35)
 for t, g in [(25.15, .9), (29.45, .75), (30.05, .75), (30.65, .8)]: put('clash', t, g)
 put('slam', 32.4, 1.0); put('boom', 32.4, .4)
 put('zap', 35.2, .9); put('thunder', 35.2, .6)
