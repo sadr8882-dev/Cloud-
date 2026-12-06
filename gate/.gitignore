@@ -1,0 +1,5 @@
+assets/
+render/
+*.blend
+*.blend1
+audio/mix.wav
