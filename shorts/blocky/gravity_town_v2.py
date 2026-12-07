@@ -988,6 +988,110 @@ except Exception as ex:  # older/newer glare API
     print("GLARE", ex)
     cnt.links.new(IMG, comp.inputs["Image"])
 
+# ------------------------------------------------------------------ look presets (LOOK env): A realistic, B toy plastic,
+# C golden hour, D cartoon outline, E bright candy
+LOOK = os.environ.get("LOOK", "A")
+CHAR_MATS = [m for m in bpy.data.materials if any(m.name.startswith(n) for n in
+             ("grandpa", "mayor", "hero", "ex1", "ex2", "ex3", "kid1", "kid2"))]
+
+
+def each_bsdf(mats):
+    for m in mats:
+        if m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    yield n
+
+
+if LOOK == "B":                       # glossy toy plastic characters, crisp light
+    for b in each_bsdf(CHAR_MATS):
+        b.inputs["Coat Weight"].default_value = 0.6
+        b.inputs["Coat Roughness"].default_value = 0.08
+        b.inputs["Roughness"].default_value = 0.35
+        b.inputs["Sheen Weight"].default_value = 0.0
+    sun.data.angle = math.radians(1.0)
+elif LOOK == "C":                     # golden hour: low warm sun, long shadows, warm grade
+    SUN_EL = math.radians(14)
+    SUN_ROT = (math.pi / 2 - SUN_EL, 0, math.radians(240))
+    sun.data.color = (1.0, 0.72, 0.45)
+    sun.data.energy = 5.5
+    sky.sun_elevation = SUN_EL
+    sky.sun_rotation = math.radians(240) + math.pi
+    grad.color_ramp.elements[0].color = (1.0, 0.72, 0.5, 1)
+    grad.color_ramp.elements[1].color = (0.18, 0.32, 0.7, 1)
+    haze.inputs[2].default_value = (1.0, 0.75, 0.55, 1)
+elif LOOK == "D":                     # cartoon: black outlines, flatter shading, saturated
+    # outlines: edge-detect a character mask in the compositor (object index pass)
+    for ch in (grandpa, mayor, hero, ex1, ex2, ex3, kid1, kid2):
+        for ob in [ch.mesh] + [o for e in ch.extras for o in [e] + list(e.children_recursive) if o.type == "MESH"]:
+            ob.pass_index = 1
+    ball.pass_index = 1
+    VL.use_pass_object_index = True
+    VL.use_pass_normal = True
+    idm = cnt.nodes.new("CompositorNodeIDMask")
+    idm.index = 1
+    idm.use_antialiasing = False
+    cnt.links.new(rl.outputs["IndexOB"], idm.inputs[0])
+    sob = cnt.nodes.new("CompositorNodeFilter")
+    sob.filter_type = "SOBEL"
+    cnt.links.new(idm.outputs[0], sob.inputs["Image"])
+    nsob = cnt.nodes.new("CompositorNodeFilter")              # inner lines from normal breaks
+    nsob.filter_type = "SOBEL"
+    cnt.links.new(rl.outputs["Normal"], nsob.inputs["Image"])
+    nbw = cnt.nodes.new("CompositorNodeRGBToBW")
+    cnt.links.new(nsob.outputs[0], nbw.inputs[0])
+    nth = cnt.nodes.new("CompositorNodeMath")
+    nth.operation = "GREATER_THAN"
+    nth.inputs[1].default_value = 0.9
+    cnt.links.new(nbw.outputs[0], nth.inputs[0])
+    nin = cnt.nodes.new("CompositorNodeMath")
+    nin.operation = "MULTIPLY"
+    cnt.links.new(nth.outputs[0], nin.inputs[0])
+    cnt.links.new(idm.outputs[0], nin.inputs[1])
+    sbw = cnt.nodes.new("CompositorNodeRGBToBW")
+    cnt.links.new(sob.outputs[0], sbw.inputs[0])
+    edge = cnt.nodes.new("CompositorNodeMath")
+    edge.operation = "MAXIMUM"
+    cnt.links.new(sbw.outputs[0], edge.inputs[0])
+    cnt.links.new(nin.outputs[0], edge.inputs[1])
+    ecl = cnt.nodes.new("CompositorNodeMath")
+    ecl.operation = "MINIMUM"
+    ecl.inputs[1].default_value = 1.0
+    cnt.links.new(edge.outputs[0], ecl.inputs[0])
+    eblur = cnt.nodes.new("CompositorNodeBlur")
+    eblur.size_x = eblur.size_y = 1
+    cnt.links.new(ecl.outputs[0], eblur.inputs[0])
+    ink = cnt.nodes.new("CompositorNodeMixRGB")
+    src = comp.inputs["Image"].links[0].from_socket
+    cnt.links.new(eblur.outputs[0], ink.inputs["Fac"])
+    cnt.links.new(src, ink.inputs[1])
+    ink.inputs[2].default_value = (0.01, 0.01, 0.015, 1)
+    cnt.links.new(ink.outputs[0], comp.inputs["Image"])
+    for b in each_bsdf(CHAR_MATS):
+        b.inputs["Roughness"].default_value = 0.9
+        b.inputs["Sheen Weight"].default_value = 0.0
+    scene.view_settings.look = "AgX - Very High Contrast"
+    BG_L_S.default_value = 0.5
+elif LOOK == "E":                     # bright candy: lifted exposure, strong saturation, soft shadows, more bloom
+    sun.data.angle = math.radians(8)
+    sun.data.energy = 4.0
+    BG_L_S.default_value = 0.45
+    scene.view_settings.exposure = 0.35
+    scene.view_settings.look = "AgX - Punchy"
+    for b in each_bsdf(CHAR_MATS):
+        c = b.inputs["Base Color"].default_value
+        h = max(c[0], c[1], c[2])
+        b.inputs["Base Color"].default_value = tuple(min(1.0, h - (h - x) * 1.35) for x in c[:3]) + (1,)
+    try:
+        gl.mix = -0.6
+    except Exception:
+        pass
+    sat = cnt.nodes.new("CompositorNodeHueSat")
+    sat.inputs["Saturation"].default_value = 1.25
+    src = comp.inputs["Image"].links[0].from_socket
+    cnt.links.new(src, sat.inputs["Image"])
+    cnt.links.new(sat.outputs["Image"], comp.inputs["Image"])
+
 scene.frame_start, scene.frame_end = f0, f1
 stills = os.environ.get("STILLS")
 if stills:
