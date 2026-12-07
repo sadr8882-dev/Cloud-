@@ -103,6 +103,48 @@ def ray_down(x, y, top=80.0, ignore=()):
 town = empty("town")                       # everything that flies away is parented here
 city_roots, city_objs = L.import_asset("city", "city_src")
 CITY_COL = bpy.data.collections["city_src"]
+
+
+def drop_bad_normal_maps(objs):
+    """Some city textures ship 'normal' maps that are tilted on average (mean ~(0.70,0.70,0.91) instead of
+    (0.5,0.5,1)): every pixel's normal leans away from the sun and whole sunlit facades render black."""
+    import numpy as np
+    seen, bad = set(), []
+    for o in objs:
+        for sl in getattr(o, "material_slots", []):
+            m = sl.material
+            if not m or not m.use_nodes or m.name in seen:
+                continue
+            seen.add(m.name)
+            for nm in [n for n in m.node_tree.nodes if n.bl_idname == "ShaderNodeNormalMap"]:
+                src = nm.inputs["Color"].links[0].from_node if nm.inputs["Color"].links else None
+                if not (src and src.bl_idname == "ShaderNodeTexImage" and src.image):
+                    continue
+                img = src.image
+                px = np.empty(len(img.pixels), dtype=np.float32)
+                img.pixels.foreach_get(px)
+                mu = px.reshape(-1, img.channels)[:, :3].mean(axis=0)
+                if abs(mu[0] - 0.5) > 0.1 or abs(mu[1] - 0.5) > 0.1:
+                    for l in list(nm.outputs["Normal"].links):
+                        m.node_tree.links.remove(l)
+                    bad.append((m.name, [round(float(x), 2) for x in mu]))
+    print("DROPPED_NORMALS", len(bad), bad[:12])
+
+
+drop_bad_normal_maps(city_objs)
+
+# the inner court behind the tower sits under a 10 m overhang: no sun, little sky. A soft warm bounce card
+# (what a film crew would use) lifts it from pure black to a readable shaded wall.
+bpy.ops.object.light_add(type="AREA", location=(11.0, -16.5, 5.0))
+court_fill = bpy.context.object
+court_fill.name = "court_fill"
+court_fill.data.shape = "RECTANGLE"
+court_fill.data.size, court_fill.data.size_y = 9.0, 9.0
+court_fill.data.energy = float(os.environ.get("COURT", "650"))
+court_fill.data.color = (1.0, 0.9, 0.78)
+court_fill.rotation_euler = (math.radians(-90), 0, 0)       # facing -Y, into the court
+court_fill.visible_glossy = False
+court_fill.parent = town
 VL.update()
 CMN, CMX = L.world_bbox(city_objs)
 TILE_C = Vector(((CMN.x + CMX.x) / 2, (CMN.y + CMX.y) / 2, 0))
@@ -159,28 +201,44 @@ for ix in (-1, 0, 1):
 
 # ------------------------------------------------------------------ ground: grass around, a pit under the town
 def grass_mat():
+    """Scanned CC0 grass (Poly Haven leafy_grass) tiled every 2.5 m, broken up by a large-scale tint noise."""
     m = bpy.data.materials.new("grass")
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
+    d = os.path.join(L.ASSETS, "polyhaven", "leafy_grass")
     tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (0.4, 0.4, 0.4)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+
+    def img(fn, nc):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(d, fn))
+        if nc:
+            t.image.colorspace_settings.name = "Non-Color"
+        nt.links.new(mp.outputs[0], t.inputs[0])
+        return t
+    col, nor, rgh = img("col.jpg", False), img("nor.jpg", True), img("rough.jpg", True)
     nz = nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 0.08
-    nz.inputs["Detail"].default_value = 6
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.13, 0.32, 0.07, 1)
-    ramp.color_ramp.elements[1].color = (0.32, 0.48, 0.12, 1)
+    nz.inputs["Scale"].default_value = 0.05
+    nz.inputs["Detail"].default_value = 4
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.42, 0.8, 0.3, 1)
+    ramp.color_ramp.elements[1].color = (0.6, 1.0, 0.42, 1)
     nt.links.new(nz.outputs["Fac"], ramp.inputs[0])
-    nt.links.new(ramp.outputs[0], b.inputs["Base Color"])
-    fine = nt.nodes.new("ShaderNodeTexNoise")
-    fine.inputs["Scale"].default_value = 9.0
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.25
-    nt.links.new(tc.outputs["Object"], fine.inputs["Vector"])
-    nt.links.new(fine.outputs["Fac"], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
-    b.inputs["Roughness"].default_value = 0.9
+    mul = nt.nodes.new("ShaderNodeMixRGB")
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Fac"].default_value = 1.0
+    nt.links.new(col.outputs[0], mul.inputs[1])
+    nt.links.new(ramp.outputs[0], mul.inputs[2])
+    nt.links.new(mul.outputs[0], b.inputs["Base Color"])
+    nt.links.new(rgh.outputs[0], b.inputs["Roughness"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = 1.0
+    nt.links.new(nor.outputs[0], nm.inputs["Color"])
+    nt.links.new(nm.outputs[0], b.inputs["Normal"])
     m.diffuse_color = (0.2, 0.4, 0.1, 1)
     return m
 
@@ -436,9 +494,10 @@ def char(name, **kw):
 
 
 grandpa = char("grandpa", skin=(0.78, 0.5, 0.34), shirt=(0.1, 0.3, 0.17), pants=(0.22, 0.15, 0.1),
-               hair="pack:blond", hair_color=(0.5, 0.0, 1.15), face="content", height=1.8)
-mayor = char("mayor", skin=(0.86, 0.56, 0.4), shirt=(0.1, 0.1, 0.13), pants=(0.1, 0.1, 0.13), hat="tophat",
-             face="smile", height=1.9)
+               hair="pack:blond", hair_color=(0.5, 0.0, 1.15), face="content", height=1.8,
+               shirt_tex="knitted_fleece", pants_tex="ribbed_corduroy")
+mayor = char("mayor", skin=(0.86, 0.56, 0.4), shirt=(0.035, 0.035, 0.045), pants=(0.035, 0.035, 0.045), hat="tophat",
+             face="smile", height=1.9, shirt_tex="caban", pants_tex="caban")
 hero = char("hero", skin=(0.82, 0.52, 0.32), shirt=(0.9, 0.16, 0.14), pants=(0.14, 0.2, 0.45), hair="pack:brown",
             face="smile", height=1.85)
 ex1 = char("ex1", skin=(0.5, 0.33, 0.21), shirt=(0.18, 0.62, 0.36), pants=(0.22, 0.22, 0.5), hair="hair_spiky",
@@ -446,7 +505,7 @@ ex1 = char("ex1", skin=(0.5, 0.33, 0.21), shirt=(0.18, 0.62, 0.36), pants=(0.22,
 ex2 = char("ex2", skin=(0.86, 0.58, 0.42), shirt=(0.95, 0.78, 0.18), pants=(0.32, 0.18, 0.45), hair="pack:blond",
            face="laugh", height=1.75)
 ex3 = char("ex3", skin=(0.7, 0.45, 0.3), shirt=(0.85, 0.35, 0.65), pants=(0.18, 0.18, 0.22), hair="pack:blond_long",
-           face="smile", height=1.78)
+           face="smile", height=1.78, shirt_tex="jersey_melange")
 kid1 = char("kid1", skin=(0.82, 0.55, 0.36), shirt=(0.2, 0.6, 0.95), pants=(0.95, 0.6, 0.2), hair="pack:blue",
             face="laugh", height=1.35)
 kid2 = char("kid2", skin=(0.48, 0.31, 0.2), shirt=(0.55, 0.85, 0.3), pants=(0.3, 0.3, 0.7), hair="pack:bacon_girl",
@@ -520,13 +579,15 @@ def p_lie(c):
 
 
 # ------------------------------------------------------------------ lights, sky, space
-SUN_EL, SUN_AZ = math.radians(42), math.radians(208)
+SUN_AZ_POS = math.radians(60)                     # direction TO the sun (from +X, counter-clockwise)
+SUN_EL = math.radians(47.8)
 bpy.ops.object.light_add(type="SUN")
 sun = bpy.context.object
-sun.data.energy = 4.6
-sun.data.angle = math.radians(2.0)
-sun.data.color = (1.0, 0.94, 0.84)
-SUN_ROT = (math.pi / 2 - SUN_EL, 0, SUN_AZ)
+sun.data.energy = float(os.environ.get("SUN", "3.6"))
+sun.data.angle = math.radians(0.6)
+sun.data.color = (1.0, 0.95, 0.86)
+_sd = Vector((math.cos(SUN_AZ_POS) * math.cos(SUN_EL), math.sin(SUN_AZ_POS) * math.cos(SUN_EL), math.sin(SUN_EL)))
+SUN_ROT = (-_sd).to_track_quat("-Z", "Y").to_euler()
 sun.rotation_euler = SUN_ROT
 
 world = bpy.data.worlds.new("w")
@@ -535,26 +596,17 @@ world.use_nodes = True
 wn = world.node_tree
 wn.nodes.clear()
 w_out = wn.nodes.new("ShaderNodeOutputWorld")
-sky = wn.nodes.new("ShaderNodeTexSky")                 # physically based sky lights the scene
-sky.sky_type = "NISHITA"
-sky.sun_disc = False
-sky.sun_elevation = SUN_EL
-sky.sun_rotation = SUN_AZ + math.pi
-sky.altitude = 300
-sky.dust_density = 1.0
-bg_light = wn.nodes.new("ShaderNodeBackground")
-wn.links.new(sky.outputs[0], bg_light.inputs[0])
-bg_light.inputs[1].default_value = 0.28
-# what the camera sees: a vivid gradient sky by day, stars at night
+# a real photographed sunny sky (Poly Haven HDRI, CC0), rotated so its sun matches the sun lamp
+HDR_SUN_AZ, HDR_SUN_EL = math.radians(145.7), math.radians(47.8)
+SKY_ROT = HDR_SUN_AZ - SUN_AZ_POS
 tcw = wn.nodes.new("ShaderNodeTexCoord")
-sepw = wn.nodes.new("ShaderNodeSeparateXYZ")
-wn.links.new(tcw.outputs["Generated"], sepw.inputs[0])
-grad = wn.nodes.new("ShaderNodeValToRGB")
-grad.color_ramp.elements[0].position = 0.0
-grad.color_ramp.elements[0].color = (0.62, 0.78, 0.98, 1)
-grad.color_ramp.elements[1].position = 0.55
-grad.color_ramp.elements[1].color = (0.09, 0.3, 0.85, 1)
-wn.links.new(sepw.outputs["Z"], grad.inputs[0])
+mapw = wn.nodes.new("ShaderNodeMapping")
+mapw.inputs["Rotation"].default_value = (0, 0, SKY_ROT)
+wn.links.new(tcw.outputs["Generated"], mapw.inputs["Vector"])
+envt = wn.nodes.new("ShaderNodeTexEnvironment")
+envt.image = bpy.data.images.load(os.path.join(L.ASSETS, "polyhaven", "sky_4k.hdr"))
+wn.links.new(mapw.outputs[0], envt.inputs["Vector"])
+grad = None
 vor = wn.nodes.new("ShaderNodeTexVoronoi")
 vor.feature = "DISTANCE_TO_EDGE" if False else "F1"
 vor.inputs["Scale"].default_value = 420.0
@@ -587,12 +639,16 @@ space_col.inputs["Color2"].default_value = (1.0, 1.0, 1.0, 1)
 wn.links.new(star_amt.outputs[0], space_col.inputs["Fac"])
 day_night = wn.nodes.new("ShaderNodeMixRGB")
 DAYNIGHT = day_night.inputs["Fac"]
-wn.links.new(grad.outputs[0], day_night.inputs["Color1"])
+wn.links.new(envt.outputs["Color"], day_night.inputs["Color1"])
 wn.links.new(space_col.outputs[0], day_night.inputs["Color2"])
 bg_cam = wn.nodes.new("ShaderNodeBackground")
 wn.links.new(day_night.outputs[0], bg_cam.inputs[0])
 BG_CAM_S = bg_cam.inputs[1]
 BG_CAM_S.default_value = 1.0
+bg_light = wn.nodes.new("ShaderNodeBackground")
+wn.links.new(day_night.outputs[0], bg_light.inputs[0])
+DAY_FILL = float(os.environ.get("FILL", "1.6"))   # sky light on shaded walls
+bg_light.inputs[1].default_value = DAY_FILL
 lp = wn.nodes.new("ShaderNodeLightPath")
 mix = wn.nodes.new("ShaderNodeMixShader")
 wn.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
@@ -866,7 +922,7 @@ def update(scn, *_):
     sp = smooth((t - T_SPACE) / 2.2)
     DAYNIGHT.default_value = sp
     STAR_K.default_value = lerp(0.0, 3.0, sp)
-    BG_L_S.default_value = lerp(0.28, 0.07, sp)
+    BG_L_S.default_value = lerp(DAY_FILL, 0.07, sp)
     for g in ground:
         g.hide_render = sp > 0.6
     pit_box.hide_render = sp > 0.6
@@ -876,7 +932,7 @@ def update(scn, *_):
     earth.hide_render = t < T_SPACE + 0.8
     earth.location = Vector((-60, -900, tz - 470))
     earth.rotation_euler = (EARTH_SPIN.x + 0.4, EARTH_SPIN.y, EARTH_SPIN.z + t * 0.02)
-    sun.data.energy = lerp(4.6, 5.5, sp)
+    sun.data.energy = lerp(SUN_E, 5.0, sp)
     if HAZE_K is not None:
         HAZE_K.default_value = 0.8 * (1 - sp)
 
@@ -903,6 +959,7 @@ def update(scn, *_):
 
 
 HAZE_K = None
+SUN_E = sun.data.energy
 bpy.app.handlers.frame_change_pre.append(update)
 
 # ------------------------------------------------------------------ render settings
@@ -973,7 +1030,7 @@ cnt.links.new(not_sky.outputs[0], hk2.inputs[1])
 haze = cnt.nodes.new("CompositorNodeMixRGB")
 cnt.links.new(hk2.outputs[0], haze.inputs["Fac"])
 cnt.links.new(rl.outputs["Image"], haze.inputs[1])
-haze.inputs[2].default_value = (0.66, 0.78, 0.95, 1)
+haze.inputs[2].default_value = (0.72, 0.8, 0.9, 1)
 IMG = haze.outputs[0]
 try:
     gl = cnt.nodes.new("CompositorNodeGlare")
@@ -1095,6 +1152,7 @@ elif LOOK == "E":                     # bright candy: lifted exposure, strong sa
 scene.frame_start, scene.frame_end = f0, f1
 stills = os.environ.get("STILLS")
 if stills:
+    r.use_overwrite = True
     for f in [int(x) for x in stills.split(",")]:
         scene.frame_set(f)
         r.filepath = os.path.join(OUT, f"s_{f:04d}.png")

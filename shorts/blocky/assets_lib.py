@@ -142,7 +142,21 @@ def fabric(name, rgb, scale=180.0):
     return m
 
 
-def _bsdf_into(nt, rgb, rough, sheen=0.0, sss=0.0, bump_scale=0.0):
+TEXDIR = os.path.join(ASSETS, "polyhaven")      # CC0 scanned PBR textures from Poly Haven
+
+
+def _img(nt, path, non_color=False):
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(path, check_existing=True)
+    if non_color:
+        t.image.colorspace_settings.name = "Non-Color"
+    t.projection = "BOX"
+    t.projection_blend = 0.35
+    t.interpolation = "Cubic"
+    return t
+
+
+def _bsdf_into(nt, rgb, rough, sheen=0.0, sss=0.0, bump_scale=0.0, tex=None, tex_scale=2.0, bump_strength=0.08):
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = (*rgb, 1)
     b.inputs["Roughness"].default_value = rough
@@ -152,13 +166,57 @@ def _bsdf_into(nt, rgb, rough, sheen=0.0, sss=0.0, bump_scale=0.0):
         b.inputs["Subsurface Weight"].default_value = sss
         b.inputs["Subsurface Radius"].default_value = (0.8, 0.4, 0.3)
         b.inputs["Subsurface Scale"].default_value = 0.02
+    if tex:
+        b.inputs["Sheen Weight"].default_value = min(sheen, 0.08)
+    if tex:                                   # real fabric scan, tinted to the outfit colour (overlay keeps the weave)
+        d = os.path.join(TEXDIR, tex)
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        k = {"knitted_fleece": 0.45, "ribbed_corduroy": 0.6, "caban": 0.8, "jersey_melange": 0.8}.get(tex, 1.0)
+        mp.inputs["Scale"].default_value = (tex_scale * k,) * 3
+        nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        col = _img(nt, os.path.join(d, "col.jpg"))
+        nt.links.new(mp.outputs[0], col.inputs[0])
+        grey = nt.nodes.new("ShaderNodeHueSaturation")
+        grey.inputs["Saturation"].default_value = 0.0
+        grey.inputs["Value"].default_value = 1.9
+        nt.links.new(col.outputs["Color"], grey.inputs["Color"])
+        ov = nt.nodes.new("ShaderNodeMixRGB")
+        ov.blend_type = "MULTIPLY"                 # dark cloth stays dark, light cloth keeps the weave
+        ov.inputs["Fac"].default_value = 1.0
+        ov.inputs["Color1"].default_value = (*rgb, 1)
+        nt.links.new(grey.outputs[0], ov.inputs["Color2"])
+        nt.links.new(ov.outputs[0], b.inputs["Base Color"])
+        rg = _img(nt, os.path.join(d, "rough.jpg"), True)
+        nt.links.new(mp.outputs[0], rg.inputs[0])
+        rmap = nt.nodes.new("ShaderNodeMapRange")            # cloth is matte: keep roughness high
+        rmap.inputs["To Min"].default_value = 0.7
+        rmap.inputs["To Max"].default_value = 1.0
+        nt.links.new(rg.outputs["Color"], rmap.inputs["Value"])
+        nt.links.new(rmap.outputs[0], b.inputs["Roughness"])
+        nm = _img(nt, os.path.join(d, "nor.jpg"), True)
+        nt.links.new(mp.outputs[0], nm.inputs[0])
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.inputs["Strength"].default_value = 2.0
+        nt.links.new(nm.outputs["Color"], nmap.inputs["Color"])
+        folds = nt.nodes.new("ShaderNodeTexNoise")  # soft creases and folds on top of the weave
+        folds.inputs["Scale"].default_value = 9.0
+        folds.inputs["Detail"].default_value = 3
+        folds.inputs["Distortion"].default_value = 0.6
+        nt.links.new(tc.outputs["Generated"], folds.inputs["Vector"])
+        fb = nt.nodes.new("ShaderNodeBump")
+        fb.inputs["Strength"].default_value = 0.5
+        nt.links.new(folds.outputs["Fac"], fb.inputs["Height"])
+        nt.links.new(nmap.outputs[0], fb.inputs["Normal"])
+        nt.links.new(fb.outputs["Normal"], b.inputs["Normal"])
+        return b
     if bump_scale:
         tc = nt.nodes.new("ShaderNodeTexCoord")
         nz = nt.nodes.new("ShaderNodeTexNoise")
         nz.inputs["Scale"].default_value = bump_scale
         nz.inputs["Detail"].default_value = 4
         bp = nt.nodes.new("ShaderNodeBump")
-        bp.inputs["Strength"].default_value = 0.08
+        bp.inputs["Strength"].default_value = bump_strength
         nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
         nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
         nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
@@ -327,7 +385,8 @@ class Character:
         return cls._template
 
     def __init__(self, name, skin=(0.98, 0.8, 0.6), shirt=(0.9, 0.2, 0.2), pants=(0.15, 0.2, 0.45),
-                 sleeves=None, hair=None, hair_color=None, hat=None, height=1.85, face="smile", faces=None):
+                 sleeves=None, hair=None, hair_color=None, hat=None, height=1.85, face="smile", faces=None,
+                 shirt_tex="cotton_jersey", pants_tex="denim_fabric", tex_scale=4.0):
         roots, new, t_arm, t_mesh = Character.template()
         # duplicate the template hierarchy (armature + mesh + its parent empties)
         src = [o for o in new]
@@ -348,10 +407,10 @@ class Character:
         s = height / max(1e-6, size_of(self.root).z)
         self.root.scale = (s, s, s)
         # per-object materials
-        SK = dict(rgb=skin, rough=0.5, sss=0.1)
-        SH = dict(rgb=sleeves or shirt, rough=0.78, sheen=0.4, bump_scale=180)
-        TR = dict(rgb=shirt, rough=0.78, sheen=0.4, bump_scale=180)
-        PN = dict(rgb=pants, rough=0.8, sheen=0.3, bump_scale=140)
+        SK = dict(rgb=skin, rough=0.5, sss=0.25, bump_scale=420, bump_strength=0.04)
+        SH = dict(rgb=sleeves or shirt, rough=0.78, sheen=0.4, tex=shirt_tex, tex_scale=tex_scale)
+        TR = dict(rgb=shirt, rough=0.78, sheen=0.4, tex=shirt_tex, tex_scale=tex_scale)
+        PN = dict(rgb=pants, rough=0.8, sheen=0.3, tex=pants_tex, tex_scale=tex_scale)
         arm_m = split_mat(f"{name}_arm", SK, SH, self.WRIST)
         trunk_m = split_mat(f"{name}_trunk", PN, TR, self.BELT, top=SK, z2=self.NECK)
         mats = [trunk_m, arm_m, trunk_m, trunk_m, arm_m]
