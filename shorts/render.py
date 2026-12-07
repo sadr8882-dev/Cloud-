@@ -55,7 +55,7 @@ def prep(W):
             if len(idx):
                 a = a[max(0, idx[0] - 400): idx[-1] + 2000]
             clips.append((t, a))
-            lines.append(dict(t=t, d=len(a) / SR, text=text))
+            lines.append(dict(t=t, d=len(a) / SR, text=text, scene=i))
             t += len(a) / SR + 0.18
         t += 0.25
         scenes.append(dict(st=st, en=t))
@@ -69,31 +69,22 @@ def prep(W):
         voice[s0:s0 + len(a)] += a
     tt = np.arange(len(voice)) / SR
 
-    # original ambient score: slow minor pads + a soft low heartbeat
-    chords = [[55, 110, 130.8, 164.8], [43.65, 87.3, 130.8, 174.6],
-              [49, 98, 146.8, 196], [41.2, 82.4, 123.5, 164.8]]
-    music, seg = np.zeros_like(voice), 8.0
-    for k in range(int(dur / seg) + 2):
-        s0 = int(k * seg * SR)
-        if s0 >= len(music):
-            break
-        sl = slice(s0, min(len(music), int((k + 1) * seg * SR) + SR))
-        x = tt[sl] - k * seg
-        env = np.clip(x / 1.5, 0, 1) * np.clip((seg + 1 - x) / 1.5, 0, 1)
-        music[sl] += env * sum(np.sin(2 * np.pi * f * tt[sl]) * (0.5 if f < 60 else 0.25)
-                               for f in chords[k % 4])
-    music *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.25 * tt)
-    beat = np.zeros_like(voice)
-    for b in np.arange(1.0, dur, 1.1):
-        s0, m = int(b * SR), int(0.25 * SR)
-        x = np.arange(m) / SR
-        if s0 + m < len(beat):
-            beat[s0:s0 + m] += np.sin(2 * np.pi * 50 * x) * np.exp(-x * 18)
-    music = music * 0.05 + beat * 0.12
+    if story.get("music") == "playful":
+        music = playful_score(tt, dur)
+    else:
+        music = dark_score(tt, dur)
+    sfx = np.zeros_like(voice)
+    sfx_list = story.get("sfx") or (json.load(open(f"{W}/sfx.json")) if os.path.exists(f"{W}/sfx.json") else [])
+    for t0, kind in sfx_list:
+        a = SFX[kind]()
+        s0 = int(t0 * SR)
+        if 0 <= s0 < len(sfx):
+            m = min(len(a), len(sfx) - s0)
+            sfx[s0:s0 + m] += a[:m]
     level = np.convolve(np.abs(voice), np.ones(4410) / 4410, mode="same")
     duck = 1 - 0.5 * np.clip(level * 20, 0, 1)
     fade = np.clip(tt / 1.0, 0, 1) * np.clip((dur - tt) / 1.2, 0, 1)
-    mix = (voice + music * duck) * fade
+    mix = (voice + music * duck + sfx * 0.22) * fade
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.89
     (mix[:n] * 32767).astype(np.int16).tofile(f"{W}/mix.raw")
 
@@ -113,10 +104,112 @@ def prep(W):
             dd = L["d"] * (len(c) + 3) / tot
             caps.append([x, x + dd, c.upper()])
             x += dd
-    tl = dict(dur=dur, frames=int(dur * FPS), scenes=scenes, caps=caps)
+    tl = dict(dur=dur, frames=int(dur * FPS), scenes=scenes, caps=caps, lines=lines)
     json.dump(tl, open(f"{W}/timeline.json", "w"), indent=1)
     print(f"duration {dur:.2f}s, {tl['frames']} frames")
     return tl
+
+
+# ---------------------------------------------------------------- score & sound effects (all synthesized)
+def dark_score(tt, dur):
+    """Slow minor pads + a soft low heartbeat (horror / mystery)."""
+    chords = [[55, 110, 130.8, 164.8], [43.65, 87.3, 130.8, 174.6],
+              [49, 98, 146.8, 196], [41.2, 82.4, 123.5, 164.8]]
+    music, seg = np.zeros_like(tt), 8.0
+    for k in range(int(dur / seg) + 2):
+        s0 = int(k * seg * SR)
+        if s0 >= len(music):
+            break
+        sl = slice(s0, min(len(music), int((k + 1) * seg * SR) + SR))
+        x = tt[sl] - k * seg
+        env = np.clip(x / 1.5, 0, 1) * np.clip((seg + 1 - x) / 1.5, 0, 1)
+        music[sl] += env * sum(np.sin(2 * np.pi * f * tt[sl]) * (0.5 if f < 60 else 0.25)
+                               for f in chords[k % 4])
+    music *= 0.75 + 0.25 * np.sin(2 * np.pi * 0.25 * tt)
+    beat = np.zeros_like(tt)
+    for b in np.arange(1.0, dur, 1.1):
+        s0, m = int(b * SR), int(0.25 * SR)
+        x = np.arange(m) / SR
+        if s0 + m < len(beat):
+            beat[s0:s0 + m] += np.sin(2 * np.pi * 50 * x) * np.exp(-x * 18)
+    return music * 0.05 + beat * 0.12
+
+
+def _note(f, d, kind="pluck"):
+    x = np.arange(int(d * SR)) / SR
+    if kind == "pluck":
+        w = np.sin(2 * np.pi * f * x) + 0.35 * np.sin(4 * np.pi * f * x) + 0.15 * np.sin(6 * np.pi * f * x)
+        return w * np.exp(-x * 6) * np.clip(x / 0.005, 0, 1)
+    if kind == "bass":
+        return (np.sin(2 * np.pi * f * x) + 0.2 * np.sin(4 * np.pi * f * x)) * np.exp(-x * 3) * np.clip(x / 0.01, 0, 1)
+    return np.sin(2 * np.pi * f * x) * np.exp(-x * 30)
+
+
+def playful_score(tt, dur):
+    """Bouncy major-key pluck arpeggios, walking bass and a light kick/shaker (comedy)."""
+    bpm = 112
+    beat = 60 / bpm
+    out = np.zeros_like(tt)
+    prog = [(261.6, [0, 4, 7, 12]), (196.0, [0, 4, 7, 11]), (220.0, [0, 3, 7, 12]), (174.6, [0, 4, 7, 9])]
+    rng = np.random.default_rng(3)
+    n_beats = int(dur / beat) + 1
+    for b in range(n_beats):
+        root, iv = prog[(b // 4) % 4]
+        t0 = b * beat
+        def put(a, t):
+            s0 = int(t * SR)
+            if s0 < len(out):
+                m = min(len(a), len(out) - s0)
+                out[s0:s0 + m] += a[:m]
+        put(_note(root / 2, beat * 0.9, "bass") * 0.5, t0)
+        for k in range(2):                                    # eighth-note arpeggio
+            f = root * 2 ** (iv[(b * 2 + k) % 4] / 12)
+            put(_note(f * 2, beat * 0.6) * 0.18, t0 + k * beat / 2)
+        x = np.arange(int(0.18 * SR)) / SR
+        if b % 2 == 0:
+            put(np.sin(2 * np.pi * (110 * np.exp(-x * 25) + 45) * x) * np.exp(-x * 20) * 0.5, t0)
+        put(rng.normal(0, 1, len(x)) * np.exp(-x * 60) * 0.05, t0 + beat / 2)
+    return out * 0.13
+
+
+def _sfx_bell():
+    x = np.arange(int(2.5 * SR)) / SR
+    return sum(a * np.sin(2 * np.pi * f * x) * np.exp(-x * d) for f, a, d in
+               [(392, 1, 1.3), (784, 0.5, 2), (1010, 0.35, 3), (1490, 0.2, 4), (196, 0.4, 1.0)]) * 0.5
+
+
+def _sfx_whoosh():
+    n = int(1.4 * SR)
+    x = np.arange(n) / SR
+    noise = np.random.default_rng(1).normal(0, 1, n)
+    k = np.exp(-np.linspace(0, 1, 400) ** 2 * 8)
+    sm = np.convolve(noise, k / k.sum(), mode="same")
+    return sm * np.sin(np.pi * x / x[-1]) ** 2 * 6 + np.sin(2 * np.pi * (300 + 500 * x) * x) * 0.08 * np.sin(np.pi * x / x[-1])
+
+
+def _sfx_thud():
+    x = np.arange(int(0.9 * SR)) / SR
+    noise = np.random.default_rng(2).normal(0, 1, len(x))
+    return (np.sin(2 * np.pi * (70 * np.exp(-x * 6) + 35) * x) * np.exp(-x * 5) * 1.2
+            + noise * np.exp(-x * 25) * 0.35)
+
+
+def _sfx_boing():
+    x = np.arange(int(0.6 * SR)) / SR
+    f = 180 + 260 * np.exp(-x * 4) * (1 + 0.25 * np.sin(2 * np.pi * 14 * x))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 4.5) * 0.6
+
+
+def _sfx_rumble():
+    n = int(4.0 * SR)
+    x = np.arange(n) / SR
+    noise = np.random.default_rng(4).normal(0, 1, n)
+    k = np.ones(900) / 900
+    lo = np.convolve(noise, k, mode="same") * 18
+    return (lo + np.sin(2 * np.pi * 38 * x) * 0.4) * np.clip(x / 1.0, 0, 1) * np.clip((4.0 - x) / 0.8, 0, 1) * 0.7
+
+
+SFX = dict(bell=_sfx_bell, whoosh=_sfx_whoosh, thud=_sfx_thud, boing=_sfx_boing, rumble=_sfx_rumble)
 
 
 # ---------------------------------------------------------------- frames
@@ -131,6 +224,7 @@ class Renderer:
         self.scenes = self.tl["scenes"]
         self.imgs = {}
         self.capcache = {}
+        self.frames_dir = f"{W}/frames" if os.path.isdir(f"{W}/frames") else None
         vig = Image.new("L", (OW, OH), 0)
         d = ImageDraw.Draw(vig)
         for k in range(40):
@@ -145,6 +239,9 @@ class Renderer:
         return self.imgs[i]
 
     def scene_frame(self, i, t):
+        if self.frames_dir:                                     # pre-rendered 3D frames (Blender)
+            n = min(int(round(t * FPS)), self.tl["frames"] - 1)
+            return Image.open(f"{self.frames_dir}/f_{n:04d}.png").convert("RGB").resize((OW, OH), Image.LANCZOS)
         s = self.scenes[i]
         p = min(max((t - s["st"]) / max(0.1, s["en"] - s["st"]), 0), 1)
         im = self.img(i)
@@ -184,10 +281,13 @@ class Renderer:
         sc = self.scenes
         i = max([k for k, s in enumerate(sc) if s["st"] <= t] or [0])
         fr = self.scene_frame(i, t)
-        if i + 1 < len(sc) and t > sc[i]["en"] - XF:
+        if self.frames_dir:
+            pass
+        elif i + 1 < len(sc) and t > sc[i]["en"] - XF:
             a = (t - (sc[i]["en"] - XF)) / XF
             fr = Image.blend(fr, self.scene_frame(i + 1, t), min(1, a))
-        fr = Image.composite(self.black, fr, self.vig)
+        if not self.frames_dir:
+            fr = Image.composite(self.black, fr, self.vig)
         if t < 0.15:
             fr = Image.blend(fr, self.black, 1 - t / 0.15)
         for a, b, c in self.tl["caps"]:
