@@ -491,7 +491,7 @@ def camera(t):
         return None
     edge = Vector((0, -34.4, 0))                              # space: hero on the edge, Earth below
     u = smooth((t - SC[7][0]) / (SC[7][1] - SC[7][0]))
-    return vlerp((5.0, -31.0, 2.6), (4.3, -31.8, 2.1), u), edge + vlerp((-5, -20, -9), (-6, -22, -11), u), 24
+    return vlerp((0.9, -27.8, 4.2), (0.8, -28.8, 3.6), u), Vector((-1.5, -60, -16)), 26
 
 
 # ------------------------------------------------------------------ per-frame update
@@ -629,7 +629,7 @@ def update(scn, *_):
     BG.inputs["Color"].default_value = (*col, 1)
     BG.inputs["Strength"].default_value = lerp(1.0, 0.05, sp)
     BG_L.inputs["Color"].default_value = (*col, 1)
-    BG_L.inputs["Strength"].default_value = lerp(0.3, 0.03, sp)
+    BG_L.inputs["Strength"].default_value = lerp(0.3, 0.16, sp)
     world.color = col
     STAR_EM.default_value = lerp(0.0, 6.0, sp)
     stars.hide_render = sp <= 0

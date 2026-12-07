@@ -318,7 +318,8 @@ def mux(W):
         fh.writelines(f"file '{s}'\n" for s in segs)
     subprocess.run([FF, "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", f"{W}/segs.txt",
                     "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", f"{W}/mix.raw",
-                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-ar", "44100", "-c:a", "aac", "-b:a", "192k",
                     "-shortest", "-movflags", "+faststart", f"{W}/final.mp4"], check=True)
     print("final.mp4 written")
 
