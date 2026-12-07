@@ -26,6 +26,9 @@ UID = dict(
     hair_long="f2d94b0ece9841b69a05a3c177d82e5d",
     hair_spiky="bb2baca45dc049b28a3a16dcf799bdb4",
     hair_bob="f3c0f129fcce45e99991959ac2b9c8ce",
+    island="c2e175d796304d36a7d5f9e7589c7d3c",
+    pool="2dc3c7053131409a998aea9671630dd9",
+    duck="c8f58c34099d4da49d0b491be5039025",
     hairpack="ef3e817e5e234d33b7523f21ccb2db79",   # "Old Roblox Items" classic block hair pack (CC-BY), glb in source/
 )
 
@@ -549,6 +552,32 @@ class Character:
                 b.rotation_euler = Vector(b.rotation_euler) + Vector(kw[k])
 
 
+def make_clock(path, size=1024):
+    """Cream clock dial with roman numerals and minute ticks (hands are separate animated objects)."""
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = size / 2
+    R = size / 2 - 4
+    d.ellipse((c - R, c - R, c + R, c + R), fill=(150, 112, 48, 255))                      # gilded rim
+    d.ellipse((c - R * 0.94, c - R * 0.94, c + R * 0.94, c + R * 0.94), fill=(60, 44, 20, 255))
+    d.ellipse((c - R * 0.91, c - R * 0.91, c + R * 0.91, c + R * 0.91), fill=(246, 238, 214, 255))
+    for k in range(60):
+        a = k * math.pi / 30
+        r0 = R * (0.80 if k % 5 == 0 else 0.85)
+        w = 9 if k % 5 == 0 else 4
+        d.line((c + r0 * math.sin(a), c - r0 * math.cos(a), c + R * 0.89 * math.sin(a), c - R * 0.89 * math.cos(a)),
+               fill=(30, 26, 22, 255), width=w)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(size * 0.072))
+    for k, txt in enumerate(["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]):
+        a = k * math.pi / 6
+        x, y = c + R * 0.63 * math.sin(a), c - R * 0.63 * math.cos(a)
+        d.text((x, y), txt, font=font, fill=(30, 26, 22, 255), anchor="mm")
+    d.ellipse((c - R * 0.3, c - R * 0.3, c + R * 0.3, c + R * 0.3), outline=(200, 190, 165, 255), width=3)
+    im.save(path)
+    return path
+
+
 def face_paths(out_dir):
     return {f[5:-4]: os.path.join(out_dir, f) for f in sorted(os.listdir(out_dir)) if f.startswith("face_")}
 
@@ -556,3 +585,4 @@ def face_paths(out_dir):
 if __name__ == "__main__":       # python3 assets_lib.py <faces dir>   (PIL is not available inside Blender)
     import sys
     print(make_faces(sys.argv[1]))
+    print(make_clock(os.path.join(sys.argv[1], "clock.png")))

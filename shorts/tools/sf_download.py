@@ -13,13 +13,19 @@ for uid in sys.argv[2:]:
         continue
     info = json.load(urllib.request.urlopen(f"https://api.sketchfab.com/v3/models/{uid}"))
     dl = json.load(urllib.request.urlopen(f"https://api.sketchfab.com/v3/models/{uid}/download"))
-    url = (dl.get("gltf") or dl.get("glb"))["url"]
-    data = urllib.request.urlopen(url).read()
+    pick = dl.get("gltf") or dl.get("glb") or dl.get("source")     # some models only offer their source archive
+    data = urllib.request.urlopen(pick["url"]).read()
     os.makedirs(out, exist_ok=True)
     if data[:2] == b"PK":
         zipfile.ZipFile(io.BytesIO(data)).extractall(out)
+        for d, _, fs in list(os.walk(out)):                          # source archives often nest another zip
+            for f in fs:
+                if f.endswith(".zip"):
+                    zipfile.ZipFile(os.path.join(d, f)).extractall(os.path.join(d, f[:-4]))
     else:
         open(os.path.join(out, "scene.glb"), "wb").write(data)
+    if not any(f.endswith((".gltf", ".glb")) for _, _, fs in os.walk(out) for f in fs):
+        print("WARNING no gltf/glb in", uid, "(source format needs another importer)")
     credits[uid] = dict(name=info["name"], author=info["user"]["displayName"], username=info["user"]["username"],
                         license=(info.get("license") or {}).get("label"), url=info["viewerUrl"])
     json.dump(credits, open(credits_path, "w"), indent=1)
