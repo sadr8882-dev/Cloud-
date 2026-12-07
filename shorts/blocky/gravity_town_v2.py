@@ -877,6 +877,8 @@ def update(scn, *_):
     earth.location = Vector((-60, -900, tz - 470))
     earth.rotation_euler = (EARTH_SPIN.x + 0.4, EARTH_SPIN.y, EARTH_SPIN.z + t * 0.02)
     sun.data.energy = lerp(4.6, 5.5, sp)
+    if HAZE_K is not None:
+        HAZE_K.default_value = 0.8 * (1 - sp)
 
     # camera
     c = camera(t)
@@ -900,6 +902,7 @@ def update(scn, *_):
     cam_data.dof.focus_distance = (look - pos).length
 
 
+HAZE_K = None
 bpy.app.handlers.frame_change_pre.append(update)
 
 # ------------------------------------------------------------------ render settings
@@ -941,8 +944,37 @@ scene.use_nodes = True
 cnt = scene.node_tree
 for n in list(cnt.nodes):
     cnt.nodes.remove(n)
+VL.use_pass_mist = True
+world.mist_settings.start = 45
+world.mist_settings.depth = 700
+world.mist_settings.falloff = "QUADRATIC"
 rl = cnt.nodes.new("CompositorNodeRLayers")
 comp = cnt.nodes.new("CompositorNodeComposite")
+hk = cnt.nodes.new("CompositorNodeMath")              # aerial haze towards the horizon (off in space)
+hk.operation = "MULTIPLY"
+cnt.links.new(rl.outputs["Mist"], hk.inputs[0])
+HAZE_K = hk.inputs[1]
+HAZE_K.default_value = 0.8
+VL.use_pass_environment = True                        # sky mask: the environment pass is non-zero only on bare sky
+env_bw = cnt.nodes.new("CompositorNodeRGBToBW")
+cnt.links.new(rl.outputs["Env"], env_bw.inputs[0])
+is_sky = cnt.nodes.new("CompositorNodeMath")
+is_sky.operation = "GREATER_THAN"
+is_sky.inputs[1].default_value = 0.0005
+cnt.links.new(env_bw.outputs[0], is_sky.inputs[0])
+not_sky = cnt.nodes.new("CompositorNodeMath")
+not_sky.operation = "SUBTRACT"
+not_sky.inputs[0].default_value = 1.0
+cnt.links.new(is_sky.outputs[0], not_sky.inputs[1])
+hk2 = cnt.nodes.new("CompositorNodeMath")
+hk2.operation = "MULTIPLY"
+cnt.links.new(hk.outputs[0], hk2.inputs[0])
+cnt.links.new(not_sky.outputs[0], hk2.inputs[1])
+haze = cnt.nodes.new("CompositorNodeMixRGB")
+cnt.links.new(hk2.outputs[0], haze.inputs["Fac"])
+cnt.links.new(rl.outputs["Image"], haze.inputs[1])
+haze.inputs[2].default_value = (0.66, 0.78, 0.95, 1)
+IMG = haze.outputs[0]
 try:
     gl = cnt.nodes.new("CompositorNodeGlare")
     gl.glare_type = "BLOOM" if "BLOOM" in [i.identifier for i in gl.bl_rna.properties["glare_type"].enum_items] else "FOG_GLOW"
@@ -950,11 +982,11 @@ try:
     gl.mix = -0.82
     gl.threshold = 0.9
     gl.size = 7
-    cnt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    cnt.links.new(IMG, gl.inputs["Image"])
     cnt.links.new(gl.outputs["Image"], comp.inputs["Image"])
 except Exception as ex:  # older/newer glare API
     print("GLARE", ex)
-    cnt.links.new(rl.outputs["Image"], comp.inputs["Image"])
+    cnt.links.new(IMG, comp.inputs["Image"])
 
 scene.frame_start, scene.frame_end = f0, f1
 stills = os.environ.get("STILLS")
