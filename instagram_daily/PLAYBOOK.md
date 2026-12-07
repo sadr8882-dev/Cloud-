@@ -36,9 +36,9 @@ Each run is a fresh session. Do only your run's share, then stop.
    Caption: 2–5 short lines, an emoji or two, "👉 Link in bio" when asking for
    support, then 8–13 hashtags (mix of #fyp #foryou #explore #viral #reels
    #banana #funny #kindness #usa and topic tags).
-3. **Render** inside Composio `COMPOSIO_REMOTE_WORKBENCH`: paste the full source
-   of `instagram_daily/render.py` into a cell (it defines `render_post` and
-   `render_reel`), then call it. Pick a different `theme`
+3. **Render locally** in this session (the Composio workbench crashes on video
+   rendering): `python3 -c "import sys; sys.path.insert(0,'instagram_daily'); import render as r; r.render_reel(SPEC, out='media/reel_<date>_<run>.mp4')"`
+   (and `r.render_post(...)` to `media/post_<date>.jpg`). Pick a different `theme`
    (yellow, pink, mint, sky, peach) and `music_seed` (any int) each time.
    - Post spec: `{"headline": [...two short lines...], "highlight": "$1" or a key word, "emoji": "1f34c", "footer": "link in bio", "theme": ...}`
    - Reel spec (≤6 words per slide): `{"hook":[{"text":..., "emoji":..., "highlight":...}, ...1-2], "ask":[...2-3], "theme":..., "music_seed":...}`
@@ -46,12 +46,15 @@ Each run is a fresh session. Do only your run's share, then stop.
    - Emoji codes are Noto code points: banana 1f34c, pleading 1f97a, pray 1f64f,
      yellow heart 1f49b, sad 1f622, eyes 1f440, money-face 1f911, sparkles 2728, smile 1f60a,
      crying 1f62d, party 1f973, sunglasses 1f60e, money bag 1f4b0.
-   Then `upload_local_file(path)` and take `s3_url`.
+   **Host** the file so Meta can fetch it: commit it under `media/` on branch
+   `ccr-f514d76e-ngfg44`, push, and use
+   `https://raw.githubusercontent.com/sadr8882-dev/Cloud-/ccr-f514d76e-ngfg44/media/<file>`
+   (the repo is public). Commit only the media file.
 4. **Publish** with `COMPOSIO_MULTI_EXECUTE_TOOL`:
    - Image: `INSTAGRAM_POST_IG_USER_MEDIA` {ig_user_id: "29814559321539128", image_url, caption, alt_text}
      then `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` {ig_user_id, creation_id}.
    - Reel: `INSTAGRAM_POST_IG_USER_MEDIA` {ig_user_id, video_url, media_type: "REELS", share_to_feed: true, caption}
-     then `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` {ig_user_id, creation_id, max_wait_seconds: 240}.
+     then `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` {ig_user_id, creation_id, max_wait_seconds: 50} (retry the publish once if not FINISHED yet).
 5. **Verify** with `INSTAGRAM_GET_IG_MEDIA` (caption + permalink) and finish
    with a 2–3 line summary in Russian listing the links.
 
@@ -61,4 +64,4 @@ Each run is a fresh session. Do only your run's share, then stop.
   owner must reconnect Instagram in Composio. Don't retry in a loop.
 - Publishing limit or a policy/spam error from Instagram: stop for today and
   report it. Never work around a platform restriction.
-- Don't commit or push anything; work in the scratchpad.
+- Commit and push only the media files under `media/`; nothing else.
