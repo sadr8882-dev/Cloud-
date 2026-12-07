@@ -22,6 +22,7 @@ THEMES = {
     "mint":   ((210, 255, 236), (130, 230, 190), (40, 190, 140), (5, 60, 40)),
     "sky":    ((215, 238, 255), (140, 200, 255), (60, 140, 230), (10, 35, 80)),
     "peach":  ((255, 230, 210), (255, 185, 140), (245, 130, 80), (80, 30, 5)),
+    "sad":    ((205, 214, 228), (150, 163, 186), (92, 106, 134), (22, 28, 44)),
 }
 _emoji_cache = {}
 
@@ -112,37 +113,87 @@ def render_post(spec, out="/home/user/post.jpg"):
     return out
 
 
-def _music(path, seconds, seed=0, sr=44100):
-    """Cheerful royalty-free synth loop generated from scratch."""
+def _tone(freq, dur, vol, decay, sr):
+    t = np.arange(int(dur * sr)) / sr
+    w = np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(4 * np.pi * freq * t)
+    return (w * np.exp(-t * decay) * vol).astype(np.float32)
+
+
+def _mix(out, s, sig):
+    n = len(out)
+    if s < n:
+        out[s:s + len(sig)] += sig[: n - s]
+
+
+def _happy(seconds, seed, sr):
+    """Upbeat royalty-free synth loop for the hook."""
     rnd = random.Random(seed)
     scale = [0, 2, 4, 7, 9, 12, 14, 16]
     root = rnd.choice([57, 60, 62, 64, 65])
-    bpm = rnd.choice([100, 110, 120])
-    beat = 60 / bpm
-    n = int(seconds * sr)
-    out = np.zeros(n, np.float32)
+    beat = 60 / rnd.choice([110, 120, 128])
+    out = np.zeros(int(seconds * sr), np.float32)
     pattern = [rnd.choice(scale) for _ in range(8)]
     chords = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]]
-
-    def tone(freq, dur, vol, kind="pluck"):
-        t = np.arange(int(dur * sr)) / sr
-        wave_ = np.sin(2 * np.pi * freq * t) + 0.3 * np.sin(4 * np.pi * freq * t)
-        env = np.exp(-t * (6 if kind == "pluck" else 1.5))
-        return (wave_ * env * vol).astype(np.float32)
-
     t0, i = 0.0, 0
     while t0 < seconds:
         s = int(t0 * sr)
-        note = tone(440 * 2 ** ((root + 12 + pattern[i % 8] - 69) / 12), beat / 2 * 1.8, 0.18)
-        out[s:s + len(note)] += note[: max(0, n - s)]
+        _mix(out, s, _tone(440 * 2 ** ((root + 12 + pattern[i % 8] - 69) / 12), beat * 0.9, 0.18, 6, sr))
         if i % 4 == 0:
             for c in chords[(i // 4) % 4]:
-                ch = tone(440 * 2 ** ((root + c - 69) / 12), beat * 2, 0.07, "pad")
-                out[s:s + len(ch)] += ch[: max(0, n - s)]
+                _mix(out, s, _tone(440 * 2 ** ((root + c - 69) / 12), beat * 2, 0.07, 1.5, sr))
         if i % 2 == 0:
-            k = tone(60, 0.15, 0.35)
-            out[s:s + len(k)] += k[: max(0, n - s)]
+            _mix(out, s, _tone(60, 0.15, 0.35, 6, sr))
         t0 += beat / 2; i += 1
+    return out
+
+
+def _sad(seconds, seed, sr):
+    """Slow minor-key piano-like theme for the $1 ask."""
+    rnd = random.Random(seed + 101)
+    root = rnd.choice([57, 59, 62])
+    beat = 60 / 66
+    out = np.zeros(int(seconds * sr), np.float32)
+    prog = [[0, 3, 7], [-4, 0, 3], [-7, -4, 0], [-5, -2, 2]]  # i - VI - iv - v (minor)
+    melody = [7, 3, 5, 2, 3, 0, 2, -2]
+    t0, i = 0.0, 0
+    while t0 < seconds:
+        s = int(t0 * sr)
+        ch = prog[(i // 4) % 4]
+        if i % 4 == 0:
+            for c in ch:
+                _mix(out, s, _tone(440 * 2 ** ((root - 12 + c - 69) / 12), beat * 4, 0.09, 0.6, sr))
+        _mix(out, s, _tone(440 * 2 ** ((root + ch[i % 3] - 69) / 12), beat * 1.5, 0.08, 2.5, sr))
+        if i % 2 == 0:
+            _mix(out, s, _tone(440 * 2 ** ((root + 12 + melody[(i // 2) % 8] - 69) / 12), beat * 2.5, 0.16, 1.2, sr))
+        t0 += beat / 2; i += 1
+    return out
+
+
+def _record_stop(sr, dur=0.55):
+    """Comedic 'record scratch / tape stop' sweep between hook and ask."""
+    t = np.arange(int(dur * sr)) / sr
+    f = 900 * (1 - t / dur) ** 2 + 40
+    phase = 2 * np.pi * np.cumsum(f) / sr
+    noise = np.random.default_rng(1).normal(0, 0.15, len(t))
+    return ((np.sign(np.sin(phase)) * 0.25 + noise * (1 - t / dur)) * (1 - t / dur)).astype(np.float32)
+
+
+def _music(path, seconds, seed=0, sad_at=None, sr=44100):
+    """Happy music; if sad_at is set, a record-stop then sad music from that second."""
+    if sad_at is None:
+        out = _happy(seconds, seed, sr)
+    else:
+        happy = _happy(sad_at, seed, sr)
+        f = int(0.08 * sr)
+        happy[-f:] *= np.linspace(1, 0, f)
+        stop = _record_stop(sr)
+        sad = _sad(max(0.1, seconds - sad_at), seed, sr)
+        rise = int(0.4 * sr)
+        sad[:rise] *= np.linspace(0, 1, rise)
+        out = np.concatenate([happy, np.zeros(len(sad), np.float32)])
+        s = int(sad_at * sr) - len(stop) // 3
+        _mix(out, max(0, s), stop * 1.5)
+        _mix(out, int(sad_at * sr), sad)
     fade = int(sr * 0.6)
     out[-fade:] *= np.linspace(1, 0, fade)
     out = np.clip(out / max(1e-6, np.abs(out).max()) * 0.8, -1, 1)
@@ -167,46 +218,75 @@ def _ffmpeg():
 
 
 def render_reel(spec, out="/home/user/reel.mp4"):
+    """Reel = hook slides (upbeat music, bright theme) then ask slides (record stop,
+    sad music, grey-blue rainy theme).
+
+    spec = {"hook": [{"text","emoji","highlight"}...],   # 1-2 attention-grabbing slides
+            "ask":  [{"text","emoji","highlight"}...],   # 2-3 slides asking for $1
+            "theme": "yellow", "music_seed": 3,
+            "hook_seconds": 2.4, "ask_seconds": 2.8}
+    Legacy {"slides": [...]} specs render as hook only.
+    """
     W, H, FPS = 1080, 1920, 30
+    hook = spec.get("hook") or spec.get("slides") or []
+    ask = spec.get("ask") or []
     theme = spec.get("theme", "yellow")
-    top, _, _, dark = THEMES.get(theme, THEMES["yellow"])
-    slides = spec["slides"]
-    sps = float(spec.get("seconds_per_slide", 2.6))
-    total = sps * len(slides)
-    bg = background(W, H, theme)
+    hs, as_ = float(spec.get("hook_seconds", spec.get("seconds_per_slide", 2.4))), float(spec.get("ask_seconds", 2.8))
+    timeline = [(s, hs, theme, False) for s in hook] + [(s, as_, "sad", True) for s in ask]
+    total = sum(d for _, d, _, _ in timeline)
+    sad_at = hs * len(hook) if ask else None
+    bgs = {t: background(W, H, t) for t in {theme, "sad"}}
     fb = _font(True, 92)
-    d0 = ImageDraw.Draw(bg)
-    prepared = []
-    for s in slides:
+    d0 = ImageDraw.Draw(bgs[theme])
+    prepared, t_start = [], 0.0
+    for s, dur, th, sad in timeline:
         lines = _wrap(d0, s["text"], fb, W - 140)
-        prepared.append((lines, emoji(s.get("emoji", "1f34c"), 520), s.get("highlight")))
+        prepared.append((t_start, dur, th, sad, lines, emoji(s.get("emoji", "1f34c"), 520), s.get("highlight")))
+        t_start += dur
+    rng = random.Random(spec.get("music_seed", 0))
+    drops = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(900, 1500), rng.uniform(40, 80)) for _ in range(70)]
     wav = out + ".wav"
-    _music(wav, total, spec.get("music_seed", 0))
+    _music(wav, total, spec.get("music_seed", 0), sad_at)
     cmd = [_ffmpeg(), "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast",
            "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    frames = int(total * FPS)
-    for f in range(frames):
+    for f in range(int(total * FPS)):
         t = f / FPS
-        idx = min(int(t // sps), len(prepared) - 1)
-        lt = t - idx * sps
-        lines, em, hl = prepared[idx]
-        frame = bg.copy()
-        pop = min(1.0, lt / 0.25)
-        scale = 0.6 + 0.4 * (1 - (1 - pop) ** 3) + 0.03 * math.sin(lt * 6)
+        cur = prepared[-1]
+        for pr in prepared:
+            if pr[0] <= t < pr[0] + pr[1]:
+                cur = pr; break
+        st, dur, th, sad, lines, em, hl = cur
+        lt = t - st
+        top, _, _, dark = THEMES[th]
+        frame = bgs[th].copy()
+        if sad:
+            dd = ImageDraw.Draw(frame)
+            for x, y, sp, ln in drops:
+                yy = (y + sp * t) % (H + 100) - 100
+                xx = x - 0.15 * (yy % H) * 0.2
+                dd.line((xx, yy, xx - 8, yy + ln), fill=(235, 240, 250), width=3)
+            pop = min(1.0, lt / 0.6)
+            scale = 0.85 + 0.15 * pop
+            sway = int(8 * math.sin(lt * 1.6))
+            ey = 680 + int(20 * (1 - pop))
+        else:
+            pop = min(1.0, lt / 0.25)
+            scale = 0.6 + 0.4 * (1 - (1 - pop) ** 3) + 0.04 * math.sin(lt * 7)
+            sway = 0
+            ey = 680 + int(22 * math.sin(lt * 6))
         size = int(520 * scale)
         e = em.resize((size, size), Image.BILINEAR)
-        bounce = int(18 * math.sin(lt * 5))
-        frame.paste(e, (W // 2 - size // 2, 420 - size // 2 + 260 + bounce), e)
-        slide_in = min(1.0, max(0.0, (lt - 0.15) / 0.3))
-        offset = int((1 - slide_in) * 80)
+        frame.paste(e, (W // 2 - size // 2 + sway, ey - size // 2), e)
+        slide_in = min(1.0, max(0.0, (lt - 0.12) / (0.45 if sad else 0.25)))
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        _draw_lines(layer, lines, 1180 + offset, fb, dark + (255,), hl, top + (255,))
+        _draw_lines(layer, lines, 1180 + int((1 - slide_in) * 80), fb, dark + (255,), hl, top + (255,))
         if slide_in < 1:
-            alpha = layer.split()[3].point(lambda v: int(v * slide_in))
-            layer.putalpha(alpha)
+            layer.putalpha(layer.split()[3].point(lambda v: int(v * slide_in)))
         frame.paste(layer, (0, 0), layer)
+        if sad_at is not None and 0 <= t - sad_at < 0.12:  # flash on the cut
+            frame = Image.blend(frame, Image.new("RGB", (W, H), (255, 255, 255)), 0.6)
         p.stdin.write(frame.tobytes())
     p.stdin.close(); p.wait()
     os.remove(wav)
