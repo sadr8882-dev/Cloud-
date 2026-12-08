@@ -43,12 +43,6 @@ export const site = {
     { value: 1, prefix: "$", suffix: "", label: "is all I'm asking" },
   ] as { value: number; prefix?: string; suffix: string; label: string }[],
 
-  posts: [
-    { img: "ig/reel1.jpg", url: "https://www.instagram.com/reel/Dgq3xXFhIyx/", caption: "Rate my outfit 1-10 😎🍌" },
-    { img: "ig/reel2.jpg", url: "https://www.instagram.com/reel/Dgqij3GoVeF/", caption: "Things nobody tells you about bananas 🍌" },
-    { img: "ig/post3.jpg", url: "https://www.instagram.com/p/DgqEOReCTGV/", caption: "Just $1 🙏🏻" },
-  ],
-
   // Goal. raised = what you really got (update by hand). goal: 0 hides the block.
   goal: { raised: 0, goal: 1000, currency: "$", label: "Banana jar" },
 

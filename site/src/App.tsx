@@ -148,11 +148,6 @@ export default function App() {
           scrollTrigger: { trigger: ".about", start: "top 70%", end: "center 55%", scrub: true },
         });
 
-        gsap.from(".post", {
-          y: 120, rotation: (i) => [-14, 0, 14][i % 3], autoAlpha: 0, duration: 1.1, ease: "power4.out", stagger: 0.12,
-          scrollTrigger: { trigger: ".posts", start: "top 75%" },
-        });
-
         gsap.from(".use", {
           scale: 0.8, autoAlpha: 0, duration: 0.8, ease: "back.out(1.7)", stagger: 0.1,
           scrollTrigger: { trigger: ".use-grid", start: "top 80%" },
@@ -281,32 +276,8 @@ export default function App() {
         </div>
       </section>
 
-      {/* POSTS */}
-      <section className="posts px-6 py-28 bg-[#ffd21f]">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="reveal text-center text-4xl md:text-6xl font-black">Fresh from the peel</h2>
-          <p className="reveal mt-3 text-center text-[#2b1d00]/70">Latest posts on Instagram</p>
-          <div className="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8">
-            {site.posts.map((p, i) => (
-              <a
-                key={i}
-                href={p.url}
-                target="_blank"
-                rel="noreferrer"
-                className="post group block rounded-[1.75rem] bg-white p-3 shadow-[0_20px_40px_-20px_rgba(120,70,0,.5)] transition-transform hover:-translate-y-2"
-              >
-                <div className="aspect-[9/14] overflow-hidden rounded-[1.25rem] bg-[#fff2a8]">
-                  <img src={p.img} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                </div>
-                <p className="px-2 pt-3 pb-1 font-semibold">{p.caption}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* GOAL + USES */}
-      <section className="px-6 py-28 bg-[#fff8dc]">
+      <section className="px-6 py-28 bg-[#ffd21f]">
         <div className="mx-auto max-w-5xl">
           {site.goal.goal > 0 && (
             <div className="goal reveal rounded-[2rem] bg-[#2b1d00] text-[#fff8dc] p-8 md:p-12">
@@ -336,7 +307,7 @@ export default function App() {
       </section>
 
       {/* DONATE */}
-      <section id="donate" className="px-6 py-28 bg-[#ffd21f]">
+      <section id="donate" className="px-6 py-28 bg-[#fff8dc]">
         <div className="mx-auto max-w-6xl">
           <h2 className="reveal text-center text-5xl md:text-7xl font-black">
             <ShinyText text="Drop a dollar" color={INK} shineColor="#fff6b0" speed={2.5} />
