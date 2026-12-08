@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Microwave — limited animation</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+{
+const c = document.getElementById('stage'), x = c.getContext('2d');
+const W = 1080, H = 1920, FPS_LOOK = 12;
+const INK = '#1d1a17', CREAM = '#f6ead2', RED = '#e8483b', TEAL = '#2a9d8f', YEL = '#f4c430',
+      BLUE = '#3a6ea5', GRAY = '#b9b3a6', WHITE = '#fffaf0', ORANGE = '#f28c28', BROWN = '#6b3e26';
+let TL = null;
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (p) => 1 - Math.pow(1 - clamp(p), 3);
+const back = (p) => { p = clamp(p); const s = 1.9; return 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2); };
+function rnd(seed) { const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+let BOIL = 0;            // changes 8x per second -> line boil
+const j = (k, a = 3) => (rnd(BOIL * 13 + k) - 0.5) * a;  // jitter amount
+
+function path(fn, fill, lw = 10, stroke = INK) {
+  x.beginPath(); fn();
+  if (fill) { x.fillStyle = fill; x.fill(); }
+  if (lw) { x.lineWidth = lw; x.strokeStyle = stroke; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(); }
+}
+function rr(px, py, w, h, r, fill, lw = 10, k = 0) {
+  path(() => x.roundRect(px + j(k), py + j(k + 1), w + j(k + 2, 2), h + j(k + 3, 2), r), fill, lw);
+}
+function circ(px, py, r, fill, lw = 10, k = 0) { path(() => x.arc(px + j(k), py + j(k + 1), Math.max(1, r + j(k + 2, 2)), 0, Math.PI * 2), fill, lw); }
+function line(pts, lw = 10, col = INK, k = 0) {
+  x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo : x.moveTo).call(x, a + j(k + i), b + j(k + i + 7)));
+  x.lineWidth = lw; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke();
+}
+function text(s, px, py, size, col = INK, weight = 900, align = 'center') {
+  x.font = `${weight} ${size}px Rubik`; x.fillStyle = col; x.textAlign = align; x.textBaseline = 'middle'; x.fillText(s, px, py);
+}
+function wrap(s, maxW, size, weight = 700) {
+  x.font = `${weight} ${size}px Rubik`; const words = s.split(' '); const out = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
+  if (cur) out.push(cur); return out;
+}
+function eyes(px, py, s = 1, look = 0, blink = false, k = 0) {
+  for (const dx of [-38, 38]) {
+    if (blink) { line([[px + dx * s - 18 * s, py], [px + dx * s + 18 * s, py]], 9, INK, k); continue; }
+    circ(px + dx * s, py, 24 * s, WHITE, 8, k + dx);
+    circ(px + dx * s + look * 8 * s, py + 3 * s, 10 * s, INK, 0, k + dx + 5);
+  }
+}
+function pop(sc, px, py, fn) { x.save(); x.translate(px, py); x.scale(sc, sc); x.translate(-px, -py); fn(); x.restore(); }
+
+// ---------- pieces ----------
+function microwave(cx, cy, s, opts = {}) {
+  x.save(); x.translate(cx, cy); x.scale(s, s);
+  const sq = opts.squash || 0; x.scale(1 + sq, 1 - sq);
+  rr(-330, -230, 660, 460, 40, opts.body || WHITE, 12, 1);                // body
+  rr(-290, -185, 400, 370, 26, opts.glow ? '#ffd27a' : '#2e3b4e', 10, 5); // window
+  if (opts.food !== false) {
+    path(() => x.ellipse(-90 + j(9), 110 + j(10), 150, 34, 0, 0, Math.PI * 2), WHITE, 8);
+    path(() => x.ellipse(-90 + j(11), 80 + j(12), 90, 55, 0, Math.PI, 0), opts.hot ? ORANGE : '#d8a35d', 8);
+  }
+  rr(140, -185, 150, 370, 20, CREAM, 10, 20);                               // panel
+  rr(165, -160, 100, 50, 10, opts.ding ? YEL : '#9fd3c7', 8, 25);
+  text(opts.digits || '0:30', 215, -134, 30, INK, 900);
+  for (let i = 0; i < 3; i++) for (let k2 = 0; k2 < 2; k2++) circ(185 + k2 * 60, -50 + i * 60, 18, k2 ? RED : TEAL, 7, 30 + i * 3 + k2);
+  if (opts.face) eyes(-90, -60, 1.3, opts.look || 0, opts.blink, 40);
+  rr(-300, 225, 80, 30, 10, INK, 0, 50); rr(220, 225, 80, 30, 10, INK, 0, 52);  // feet
+  x.restore();
+}
+function molecule(cx, cy, s, rot, face = true, k = 0, hot = 0) {
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(s, s);
+  const a = 52 * Math.PI / 180;
+  for (const sg of [-1, 1]) {
+    const hx = Math.sin(a * sg) * 95, hy = Math.cos(a) * 95;
+    line([[0, 0], [hx, hy]], 12, INK, k + sg);
+    circ(hx, hy, 38, WHITE, 9, k + sg * 3);
+  }
+  const col = hot ? `rgb(${232},${Math.round(72 - hot * 30)},${Math.round(59 - hot * 40)})` : RED;
+  circ(0, 0, 66, col, 10, k + 9);
+  if (face) { eyes(0, -10, 0.62, 0, false, k + 20); path(() => x.arc(j(k), 18, 18, 0.15 * Math.PI, 0.85 * Math.PI), null, 7); }
+  x.restore();
+}
+function sine(x0, x1, cy, amp, waves, phase, col = YEL, lw = 14, k = 0) {
+  const pts = []; for (let i = 0; i <= 80; i++) { const px = x0 + (x1 - x0) * i / 80; pts.push([px, cy + Math.sin(i / 80 * waves * Math.PI * 2 + phase) * amp]); }
+  line(pts, lw + 10, INK, k); line(pts, lw, col, k);
+}
+function speedLines(cx, cy, r, n, k) { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rnd(k + i); line([[cx + Math.cos(a) * r, cy + Math.sin(a) * r], [cx + Math.cos(a) * (r + 60), cy + Math.sin(a) * (r + 60)]], 8, INK, k + i); } }
+function burst(cx, cy, r, n, fill) { path(() => { for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * Math.PI * 2; const rr2 = i % 2 ? r * 0.62 : r; (i ? x.lineTo : x.moveTo).call(x, cx + Math.cos(a) * rr2 + j(i), cy + Math.sin(a) * rr2 + j(i + 3)); } x.closePath(); }, fill, 10); }
+function tag(s, px, py, size = 44, fill = YEL) { x.font = `900 ${size}px Rubik`; const w = x.measureText(s).width + 50; rr(px - w / 2, py - size * 0.8, w, size * 1.6, 18, fill, 8, 77); text(s, px, py + 2, size); }
+
+// ---------- scenes ----------
+// each gets (u = seconds into scene, p = 0..1 progress, f = 12fps frame index within scene)
+const scenes = {
+  intro(u, p, f) {
+    bg(CREAM);
+    // counter top
+    rr(-20, 1180, 1120, 500, 0, '#e2c9a0', 10, 3);
+    const drop = back(u / 0.6);
+    const by = 1000 - (1 - drop) * 900;
+    microwave(540, by, 1.15, { face: true, look: Math.sin(f / 3) > 0 ? 1 : -1, blink: f % 24 === 23, squash: u < 0.75 && u > 0.5 ? 0.06 : 0 });
+    if (u > 1.4) { const s = back((u - 1.4) / 0.4); pop(s, 540, 440, () => { burst(540, 440, 150, 9, YEL); text('?', 540, 450, 170); }); }
+  },
+  magnetron(u, p, f) {
+    bg('#fde3b0');
+    // cutaway: big chamber + side box
+    rr(80, 420, 920, 760, 40, WHITE, 12, 1);
+    rr(130, 470, 560, 660, 24, '#2e3b4e', 10, 2);
+    rr(730, 470, 220, 660, 24, CREAM, 10, 3);
+    const s = back(u / 0.5);
+    pop(s, 840, 800, () => {
+      rr(760, 690, 160, 220, 20, GRAY, 10, 4);
+      for (let i = 0; i < 5; i++) line([[760, 720 + i * 40], [920, 720 + i * 40]], 6, INK, 5 + i);
+      circ(840, 800, 34, ORANGE, 8, 9);
+    });
+    if (u > 0.9) {
+      const prog = clamp((u - 0.9) / 0.8);
+      for (let r = 0; r < 3; r++) {
+        const y = 650 + r * 150;
+        const x1 = 730 - prog * 560;
+        sine(x1, 730, y, 30, 4 * prog + 0.5, f * 1.3 + r, YEL, 12, 60 + r * 9);
+      }
+    }
+    tag('MAGNETRON', 840, 1260, 50);
+    line([[840, 1205], [840, 930]], 8, INK, 90);
+    text('makes invisible waves', 540, 370, 52, INK, 700);
+  },
+  speed(u, p, f) {
+    bg(BLUE);
+    // strobe wave: phase flips each frame (that's the joke - too fast to see)
+    speedLines(540, 760, 470, 14, f);
+    sine(60, 1020, 760, 160 * (f % 2 ? 1 : -1), 3, 0, YEL, 18, f % 3);
+    const n = Math.floor(ease(u / 2.6) * 2450000000);
+    rr(90, 1040, 900, 250, 30, WHITE, 12, 3);
+    text(n.toLocaleString('en-US'), 540, 1145, 108, INK, 900);
+    text('times per second', 540, 1235, 50, INK, 700);
+    if (u > 2.6) { pop(back((u - 2.6) / 0.35), 840, 470, () => { burst(840, 470, 120, 10, RED); text('FAST!', 840, 478, 48, WHITE); }); }
+  },
+  dance(u, p, f) {
+    bg('#ffd9e1');
+    const flip = Math.floor(f / 2) % 2 ? 1 : -1;              // wave direction, held for 2 frames
+    // field arrows at top
+    for (let i = 0; i < 4; i++) { const ax = 200 + i * 230; line([[ax - 50 * flip, 330], [ax + 50 * flip, 330]], 12, BLUE, 100 + i); line([[ax + 50 * flip, 330], [ax + 22 * flip, 305], [ax + 50 * flip, 330], [ax + 22 * flip, 355]], 12, BLUE, 110 + i); }
+    if (u > 1.2) pop(back((u - 1.2) / 0.35), 540, 450, () => tag('H₂O = water', 540, 450, 50, WHITE));
+    const appear = ease(u / 0.6);
+    const pos = [[300, 720], [780, 700], [540, 1000], [260, 1260], [800, 1250]];
+    pos.forEach(([px, py], i) => pop(appear, px, py, () => molecule(px, py, 1, flip * 0.75 + (i % 2 ? 0.2 : -0.2), true, i * 40)));
+  },
+  heat(u, p, f) {
+    const hot = clamp(u / 4);
+    bg(hot > 0.5 ? '#ffcf9e' : '#ffe8c7');
+    const pos = [[260, 620], [520, 560], [800, 640], [360, 900], [700, 920], [240, 1180], [540, 1220], [840, 1170]];
+    pos.forEach(([px, py], i) => {
+      const jx = (rnd(f * 7 + i) - 0.5) * 50 * (0.4 + hot), jy = (rnd(f * 11 + i) - 0.5) * 50 * (0.4 + hot);
+      molecule(px + jx, py + jy, 0.62, (rnd(f * 3 + i) - 0.5) * 2.2, false, i * 30, hot);
+      if (f % 2 === 0) { line([[px + jx - 90, py + jy - 40], [px + jx - 130, py + jy - 40]], 6, INK, i); line([[px + jx - 90, py + jy + 10], [px + jx - 140, py + jy + 10]], 6, INK, i + 2); }
+    });
+    // rising heat squiggles
+    for (let i = 0; i < 5; i++) {
+      const hx = 180 + i * 180, hy = 470 - ((u * 120 + i * 60) % 200);
+      line([[hx, hy], [hx + 20, hy - 30], [hx - 10, hy - 60], [hx + 15, hy - 95]], 9, RED, 200 + i);
+    }
+    // thermometer
+    rr(960, 600, 70, 600, 35, WHITE, 10, 300); circ(995, 1230, 62, RED, 10, 301);
+    rr(978, 1200 - hot * 560, 34, hot * 560 + 20, 17, RED, 0, 302);
+    if (u > 2.4) pop(back((u - 2.4) / 0.35), 500, 1470, () => tag('WIGGLE = WARM', 500, 1470, 64, YEL));
+  },
+  walls(u, p, f) {
+    bg('#d9ecf2');
+    // chamber walls (side view) + bouncing ray
+    rr(110, 430, 860, 820, 30, '#2e3b4e', 14, 1);
+    const prog = clamp(u / 2.6);
+    const pts = [[170, 520], [910, 760], [190, 990], [900, 1190], [400, 470], [930, 600], [150, 1180]];
+    const seg = prog * (pts.length - 1), n = Math.floor(seg);
+    const shown = pts.slice(0, n + 1);
+    if (n < pts.length - 1) { const a = pts[n], b = pts[n + 1], q = seg - n; shown.push([a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]); }
+    line(shown, 22, INK, 10); line(shown, 12, YEL, 10);
+    for (let i = 1; i < shown.length - 1; i++) pop(1, shown[i][0], shown[i][1], () => burst(shown[i][0], shown[i][1], 34, 6, WHITE));
+    // turntable (rotates on 12fps steps)
+    const ang = f * 0.35;
+    path(() => x.ellipse(540, 1120, 300, 70, 0, 0, Math.PI * 2), '#cfe3e8', 10);
+    for (let i = 0; i < 6; i++) { const a = ang + i * Math.PI / 3; circ(540 + Math.cos(a) * 230, 1120 + Math.sin(a) * 52, 14, WHITE, 6, 400 + i); }
+    path(() => x.ellipse(540, 1080, 150, 70, Math.PI, 0, Math.PI * 2), ORANGE, 9);
+    text('metal walls bounce the waves', 540, 360, 50, INK, 700);
+    tag('↻ spins for even heat', 540, 1340, 46, WHITE);
+  },
+  history(u, p, f) {
+    bg('#e9d3a6');
+    x.save(); x.translate(0, -60);
+    // sepia frame
+    rr(50, 330, 980, 1080, 20, null, 14, 1);
+    // radar machine
+    rr(600, 640, 340, 560, 26, '#7d8a7a', 12, 2);
+    for (let i = 0; i < 3; i++) circ(690 + i * 80, 740, 26, i === 1 ? RED : YEL, 8, 3 + i);
+    rr(650, 830, 240, 160, 16, '#2f3a2f', 9, 9);
+    const sweep = f * 0.5; line([[770, 910], [770 + Math.cos(sweep) * 70, 910 + Math.sin(sweep) * 70]], 8, '#8be38b', 12);
+    text('RADAR', 770, 1100, 50, WHITE);
+    for (let i = 0; i < 3; i++) { const yy = 780 + i * 110; line([[590, yy], [560 - (f % 3) * 6, yy - 20], [530, yy]], 8, ORANGE, 30 + i); }
+    // Percy (flat cut-out)
+    const surprised = u > 7.4;
+    rr(200, 860, 260, 420, 60, WHITE, 12, 40);          // lab coat
+    line([[330, 870], [330, 1270]], 8, INK, 41);
+    rr(230, 1270, 80, 160, 20, BROWN, 10, 42); rr(350, 1270, 80, 160, 20, BROWN, 10, 43);
+    circ(330, 760, 110, '#f1c6a0', 12, 44);            // head
+    path(() => x.arc(330 + j(45), 720, 112, Math.PI * 1.05, Math.PI * 1.95), '#4a3426', 10);  // hair
+    rr(265, 735, 55, 40, 12, null, 7, 46); rr(340, 735, 55, 40, 12, null, 7, 47); line([[320, 752], [340, 752]], 6, INK, 48);
+    if (surprised) circ(330, 830, 22, INK, 0, 49); else path(() => x.arc(330, 815, 26, 0.1 * Math.PI, 0.9 * Math.PI), null, 7);
+    // pocket + chocolate
+    rr(370, 1000, 70, 80, 10, CREAM, 8, 50);
+    const melt = clamp((u - 6.2) / 1.6);
+    rr(380, 960 + melt * 20, 50, 70 - melt * 25, 8, BROWN, 8, 51);
+    for (let i = 0; i < 3; i++) { const len = melt * (60 + i * 30); if (len > 2) line([[385 + i * 20, 1080], [385 + i * 20, 1080 + len]], 14, BROWN, 52 + i); }
+    if (surprised) pop(back((u - 7.4) / 0.3), 500, 760, () => { burst(500, 760, 90, 8, YEL); text("!", 500, 770, 100); });
+    tag('Percy Spencer', 330, 580, 40, WHITE);
+    x.restore();
+    if (u > 8.2) pop(back((u - 8.2) / 0.35), 540, 330, () => tag('→ the first microwave oven', 540, 330, 46, YEL));
+    else tag('1940s', 540, 330, 60, WHITE);
+  },
+  outro(u, p, f) {
+    bg(YEL);
+    microwave(540, 860, 0.95, { face: true, ding: true, digits: '0:00', hot: true, glow: true, squash: f % 4 < 2 ? 0.04 : 0 });
+    pop(back(u / 0.3), 800, 520, () => { burst(800, 520, 140, 10, WHITE); text('DING!', 800, 528, 58); });
+    text('Follow for more', 540, 1260, 84, INK, 900);
+    text('everyday things, explained', 540, 1360, 54, INK, 700);
+    text('@qu1tebanana 🍌', 540, 1480, 52, INK, 700);
+  },
+};
+function bg(col) { x.fillStyle = col; x.fillRect(0, 0, W, H); }
+
+function captions(s, u) {
+  const lines = wrap(s.text, 900, 50, 700);
+  // reveal words progressively (karaoke-ish), on 12fps steps
+  const words = s.text.split(' '), shown = Math.ceil(clamp(u / (s.dur * 0.92)) * words.length);
+  let count = 0;
+  const lh = 64, boxH = lines.length * lh + 50, y0 = H - 140 - boxH;
+  rr(60, y0, 960, boxH, 28, WHITE, 8, 999);
+  lines.forEach((ln, i) => {
+    const ws = ln.split(' '); x.font = '700 50px Rubik';
+    let px = 540 - x.measureText(ln).width / 2;
+    ws.forEach((w) => { count++; const vis = count <= shown; x.fillStyle = vis ? INK : 'rgba(29,26,23,.25)'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(w, px, y0 + 25 + lh * i + lh / 2); px += x.measureText(w + ' ').width; });
+  });
+}
+function header(title) {
+  x.fillStyle = INK; x.fillRect(0, 0, W, 210);
+  text('EVERYDAY THINGS, EXPLAINED', 540, 70, 34, YEL, 900);
+  text(title, 540, 140, 56, WHITE, 900);
+}
+
+window.setup = async (tl) => { TL = tl; await Promise.all(['500','700','900'].map(w => document.fonts.load(`${w} 50px Rubik`))); };
+window.renderFrame = (tReal) => {
+  const t = Math.floor(tReal * FPS_LOOK) / FPS_LOOK;   // limited animation: 12 drawings per second
+  BOIL = Math.floor(tReal * 8) % 3;
+  let idx = TL.scenes.findIndex((s, i) => t < (TL.scenes[i + 1]?.start ?? Infinity));
+  if (idx < 0) idx = 0;
+  const s = TL.scenes[idx];
+  const end = TL.scenes[idx + 1]?.start ?? TL.total;
+  const u = Math.max(0, t - (idx === 0 ? 0 : s.start)), p = clamp(u / (end - s.start));
+  const f = Math.floor(u * FPS_LOOK);
+  scenes[s.id](u, p, f);
+  header('How does a microwave heat food?');
+  if (s.id !== 'outro') captions(s, Math.max(0, t - s.start));
+  // 2-frame hard wipe at cuts (limited-animation style)
+  if (idx > 0 && t - s.start < 2 / FPS_LOOK) { x.fillStyle = INK; x.fillRect(0, 0, W * (1 - (t - s.start) * FPS_LOOK / 2), H); }
+};
+}
+</script></body></html>
