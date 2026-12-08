@@ -9,3 +9,16 @@
 | `gsap` | [GSAP](https://gsap.com) | Animations, timelines, ScrollTrigger, SplitText |
 | `lenis` | [Lenis](https://github.com/darkroomengineering/lenis) | Smooth scrolling, synced with GSAP |
 | `react-bits` | [React Bits](https://reactbits.dev) | Ready text effects, backgrounds, buttons |
+
+## Сайт для донатов (`site/`)
+
+Vite + React + Tailwind, анимации на GSAP, плавная прокрутка Lenis, компоненты React Bits (Aurora, SplitText, ShinyText, SpotlightCard).
+
+Все тексты и реквизиты: `site/src/config.ts`.
+
+```bash
+cd site
+npm install
+npm run dev      # локально
+npm run build    # готовый сайт в site/dist
+```
