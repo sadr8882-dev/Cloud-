@@ -40,7 +40,6 @@ export const site = {
 
   requisites: [
     { title: "Банковская карта", subtitle: "Банк · Получатель И. И.", value: "0000 0000 0000 0000", icon: "▭", accent: "#7c5cff" },
-    { title: "СБП по номеру", subtitle: "Банк получателя", value: "+7 000 000-00-00", icon: "☏", accent: "#22d3ee" },
     { title: "USDT (TRC-20)", subtitle: "Сеть Tron", value: "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", icon: "₮", accent: "#34d399" },
   ] as Requisite[],
 
