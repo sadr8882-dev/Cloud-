@@ -3,7 +3,7 @@
 // node render.cjs --at 1.2,3.4    -> specific stills
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
-const DIR = __dirname, TOTAL = 21, FPS = 60, SUB = 3, WORKERS = 3;
+const DIR = __dirname, FPS = 60, SUB = 3, WORKERS = 3;
 const args = process.argv.slice(2);
 
 async function openPage(browser) {
@@ -17,9 +17,10 @@ async function shoot(page, t, file) { await page.evaluate((t) => window.seek(t),
 
 (async () => {
   const browser = await chromium.launch();
+  const pg = await openPage(browser); const TOTAL = await pg.evaluate(() => window.TOTAL); await pg.close();
   if (args[0] === '--beats' || args[0] === '--at') {
     const dir = path.join(DIR, 'preview'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
-    const times = args[0] === '--beats' ? Array.from({ length: 42 }, (_, i) => i * 0.5 + 0.3) : args[1].split(',').map(Number);
+    const times = args[0] === '--beats' ? Array.from({ length: TOTAL * 2 }, (_, i) => i * 0.5 + 0.3) : args[1].split(',').map(Number);
     const page = await openPage(browser);
     for (const t of times) await shoot(page, t, path.join(dir, `t${t.toFixed(2).padStart(5, '0')}.png`));
     await browser.close(); console.log('preview in', dir); return;
@@ -40,9 +41,9 @@ async function shoot(page, t, file) { await page.evaluate((t) => window.seek(t),
     }
   }));
   await browser.close();
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS * SUB), '-i', path.join(fdir, '%05d.png'), '-i', path.join(DIR, 'music.wav'),
-    '-filter_complex', `[0:v]tmix=frames=${SUB},select='eq(mod(n\\,${SUB})\\,${SUB - 1})',setpts=N/(${FPS}*TB)[v]`,
-    '-map', '[v]', '-map', '1:a', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p',
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS * SUB), '-i', path.join(fdir, '%05d.png'), '-i', path.join(DIR, 'music.wav'), '-i', path.join(DIR, 'voice.wav'),
+    '-filter_complex', `[0:v]tmix=frames=${SUB},select='eq(mod(n\\,${SUB})\\,${SUB - 1})',setpts=N/(${FPS}*TB)[v];[2:a]volume=1.6,asplit[v1][v2];[1:a]volume=0.55[m];[m][v1]sidechaincompress=threshold=0.04:ratio=5:attack=8:release=300[mc];[mc][v2]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]`,
+    '-map', '[v]', '-map', '[a]', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '192k', '-t', String(TOTAL), path.join(DIR, 'out.mp4')], { stdio: 'inherit' });
   console.log('done', path.join(DIR, 'out.mp4'));
 })();
