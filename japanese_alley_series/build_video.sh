@@ -1,87 +1,75 @@
 #!/usr/bin/env bash
-# Assemble the 5 build-stage stills + the final animated shot into a vertical
-# 1080x1920 / 24 fps short (~24 s) with crossfades, captions and a rain ambience track.
+# Assemble the 24 s vertical short (1080x1920, 24 fps) from a blender_scene.py render folder.
 #
-#   ./build_video.sh <render_dir> <output.mp4> [title]
+#   ./build_video.sh <render_dir> <output.mp4> [CTA_WORD]
 #
-# <render_dir> is the --out folder of blender_scene.py (stage PNGs + frames/).
+# Timeline (mirrors the reference edit):
+#   0.0– 2.5  intro: main shot + "Claude + Blender" badge
+#   2.5–11.3  8 build stages x 1.1 s: Model, Color, Texture, Materials, Sky, Lights, Air, Rain
+#  11.3–15.5  insert: crows on the wires against the sunset
+#  15.5–24.0  finale: main shot, "Comment <WORD>" call to action from 19.0
 set -euo pipefail
-
+HERE="$(cd "$(dirname "$0")" && pwd)"
 DIR="$(cd "${1:-./output}" && pwd)"
-OUT="${2:-./japanese_alley_short.mp4}"
-TITLE="${3:-RAINY ALLEY}"
+OUT="${2:-./alley_short.mp4}"
+WORD="${3:-FOLDER}"
 FPS=24
-XF=0.5          # crossfade length, seconds
-STAGE_LEN=2.6   # each stage still on screen (including its fades)
-HOLD_LEN=2.6    # intro/outro
-
+STAGE=1.1
 command -v ffmpeg >/dev/null || { echo 'FFmpeg is required.' >&2; exit 1; }
-FONT_BOLD=$(fc-match -f '%{file}' 'DejaVu Sans:bold' 2>/dev/null || true)
-FONT_REG=$(fc-match -f '%{file}' 'DejaVu Sans' 2>/dev/null || true)
-fontopt() { [ -n "$1" ] && printf "fontfile='%s'" "$1" || printf "font='Sans'"; }
-FB=$(fontopt "$FONT_BOLD"); FR=$(fontopt "$FONT_REG")
-
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
-# 1) final shot from the PNG sequence
-NFRAMES=$(ls "$DIR"/frames/*.png | wc -l)
-[ "$NFRAMES" -gt 0 ] || { echo "No frames in $DIR/frames" >&2; exit 1; }
-ffmpeg -loglevel error -y -framerate $FPS -start_number 1 -i "$DIR/frames/%04d.png" \
-  -vf "scale=1080:1920:flags=lanczos,format=yuv420p" -c:v libx264 -crf 14 -preset medium "$TMP/final.mp4"
-FINAL_LEN=$(awk -v n="$NFRAMES" -v f=$FPS 'BEGIN{printf "%.4f", n/f}')
+python3 "$HERE/make_overlays.py" "$DIR" "$TMP/ov" --cta-word "$WORD" >/dev/null
+NA=$(ls "$DIR"/frames_A/*.png | wc -l)
+NB=$(ls "$DIR"/frames_B/*.png | wc -l)
+ENC=(-c:v libx264 -crf 14 -preset fast -pix_fmt yuv420p -r $FPS)
+SCALE="scale=1080:1920:flags=lanczos"
+GRADE="eq=contrast=1.03:saturation=1.04"
 
-# 2) stills: slow push-in (Ken Burns) + caption bar
-still() { # src dst seconds caption subcaption
-  local frames; frames=$(awk -v s="$3" -v f=$FPS 'BEGIN{printf "%d", s*f}')
-  local vf="scale=2160:3840,zoompan=z='1+0.0007*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1080x1920:fps=${FPS}"
-  if [ -n "$4" ]; then
-    vf+=",drawbox=x=0:y=ih-260:w=iw:h=260:color=black@0.45:t=fill"
-    vf+=",drawtext=${FB}:text='$4':fontsize=78:fontcolor=white:x=70:y=h-215"
-    vf+=",drawtext=${FR}:text='$5':fontsize=38:fontcolor=white@0.75:x=74:y=h-115"
-  fi
-  ffmpeg -loglevel error -y -loop 1 -t "$3" -i "$1" -vf "$vf,format=yuv420p" -r $FPS \
-    -c:v libx264 -crf 14 -preset medium "$2"
-}
-still "$DIR/05_rain.png"     "$TMP/c0.mp4" $HOLD_LEN  "" ""
-still "$DIR/01_model.png"    "$TMP/c1.mp4" $STAGE_LEN "01  MODEL"   "geometry · buildings · street"
-still "$DIR/02_texture.png"  "$TMP/c2.mp4" $STAGE_LEN "02  TEXTURE" "materials · wet asphalt · glass"
-still "$DIR/03_lighting.png" "$TMP/c3.mp4" $STAGE_LEN "03  LIGHTS"  "street lamps · neon signs"
-still "$DIR/04_sky.png"      "$TMP/c4.mp4" $STAGE_LEN "04  SKY"     "night sky · mist"
-still "$DIR/05_rain.png"     "$TMP/c5.mp4" $STAGE_LEN "05  RAIN"    "rain · reflections"
-cp "$TMP/final.mp4" "$TMP/c6.mp4"
-# outro: last rendered frame
-LAST=$(ls "$DIR"/frames/*.png | tail -1)
-still "$LAST" "$TMP/c7.mp4" $HOLD_LEN "" ""
+# intro: first 2.5 s of the main shot + badge (fades in/out)
+ffmpeg -loglevel error -y -framerate $FPS -i "$DIR/frames_A/%04d.png" -loop 1 -i "$TMP/ov/badge.png" -filter_complex \
+  "[0]$SCALE,$GRADE,trim=duration=2.5,setpts=PTS-STARTPTS[v];[1]format=rgba,trim=duration=2.5,fade=in:st=0.15:d=0.35:alpha=1,fade=out:st=2.05:d=0.3:alpha=1[o];[v][o]overlay=shortest=1,fade=in:st=0:d=0.4,fade=out:st=2.3:d=0.2:color=white" \
+  "${ENC[@]}" "$TMP/s0.mp4"
 
-# 3) crossfade chain + titles
-LENS=($HOLD_LEN $STAGE_LEN $STAGE_LEN $STAGE_LEN $STAGE_LEN $STAGE_LEN $FINAL_LEN $HOLD_LEN)
-INPUTS=(); for i in $(seq 0 7); do INPUTS+=(-i "$TMP/c$i.mp4"); done
-FC=""; prev="[0:v]"; acc=${LENS[0]}
-for i in $(seq 1 7); do
-  off=$(awk -v a="$acc" -v x=$XF 'BEGIN{printf "%.4f", a-x}')
-  FC+="${prev}[$i:v]xfade=transition=fade:duration=$XF:offset=$off[v$i];"
-  prev="[v$i]"
-  acc=$(awk -v a="$acc" -v l="${LENS[$i]}" -v x=$XF 'BEGIN{printf "%.4f", a+l-x}')
+# stages: still + slow push-in + UI
+for k in 1 2 3 4 5 6 7 8; do
+  FX=""; [ $k = 1 ] && FX=",fade=in:st=0:d=0.2:color=white"; [ $k = 8 ] && FX=",fade=out:st=0.95:d=0.15"
+  ffmpeg -loglevel error -y -loop 1 -framerate $FPS -t $STAGE -i "$DIR/stage_$k.png" -loop 1 -t $STAGE -i "$TMP/ov/stage_$k.png" -filter_complex \
+    "[0]$SCALE,scale=w='trunc(1080*(1.02+0.025*t/$STAGE)/2)*2':h=-2:eval=frame,crop=1080:1920,$GRADE[v];[v][1]overlay$FX,format=yuv420p" \
+    "${ENC[@]}" -t $STAGE "$TMP/st$k.mp4"
 done
-TOTAL=$acc
-OUT_START=$(awk -v t="$TOTAL" -v h=$HOLD_LEN 'BEGIN{printf "%.3f", t-h+0.3}')
-FC+="${prev}drawtext=${FB}:text='${TITLE}':fontsize=96:fontcolor=white:x=(w-text_w)/2:y=300"
-FC+=":alpha='if(lt(t,0.3),0,if(lt(t,0.9),(t-0.3)/0.6,if(lt(t,2.0),1,max(0,1-(t-2.0)/0.5))))'"
-FC+=",drawtext=${FR}:text='FROM BLOCKOUT TO CINEMATIC':fontsize=40:fontcolor=white@0.85:x=(w-text_w)/2:y=420"
-FC+=":alpha='if(lt(t,0.5),0,if(lt(t,1.1),(t-0.5)/0.6,if(lt(t,2.0),1,max(0,1-(t-2.0)/0.5))))'"
-FC+=",drawtext=${FB}:text='NEW STREET EVERY EPISODE':fontsize=54:fontcolor=white:x=(w-text_w)/2:y=h-330"
-FC+=":enable='gte(t,$OUT_START)':alpha='min(1,(t-$OUT_START)/0.6)'"
-FC+=",fade=t=in:st=0:d=0.6,fade=t=out:st=$(awk -v t="$TOTAL" 'BEGIN{printf "%.3f", t-0.8}'):d=0.8,format=yuv420p[v]"
 
-# 4) rain ambience (synthesized noise: no licensing issues) + distant rumble
-AF="anoisesrc=color=pink:amplitude=0.5:sample_rate=48000:seed=7,highpass=f=400,lowpass=f=9000,volume=0.55[rain];"
-AF+="anoisesrc=color=brown:amplitude=0.6:sample_rate=48000:seed=3,lowpass=f=180,volume=0.7[low];"
-AF+="anoisesrc=color=white:amplitude=0.25:sample_rate=48000:seed=11,highpass=f=2500,"
-AF+="volume='0.15+0.15*sin(2*PI*t*0.37)':eval=frame[drops];"
-AF+="[rain][low][drops]amix=inputs=3:normalize=0,aformat=channel_layouts=stereo,"
-AF+="atrim=0:$TOTAL,afade=t=in:d=1.2,afade=t=out:st=$(awk -v t="$TOTAL" 'BEGIN{printf "%.3f", t-1.5}'):d=1.5,alimiter=limit=0.7[a]"
+# crow insert
+LB=$(awk -v n="$NB" -v f=$FPS 'BEGIN{printf "%.4f", n/f}')
+ffmpeg -loglevel error -y -framerate $FPS -i "$DIR/frames_B/%04d.png" -vf "$SCALE,$GRADE,fade=in:st=0:d=0.3,fade=out:st=$(awk -v l="$LB" 'BEGIN{print l-0.3}'):d=0.3" "${ENC[@]}" "$TMP/s9.mp4"
 
-ffmpeg -loglevel error -y "${INPUTS[@]}" -filter_complex "${FC}${AF}" -map "[v]" -map "[a]" \
+# finale + CTA
+LA=$(awk -v n="$NA" -v f=$FPS 'BEGIN{printf "%.4f", n/f}')
+ffmpeg -loglevel error -y -framerate $FPS -i "$DIR/frames_A/%04d.png" -loop 1 -i "$TMP/ov/cta.png" -filter_complex \
+  "[0]$SCALE,$GRADE[v];[1]format=rgba,trim=duration=$LA,fade=in:st=3.5:d=0.35:alpha=1[o];[v][o]overlay=shortest=1,fade=in:st=0:d=0.3,fade=out:st=$(awk -v l="$LA" 'BEGIN{print l-0.6}'):d=0.6" \
+  "${ENC[@]}" "$TMP/s10.mp4"
+
+# chain: plain concat (fades are baked into the clips; stage changes are hard cuts like the reference)
+CLIPS=("$TMP/s0.mp4" "$TMP/st1.mp4" "$TMP/st2.mp4" "$TMP/st3.mp4" "$TMP/st4.mp4" "$TMP/st5.mp4" "$TMP/st6.mp4" "$TMP/st7.mp4" "$TMP/st8.mp4" "$TMP/s9.mp4" "$TMP/s10.mp4")
+IN=(); FC=""; i=0
+for c in "${CLIPS[@]}"; do IN+=(-i "$c"); FC+="[$i:v]scale=1080:1920,setsar=1,fps=$FPS,format=yuv420p[c$i];"; i=$((i+1)); done
+for j in $(seq 0 $((i-1))); do FC+="[c$j]"; done
+FC+="concat=n=${#CLIPS[@]}:v=1:a=0"
+TOTAL=0
+for c in "${CLIPS[@]}"; do
+  d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$c")
+  TOTAL=$(awk -v a="$TOTAL" -v b="$d" 'BEGIN{printf "%.4f", a+b}')
+done
+prev=""
+
+# soundtrack: synthesized rain + soft minor pad (no licensed music)
+AF="anoisesrc=color=pink:amplitude=0.45:sample_rate=48000:seed=7,highpass=f=350,lowpass=f=8500[rain];"
+AF+="anoisesrc=color=brown:amplitude=0.5:sample_rate=48000:seed=3,lowpass=f=160,volume=0.6[rumble];"
+AF+="aevalsrc='0.05*sin(2*PI*110*t)*(0.6+0.4*sin(2*PI*0.2*t))+0.04*sin(2*PI*130.81*t)+0.035*sin(2*PI*164.81*t)+0.025*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*0.13*t))':s=48000,"
+AF+="lowpass=f=900,aecho=0.8:0.7:450|900:0.35|0.25[pad];"
+AF+="[rain][rumble][pad]amix=inputs=3:normalize=0,aformat=channel_layouts=stereo,atrim=0:$TOTAL,"
+AF+="afade=t=in:d=1.0,afade=t=out:st=$(awk -v t="$TOTAL" 'BEGIN{print t-1.2}'):d=1.2,alimiter=limit=0.8[a]"
+
+ffmpeg -loglevel error -y "${IN[@]}" -filter_complex "${FC},format=yuv420p[v];${AF}" -map "[v]" -map "[a]" \
   -c:v libx264 -crf 17 -preset slow -profile:v high -pix_fmt yuv420p -r $FPS \
   -c:a aac -b:a 192k -movflags +faststart -t "$TOTAL" "$OUT"
-echo "Created: $OUT  (${TOTAL}s)"
+echo "Created: $OUT (${TOTAL}s)"
