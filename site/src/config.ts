@@ -1,89 +1,83 @@
 // ======================================================================
-//  ВСЕ ДАННЫЕ САЙТА ЗДЕСЬ. Меняйте тексты и реквизиты только в этом файле.
+//  ALL SITE CONTENT LIVES HERE. Edit texts and requisites only in this file.
+//  Все тексты и реквизиты сайта — здесь.
 // ======================================================================
 
 export type Requisite = {
-  /** Заголовок карточки */
   title: string;
-  /** Подпись мелким шрифтом: банк, сеть, получатель */
   subtitle?: string;
-  /** Значение, которое копируется по клику (пробелы при копировании убираются) */
+  /** Copied on click (spaces are removed) */
   value: string;
-  /** Если задано — кнопка-ссылка вместо копирования (PayPal, Boosty…) */
+  /** Show a button-link instead of copy (PayPal, Boosty…) */
   link?: string;
-  /** Показать QR-код со значением (удобно для криптокошельков) */
+  /** Show a QR code of the value */
   qr?: boolean;
   icon?: string;
   accent?: string;
-  /** Предупреждение под реквизитом */
   note?: string;
 };
 
 export const site = {
-  name: "@ВАШ_НИК",
-  title: "Снимаем громадное видео",
+  handle: "qu1tebanana",
+  name: "Justbanana",
+  instagram: "https://www.instagram.com/qu1tebanana/",
+  avatar: "ig/avatar.jpg",
+
+  title: "Give a banana a dollar",
   tagline:
-    "Самый масштабный ролик на канале — с вашей помощью. А если просто хотите поддержать меня — это тоже очень много значит.",
-  ctaLabel: "Поддержать",
+    "I make silly banana reels. If one of them made you smile — toss a dollar in the jar. That's it. That's the whole deal 🍌",
+  ctaLabel: "Give $1",
+
+  marquee: "JUST $1 🍌 NO PRESSURE 🍌 BANANA APPROVED 🍌",
 
   about: {
-    heading: "Что происходит",
+    heading: "Who is this banana?",
     text:
-      "Я давно мечтаю снять видео, которого ещё не было на канале: больше локаций, больше людей, больше безумия. Своими силами такое не потянуть, поэтому собираю вместе с вами. Каждый донат — это кадр в этом видео. А если вы просто заходите поддержать меня — спасибо, это даёт силы делать контент дальше.",
+      "Hi, I'm Justbanana. I post short, dumb, wholesome videos about life as a banana. No ads, no sponsors — just me and my peel. Every dollar helps me make more reels and, one day, the biggest banana video Instagram has ever seen.",
   },
 
-  // Цель сбора. raised — сколько реально собрано (обновляйте вручную). goal: 0 скрывает блок.
-  goal: { raised: 0, goal: 3000, currency: "$", label: "Собрано на громадное видео" },
+  // Real numbers from Instagram. Update when they grow.
+  stats: [
+    { value: 459, suffix: "", label: "followers on Instagram" },
+    { value: 16.8, suffix: "K", label: "likes on my top reel" },
+    { value: 1, prefix: "$", suffix: "", label: "is all I'm asking" },
+  ] as { value: number; prefix?: string; suffix: string; label: string }[],
 
-  usesHeading: "Куда пойдут деньги",
+  posts: [
+    { img: "ig/reel1.jpg", url: "https://www.instagram.com/reel/Dgq3xXFhIyx/", caption: "Rate my outfit 1-10 😎🍌" },
+    { img: "ig/reel2.jpg", url: "https://www.instagram.com/reel/Dgqij3GoVeF/", caption: "Things nobody tells you about bananas 🍌" },
+    { img: "ig/post3.jpg", url: "https://www.instagram.com/p/DgqEOReCTGV/", caption: "Just $1 🙏🏻" },
+  ],
+
+  // Goal. raised = what you really got (update by hand). goal: 0 hides the block.
+  goal: { raised: 0, goal: 1000, currency: "$", label: "Banana jar" },
+
+  usesHeading: "Where your dollar goes",
   uses: [
-    { title: "Локации", text: "Аренда мест для съёмок, дорога и проживание команды." },
-    { title: "Техника", text: "Камеры, дрон, свет и звук, чтобы картинка была как в кино." },
-    { title: "Команда", text: "Операторы, помощники и монтажёр — громадное видео в одиночку не снять." },
-    { title: "Реквизит и призы", text: "Всё, что попадёт в кадр, плюс призы для участников и зрителей." },
-    { title: "Монтаж и графика", text: "Эффекты, музыка, цветокоррекция — финальный лоск." },
+    { icon: "🎬", title: "More reels", text: "Time and energy to post more often." },
+    { icon: "📱", title: "Better gear", text: "A proper camera, light and mic, so the banana looks its best." },
+    { icon: "🎭", title: "Props & costumes", text: "Tiny sunglasses, outfits and everything that makes it funnier." },
+    { icon: "🚀", title: "The big video", text: "One huge, ridiculous banana video. Supporters go in the credits." },
   ],
-
-  roadmapHeading: "Как будем снимать",
-  roadmap: [
-    { stage: "Шаг 1", title: "Сбор и сценарий", text: "Собираем бюджет и придумываем сценарий. Вы можете предложить идеи.", status: "now" },
-    { stage: "Шаг 2", title: "Подготовка", text: "Ищем локации, бронируем технику, собираем команду.", status: "next" },
-    { stage: "Шаг 3", title: "Съёмки", text: "Снимаем. Закулисье — в соцсетях в реальном времени.", status: "next" },
-    { stage: "Шаг 4", title: "Премьера", text: "Монтаж и выход громадного видео. Все поддержавшие — в титрах.", status: "next" },
-  ] as { stage: string; title: string; text: string; status: "done" | "now" | "next" }[],
-
-  perksHeading: "Для тех, кто поддержал",
-  perks: [
-    { title: "Имя в титрах", text: "Каждый, кто задонатил на видео, попадёт в финальные титры." },
-    { title: "Идеи в видео", text: "Предлагайте, что снять, — лучшие идеи войдут в ролик." },
-    { title: "Закулисье", text: "Кадры со съёмок и ранний показ для поддержавших." },
-  ],
-
-  // Блок «просто поддержать»
-  support: {
-    heading: "Или просто поддержите меня",
-    text: "Не обязательно на видео. Любая сумма — это возможность делать больше контента. Спасибо, что вы со мной.",
-  },
 
   requisites: [
     {
-      title: "Карта Visa",
-      subtitle: "Перевод по номеру карты",
+      title: "Visa card",
+      subtitle: "Transfer by card number",
       value: "4790 9122 1801 8952",
       icon: "💳",
-      accent: "#7c5cff",
+      accent: "#7a4b00",
     },
     {
       title: "USDT · TRC-20",
-      subtitle: "Сеть Tron (TRC-20)",
+      subtitle: "Tron network",
       value: "TLKALAjXhNi9WDF6UCcqBtBEPDgTugywsZ",
       qr: true,
       icon: "₮",
-      accent: "#34d399",
-      note: "Отправляйте только USDT в сети TRC-20. Другие сети и монеты будут потеряны.",
+      accent: "#0f9d6b",
+      note: "Send only USDT on the TRC-20 network. Other networks or coins will be lost.",
     },
   ] as Requisite[],
 
-  thanks: "Спасибо, что делаете веб живым ❤",
-  socials: [] as { label: string; url: string }[],
+  thanks: "Thank you, you're a real one 💛",
 };
