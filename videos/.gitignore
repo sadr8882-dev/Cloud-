@@ -6,3 +6,8 @@ node_modules
 */render.log
 qr/bundle.js
 gps/bundle.js
+microwave-reel/frames
+microwave-reel/preview
+microwave-reel/out.mp4
+microwave-reel/render.log
+microwave-reel/music.wav
