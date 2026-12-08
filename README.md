@@ -20,5 +20,8 @@ Vite + React + Tailwind, анимации на GSAP, плавная прокру
 cd site
 npm install
 npm run dev      # локально
-npm run build    # готовый сайт в site/dist
+npm run deploy   # пересобрать сайт в docs/ (его раздаёт GitHub Pages)
 ```
+
+Сайт: https://sadr8882-dev.github.io/Cloud-/ (GitHub Pages, ветка `ccr-06b9e575-riqmsb`, папка `/docs`).
+USDT TRC-20 считается автоматически из блокчейна; переводы на карту — вручную, поле `goal.raised` в `config.ts`.
