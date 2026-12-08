@@ -291,7 +291,7 @@ export default function App() {
       {/* USES */}
       {site.uses.length > 0 && (
         <section className="uses relative md:h-svh flex flex-col justify-center py-16 overflow-hidden">
-          <h2 className="reveal px-6 md:px-16 mb-12 text-4xl md:text-6xl font-bold">На что пойдут деньги</h2>
+          <h2 className="reveal px-6 md:px-16 mb-12 text-4xl md:text-6xl font-bold">{site.usesHeading}</h2>
           <div className="uses-track flex flex-col md:flex-row gap-6 px-6 md:px-16 md:w-max">
             {site.uses.map((u, i) => (
               <div
@@ -311,7 +311,7 @@ export default function App() {
       {site.roadmap.length > 0 && (
         <section className="roadmap px-6 py-32">
           <div className="mx-auto max-w-3xl">
-            <h2 className="reveal mb-16 text-4xl md:text-6xl font-bold">Дорожная карта</h2>
+            <h2 className="reveal mb-16 text-4xl md:text-6xl font-bold">{site.roadmapHeading}</h2>
             <div className="relative pl-10">
               <div className="absolute left-[7px] top-2 bottom-2 w-px bg-white/10" />
               <div className="road-line absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-violet-500 via-fuchsia-500 to-cyan-400" />
@@ -343,7 +343,7 @@ export default function App() {
       {site.perks.length > 0 && (
         <section className="perks px-6 pb-16">
           <div className="mx-auto max-w-6xl">
-            <h2 className="reveal mb-12 text-center text-4xl md:text-6xl font-bold">Для тех, кто поддержал</h2>
+            <h2 className="reveal mb-12 text-center text-4xl md:text-6xl font-bold">{site.perksHeading}</h2>
             <div className="grid gap-6 md:grid-cols-3">
               {site.perks.map((p, i) => (
                 <div key={i} className="perk rounded-[2rem] border border-white/10 bg-white/[0.03] p-8 text-center">
@@ -363,6 +363,10 @@ export default function App() {
             <ShinyText text="Реквизиты" color="#cfcfe0" shineColor="#ffffff" speed={3} />
           </h2>
           <p className="reveal mt-4 text-center text-white/60">Нажмите «Скопировать» и вставьте в приложении банка или кошелька</p>
+          <div className="reveal mx-auto mt-10 max-w-2xl rounded-[2rem] border border-fuchsia-400/20 bg-fuchsia-500/[0.06] p-6 text-center">
+            <p className="text-lg font-semibold">{site.support.heading} ❤</p>
+            <p className="mt-2 text-white/60">{site.support.text}</p>
+          </div>
           <div className="req-grid mt-16 flex flex-wrap justify-center gap-6">
             {site.requisites.map((r, i) => (
               <RequisiteCard key={i} r={r} />
