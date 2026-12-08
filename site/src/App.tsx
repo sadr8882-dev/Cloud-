@@ -60,7 +60,7 @@ function RequisiteCard({ r }: { r: Requisite }) {
   const accent = r.accent ?? "#7c5cff";
   return (
     <SpotlightCard
-      className="req-card rounded-3xl p-7 md:p-8 flex flex-col gap-6 min-h-[240px]"
+      className="req-card w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] rounded-3xl p-7 md:p-8 flex flex-col gap-6 min-h-[240px]"
       spotlightColor={`${accent}55`}
       theme="dark"
     >
@@ -276,7 +276,7 @@ export default function App() {
             <ShinyText text="Реквизиты" color="#cfcfe0" shineColor="#ffffff" speed={3} />
           </h2>
           <p className="reveal mt-4 text-center text-white/60">Нажмите «Скопировать» и вставьте в приложении банка или кошелька</p>
-          <div className="req-grid mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="req-grid mt-16 flex flex-wrap justify-center gap-6">
             {site.requisites.map((r, i) => (
               <RequisiteCard key={i} r={r} />
             ))}
