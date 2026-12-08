@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
+import QRCode from "qrcode";
 
 import Aurora from "./components/Aurora";
 import SplitText from "./components/SplitText";
@@ -37,6 +38,21 @@ function useSmoothScroll() {
 
 function fmt(n: number) {
   return Math.round(n).toLocaleString("ru-RU");
+}
+
+function Qr({ value, color }: { value: string; color: string }) {
+  const [svg, setSvg] = useState("");
+  useEffect(() => {
+    QRCode.toString(value, { type: "svg", margin: 1, color: { dark: "#05050a", light: "#ffffff" } }).then(setSvg);
+  }, [value]);
+  return (
+    <div
+      className="mx-auto w-40 rounded-2xl bg-white p-2"
+      style={{ boxShadow: `0 0 40px ${color}55` }}
+      aria-label="QR-код адреса"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }
 
 function RequisiteCard({ r }: { r: Requisite }) {
@@ -77,7 +93,11 @@ function RequisiteCard({ r }: { r: Requisite }) {
         </div>
       </div>
 
+      {r.qr && <Qr value={r.value} color={accent} />}
+
       <p className="font-mono text-lg md:text-xl break-all tracking-wide text-white/90">{r.value}</p>
+
+      {r.note && <p className="-mt-2 text-sm text-amber-300/80">⚠ {r.note}</p>}
 
       {r.link ? (
         <a
@@ -155,6 +175,24 @@ export default function App() {
             },
           });
         }
+
+        // Roadmap: line draws, items slide in
+        gsap.fromTo(".road-line", { scaleY: 0 }, {
+          scaleY: 1, ease: "none", transformOrigin: "top",
+          scrollTrigger: { trigger: ".roadmap", start: "top 70%", end: "bottom 70%", scrub: true },
+        });
+        gsap.utils.toArray<HTMLElement>(".road-item").forEach((el) =>
+          gsap.from(el, {
+            x: -60, autoAlpha: 0, duration: 0.9, ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 80%" },
+          })
+        );
+
+        // Perks pop
+        gsap.from(".perk", {
+          scale: 0.85, autoAlpha: 0, duration: 0.9, ease: "back.out(1.6)", stagger: 0.12,
+          scrollTrigger: { trigger: ".perks", start: "top 75%" },
+        });
 
         // Requisite cards
         gsap.from(".req-card", {
@@ -265,6 +303,55 @@ export default function App() {
                 <p className="mt-3 text-white/60">{u.text}</p>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* ROADMAP */}
+      {site.roadmap.length > 0 && (
+        <section className="roadmap px-6 py-32">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="reveal mb-16 text-4xl md:text-6xl font-bold">Дорожная карта</h2>
+            <div className="relative pl-10">
+              <div className="absolute left-[7px] top-2 bottom-2 w-px bg-white/10" />
+              <div className="road-line absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-violet-500 via-fuchsia-500 to-cyan-400" />
+              {site.roadmap.map((r, i) => (
+                <div key={i} className="road-item relative pb-14 last:pb-0">
+                  <span
+                    className={`absolute -left-10 top-1.5 size-[15px] rounded-full border-2 ${
+                      r.status === "now"
+                        ? "border-fuchsia-400 bg-fuchsia-500 shadow-[0_0_20px_#d946ef]"
+                        : r.status === "done"
+                        ? "border-cyan-400 bg-cyan-400"
+                        : "border-white/30 bg-[#05050a]"
+                    }`}
+                  />
+                  <p className="text-sm uppercase tracking-[0.25em] text-white/50">
+                    {r.stage}
+                    {r.status === "now" && <span className="ml-3 rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-fuchsia-300 normal-case tracking-normal">сейчас</span>}
+                  </p>
+                  <h3 className="mt-2 text-2xl md:text-3xl font-semibold">{r.title}</h3>
+                  <p className="mt-2 text-white/60 max-w-xl">{r.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* PERKS */}
+      {site.perks.length > 0 && (
+        <section className="perks px-6 pb-16">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="reveal mb-12 text-center text-4xl md:text-6xl font-bold">Для тех, кто поддержал</h2>
+            <div className="grid gap-6 md:grid-cols-3">
+              {site.perks.map((p, i) => (
+                <div key={i} className="perk rounded-[2rem] border border-white/10 bg-white/[0.03] p-8 text-center">
+                  <h3 className="text-xl font-semibold">{p.title}</h3>
+                  <p className="mt-3 text-white/60">{p.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}
