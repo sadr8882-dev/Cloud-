@@ -43,8 +43,16 @@ export const site = {
     { value: 1, prefix: "$", suffix: "", label: "is all I'm asking" },
   ] as { value: number; prefix?: string; suffix: string; label: string }[],
 
-  // Goal. raised = what you really got (update by hand). goal: 0 hides the block.
-  goal: { raised: 0, goal: 100000, currency: "$", label: "Banana jar" },
+  // Goal. goal: 0 hides the block.
+  //  raised       — money received on the CARD (update by hand, in $)
+  //  usdtWallet   — USDT TRC-20 incoming transfers are counted automatically from the blockchain
+  goal: {
+    raised: 0,
+    goal: 100000,
+    currency: "$",
+    label: "Banana jar",
+    usdtWallet: "TLKALAjXhNi9WDF6UCcqBtBEPDgTugywsZ",
+  },
 
   usesHeading: "Where your dollar goes",
   uses: [

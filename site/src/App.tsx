@@ -10,6 +10,7 @@ import SplitText from "./components/SplitText";
 import ShinyText from "./components/ShinyText";
 import SpotlightCard from "./components/SpotlightCard";
 import { site, type Requisite } from "./config";
+import { fetchUsdtIncoming } from "./usdt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -115,6 +116,72 @@ const FLOATERS = [
   { l: "93%", t: "44%", s: 30, r: -10 },
 ];
 
+function Goal() {
+  const g = site.goal;
+  const [usdt, setUsdt] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const shown = useRef({ v: 0 });
+  const countRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!g.usdtWallet) return;
+    let alive = true;
+    const load = () =>
+      fetchUsdtIncoming(g.usdtWallet)
+        .then((v) => { if (alive) { setUsdt(v); setFailed(false); } })
+        .catch(() => { if (alive) setFailed(true); });
+    load();
+    const id = setInterval(load, 60_000);
+    return () => { alive = false; clearInterval(id); };
+  }, [g.usdtWallet]);
+
+  useEffect(() => {
+    const st = ScrollTrigger.create({ trigger: boxRef.current, start: "top 85%", once: true, onEnter: () => setVisible(true) });
+    return () => st.kill();
+  }, []);
+
+  const total = g.raised + (usdt ?? 0);
+  const pct = Math.min(100, (total / g.goal) * 100);
+
+  useEffect(() => {
+    if (!visible) return;
+    const d = reduced() ? 0 : 2;
+    gsap.to(shown.current, {
+      v: total, duration: d, ease: "power2.out",
+      onUpdate: () => { if (countRef.current) countRef.current.textContent = fmt(shown.current.v); },
+    });
+    gsap.to(barRef.current, { width: `${Math.max(pct, 1.5)}%`, duration: d, ease: "power2.out" });
+  }, [visible, total, pct]);
+
+  return (
+    <div ref={boxRef} className="goal reveal rounded-[2rem] bg-[#2b1d00] text-[#fff8dc] p-8 md:p-12">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[#ffd21f] font-bold">{g.label}</p>
+        {g.usdtWallet && (
+          <p className="flex items-center gap-2 text-xs text-[#fff8dc]/60">
+            <span className={`size-2 rounded-full ${failed ? "bg-red-400" : usdt === null ? "bg-white/40" : "bg-emerald-400 animate-pulse"}`} />
+            {failed ? "Live crypto count unavailable" : usdt === null ? "Checking blockchain…" : "Live · USDT counted from the blockchain"}
+          </p>
+        )}
+      </div>
+      <p className="mt-2 text-[clamp(40px,8vw,72px)] font-black tabular-nums leading-tight">
+        {g.currency}<span ref={countRef}>0</span>
+        <span className="text-[#fff8dc]/40"> / {g.currency}{fmt(g.goal)}</span>
+      </p>
+      <div className="mt-8 h-4 rounded-full bg-white/10 overflow-hidden">
+        <div ref={barRef} className="h-full w-0 rounded-full bg-gradient-to-r from-[#ffe55c] to-[#ff9d00]" />
+      </div>
+      <div className="mt-3 flex justify-between text-sm text-[#fff8dc]/50">
+        <span>{usdt !== null && `Card ${g.currency}${fmt(g.raised)} · USDT ${g.currency}${fmt(usdt)}`}</span>
+        <span>{pct < 1 && total > 0 ? "<1" : Math.round(pct)}%</span>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll();
@@ -180,25 +247,10 @@ export default function App() {
         });
       });
 
-      if (site.goal.goal > 0) {
-        const pct = Math.min(100, (site.goal.raised / site.goal.goal) * 100);
-        const o = { v: 0 };
-        const c = document.querySelector(".goal-count");
-        gsap.to(o, {
-          v: site.goal.raised, duration: reduced() ? 0 : 2, ease: "power2.out",
-          scrollTrigger: { trigger: ".goal", start: "top 80%", once: true },
-          onUpdate: () => { if (c) c.textContent = fmt(o.v); },
-        });
-        gsap.fromTo(".goal-bar", { width: "0%" }, {
-          width: `${Math.max(pct, 2)}%`, duration: reduced() ? 0 : 2, ease: "power2.out",
-          scrollTrigger: { trigger: ".goal", start: "top 80%", once: true },
-        });
-      }
     },
     { scope: root }
   );
 
-  const pct = site.goal.goal > 0 ? Math.min(100, Math.round((site.goal.raised / site.goal.goal) * 100)) : 0;
   const marqueeText = Array(4).fill(site.marquee).join(" ");
 
   return (
@@ -279,19 +331,7 @@ export default function App() {
       {/* GOAL + USES */}
       <section className="px-6 py-28 bg-[#ffd21f]">
         <div className="mx-auto max-w-5xl">
-          {site.goal.goal > 0 && (
-            <div className="goal reveal rounded-[2rem] bg-[#2b1d00] text-[#fff8dc] p-8 md:p-12">
-              <p className="text-[#ffd21f] font-bold">{site.goal.label}</p>
-              <p className="mt-2 text-5xl md:text-7xl font-black tabular-nums">
-                {site.goal.currency}<span className="goal-count">0</span>
-                <span className="text-[#fff8dc]/40"> / {site.goal.currency}{fmt(site.goal.goal)}</span>
-              </p>
-              <div className="mt-8 h-4 rounded-full bg-white/10 overflow-hidden">
-                <div className="goal-bar h-full rounded-full bg-gradient-to-r from-[#ffe55c] to-[#ff9d00]" />
-              </div>
-              <p className="mt-3 text-right text-sm text-[#fff8dc]/50">{pct}%</p>
-            </div>
-          )}
+          {site.goal.goal > 0 && <Goal />}
 
           <h2 className="reveal mt-24 text-4xl md:text-6xl font-black">{site.usesHeading}</h2>
           <div className="use-grid mt-10 grid gap-6 sm:grid-cols-2">
