@@ -1,0 +1,4 @@
+output/
+ep*/
+*.mp4
+!japanese_alley_series/samples/*.mp4
