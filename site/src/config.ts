@@ -44,7 +44,7 @@ export const site = {
   ] as { value: number; prefix?: string; suffix: string; label: string }[],
 
   // Goal. raised = what you really got (update by hand). goal: 0 hides the block.
-  goal: { raised: 0, goal: 1000, currency: "$", label: "Banana jar" },
+  goal: { raised: 0, goal: 100000, currency: "$", label: "Banana jar" },
 
   usesHeading: "Where your dollar goes",
   uses: [
