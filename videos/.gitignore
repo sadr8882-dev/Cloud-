@@ -5,3 +5,4 @@ node_modules
 */audio
 */render.log
 qr/bundle.js
+gps/bundle.js
