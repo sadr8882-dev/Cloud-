@@ -11,4 +11,4 @@ microwave-reel/preview
 microwave-reel/out.mp4
 microwave-reel/render.log
 microwave-reel/music.wav
-videos/.kokoro/
+.kokoro/
