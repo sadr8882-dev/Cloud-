@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>How a touchscreen works</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#0b0b0b;overflow:hidden}svg{display:block}</style></head>
+<body><svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script src="voice.js"></script>
+<script>
+// Concept: "One wave becomes everything." 120 BPM (beat 0.5 s, bar 2 s). 38.5 bars = 77 s, loops.
+// Every style is a pure function of t inside window.seek(t). Voice lines sit on the bar grid (voice.js).
+const W = 1920, H = 1080, TOTAL = 52, CX = 960, CY = 540;
+window.TOTAL = TOTAL;
+const C = { bk: '#0b0b0b', wh: '#f1efe9', or: '#ff5b1f', bl: '#3d7bff', gr: '#8b867f' };
+const svg = document.getElementById('s');
+// Vertical 9:16 mode (index.html?v): the 16:9 scene fits the width, big subtitles sit under it.
+const VERT = location.search.includes('v'), VW = 1080, VH = 1920, VS = VW / 1920, VY = Math.round((VH - 1080 * VS) / 2) - 60;
+if (VERT) { svg.setAttribute('width', VW); svg.setAttribute('height', VH); svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`); }
+const VO = window.VO || [];
+
+// ---------- easing ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E10 = 1 - Math.pow(2, -10);
+const expOut = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (1 - Math.pow(2, -10 * p)) / E10;
+const expIn = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (Math.pow(2, 10 * p - 10) - Math.pow(2, -10)) / E10;
+const expIO = (p) => p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? expIn(p * 2) / 2 : 0.5 + expOut(p * 2 - 1) / 2;
+function spring(dt, w = 22, z = 0.82) {
+  if (dt <= 0) return 0;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + (z * w / wd) * Math.sin(wd * dt));
+}
+const win = (u, a, b, w1 = 18, w2 = 18) => clamp(spring(u - a, w1) - spring(u - b, w2)); // in at a, out at b
+const vel = (f, t) => { const d = 1 / 240; return (f(t) - f(t - d)) / d; };
+const VK = 0.0065;
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function mix(a, b, p) {
+  const P = (c) => c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).map(Number);
+  const A = P(a), B = P(b);
+  return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(p)))).join(',') + ')';
+}
+
+// ---------- svg helpers ----------
+let defs = [], fid = 0;
+function blur(sx, sy) {
+  sx = Math.min(30, Math.abs(sx)); sy = Math.min(30, Math.abs(sy));
+  if (sx < 0.4 && sy < 0.4) return '';
+  const id = 'b' + (fid++);
+  defs.push(`<filter id="${id}" filterUnits="userSpaceOnUse" x="-600" y="-600" width="3120" height="2280"><feGaussianBlur stdDeviation="${sx.toFixed(1)} ${sy.toFixed(1)}"/></filter>`);
+  return ` filter="url(#${id})"`;
+}
+function clipR(x, y, w, h) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+function clipD(d, inv = false) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="${inv ? 'M-100 -100H2100V1200H-100Z' : ''}${d}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const f1 = (v) => v.toFixed(1);
+function T(str, x, y, size, o = {}) {
+  const { fill = C.wh, anchor = 'middle', weight = 800, ls = -0.035, f = '' } = o;
+  return `<text x="${f1(x)}" y="${f1(y)}" font-family="Inter" font-size="${f1(Math.max(size, 0.1))}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${(ls * size).toFixed(2)}" style="font-variant-numeric:tabular-nums"${f}>${esc(str)}</text>`;
+}
+const rect = (x, y, w, h, o = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}" ${o}/>`;
+const line = (x1, y1, x2, y2, col = C.wh, w = 4, o = '') => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" ${o}/>`;
+const circ = (x, y, r, o = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(Math.max(0, r))}" ${o}/>`;
+const pathD = (pts, close = true) => pts.length ? 'M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + (close ? 'Z' : '') : '';
+const poly = (pts, col = C.wh, w = 4) => `<path d="${pathD(pts, false)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const mctx = document.createElement('canvas').getContext('2d');
+function mw(str, size, weight = 800, ls = -0.035) { mctx.font = `${weight} ${size}px Inter`; mctx.letterSpacing = (ls * size) + 'px'; return mctx.measureText(str).width; }
+const fit = (str, maxW, maxS) => Math.min(maxS, maxS * maxW / mw(str, maxS));
+function label(str, x, y, u0, u, o = {}) { // small gray annotation that slides in on its beat
+  if (u < u0) return '';
+  const fx = (uu) => 30 * (1 - expOut((uu - u0) / 0.25));
+  return T(str, x + fx(u), y, (o.size || 32) * (VERT ? 1.45 : 1), { fill: o.fill || C.gr, weight: 500, ls: 0, anchor: o.anchor || 'middle', f: blur(vel(fx, u) * VK, 0) });
+}
+
+// ---------- kinetic-type conveyor: one phrase per step, everything travels on the horizontal axis ----------
+function mkStrip(items, maxW, maxS, cx = CX, exit = null) {
+  const S = items.map((i) => fit(i[1], maxW, maxS)), Wd = items.map((i, k) => mw(i[1], S[k])), X = [0];
+  const G = 1040 + Math.abs(cx - CX);
+  for (let k = 1; k < items.length; k++) X[k] = X[k - 1] + Wd[k - 1] / 2 + (G - Math.min(Wd[k - 1], Wd[k]) / 2) + Wd[k] / 2;
+  return { items, S, Wd, X, cx, exit, G };
+}
+function stripOff(st, u) {
+  const { items, Wd, X, G } = st;
+  let s = -(G + Wd[0] / 2) * (1 - expOut((u - items[0][0] * 0.5) / 0.32));
+  for (let k = 1; k < items.length; k++) s += (X[k] - X[k - 1]) * expOut((u - items[k][0] * 0.5) / 0.32);
+  if (st.exit != null) s += (G + Wd[Wd.length - 1] / 2 + 300) * expIn((u - st.exit * 0.5) / 0.25);
+  return s;
+}
+function drawStrip(st, u, y, fillDef = C.wh) {
+  if (u < st.items[0][0] * 0.5 - 0.02) return '';
+  if (st.exit != null && u > st.exit * 0.5 + 0.3) return '';
+  const S = stripOff(st, u), bx = blur(vel((uu) => stripOff(st, uu), u) * VK, 0);
+  let o = '';
+  st.items.forEach((it, k) => {
+    const x = st.cx + st.X[k] - S;
+    if (Math.abs(x - st.cx) > 2500) return;
+    o += T(it[1], x, y, st.S[k], { fill: it[2] || fillDef, f: bx });
+  });
+  return o;
+}
+function stripWidth(st, u) { let w = st.Wd[0]; for (let k = 1; k < st.items.length; k++) w += (st.Wd[k] - st.Wd[k - 1]) * spring(u - st.items[k][0] * 0.5, 20); return w; }
+
+// ---------- subtitles (voice lines, timed by character share) ----------
+function chunks(text, max = 42) {
+  const words = text.split(' '), out = []; let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; }
+    else cur = (cur + ' ' + w).trim();
+    if (/[.,?!]$/.test(w) && cur.length > 18) { out.push(cur); cur = ''; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function vsubs(t) {
+  if (t > TOTAL - 0.3) return '';
+  const y0 = VY + 1080 * VS + 150;
+  for (const [st, dur, text] of VO) {
+    if (t < st || t > st + dur + 0.15) continue;
+    const ch = chunks(text, 30), tot = ch.reduce((a, c) => a + c.length, 0);
+    let acc = st;
+    for (const c of ch) { const d = dur * c.length / tot; if (t < acc + d || c === ch[ch.length - 1]) return T(c, VW / 2, y0, 50, { fill: '#e8e5df', weight: 700, ls: -0.01 }); acc += d; }
+  }
+  return '';
+}
+function subs(t) {
+  if (t > TOTAL - 0.3) return '';
+  for (const [st, dur, text] of VO) {
+    if (t < st || t > st + dur + 0.15) continue;
+    const ch = chunks(text), tot = ch.reduce((a, c) => a + c.length, 0);
+    let acc = st;
+    for (const c of ch) { const d = dur * c.length / tot; if (t < acc + d || c === ch[ch.length - 1]) return T(c, CX, 1010, 38, { fill: "#d6d2cb", weight: 500, ls: -0.005 }); acc += d; }
+  }
+  return '';
+}
+
+function wavePts(x0, x1, y, A, lam, ph, n = 160, env = null) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); const e = env ? env(x) : 1; pts.push([x, y + A * e * Math.sin(2 * Math.PI * (x - x0) / lam - ph)]); }
+  return pts;
+}
+
+
+// ================= SCENES: "one line becomes the grid" =================
+let ST = {};
+function init() {
+  ST.hook = mkStrip([[2, 'YOUR TOUCHSCREEN'], [4, 'CAN’T FEEL'], [5, 'YOUR FINGER.'], [7, 'IT FEELS'], [8, 'ELECTRICITY.', C.or]], 1500, 220, CX, 11);
+  ST.hist = mkStrip([[1, '1965', C.or], [3, 'E. A. JOHNSON'], [5, 'A RADAR LAB, UK'], [9, 'AIR TRAFFIC'], [10, 'CONTROL.']], 1500, 230, CX, 15);
+  ST.end = mkStrip([[3, 'SUPPORT'], [4, 'THE PROJECT.'], [6, '$1', C.or], [7, 'HELPS.']], 1500, 230, CX, 8);
+}
+const pulse = (u) => Math.exp(-10 * (((u % 0.5) + 0.5) % 0.5));
+// grid: 9 columns x 7 rows, 100 px apart
+const GX0 = 560, GY0 = 230, NC = 9, NR = 7, GS = 100;
+const gx = (i) => GX0 + i * GS, gy = (j) => GY0 + j * GS;
+const GW = GS * (NC - 1), GH = GS * (NR - 1);
+const FINGERS = [[6, 2, 0], [2, 4, 0.5], [4, 1, 1.0], [7, 5, 1.5]]; // col, row, appear time in sMulti
+function grid(o) { // o: rowK(j), colK(i), dotR(i,j), dotCol(i,j), hiRow, hiCol, glass
+  let s = '';
+  if (o.glass > 0.002) {
+    const gw = (GW + 160) * o.glass, gh = (GH + 160);
+    s += rect(CX - gw / 2, gy(0) - 80, gw, gh, `rx="40" fill="none" stroke="${C.gr}" stroke-width="4"`);
+  }
+  for (let j = 0; j < NR; j++) {
+    const k = o.rowK(j); if (k <= 0.001) continue;
+    const y = lerp(540, gy(j), k), hot = o.hiRow && o.hiRow(j);
+    s += line(GX0, y, GX0 + GW, y, hot ? C.or : C.bl, hot ? 7 : 4);
+  }
+  for (let i = 0; i < NC; i++) {
+    const k = o.colK(i); if (k <= 0.001) continue;
+    const hot = o.hiCol && o.hiCol(i);
+    s += line(gx(i), gy(0), gx(i), gy(0) + GH * k, hot ? C.or : C.wh, hot ? 7 : 3);
+  }
+  if (o.dotR) for (let j = 0; j < NR; j++) for (let i = 0; i < NC; i++) {
+    const r = o.dotR(i, j); if (r < 0.3) continue;
+    s += circ(gx(i), gy(j), r, `fill="${o.dotCol ? o.dotCol(i, j) : C.wh}"`);
+  }
+  return s;
+}
+function finger(x, y, k, press = 0) {
+  if (k <= 0.001) return '';
+  const r = 118 * (1 - 0.06 * press);
+  return circ(x, y, r * Math.min(1, k), `fill="none" stroke="${C.wh}" stroke-width="8"`) + circ(x, y, (r - 26) * Math.min(1, k), `fill="${C.wh}" fill-opacity="0.12"`);
+}
+const full = () => 1;
+const dotIn = (u, a) => (i, j) => 10 * spring(u - a - Math.hypot(i - 4, j - 3) * 0.06, 18);
+function nearF(i, j, fi, fj) { return Math.hypot(i - fi, j - fj) <= 1.01; }
+
+function sHook(t) {
+  const u = t; let o = '';
+  const st = ST.hook, c = expIO((u - 0.9) / 0.5);
+  const A = 110 * spring(u, 14, 0.9) * (1 - c) + (u > 4.2 && u < 5.5 ? 22 * pulse(u) : 0);
+  let lw = u < 1.4 ? lerp(W, st.Wd[0], c) : stripWidth(st, u);
+  if (u > 5.5) lw = lerp(lw, W, spring(u - 5.5, 22));
+  const x0 = CX - lw / 2, x1 = CX + lw / 2, pts = [];
+  for (let i = 0; i <= 260; i++) { const x = lerp(x0, x1, i / 260), p = (x - x0) / W; pts.push([x, 540 + A * (0.62 * Math.sin(p * 19 - u * 9) + 0.38 * Math.sin(p * 47 + u * 14))]); }
+  o += poly(pts);
+  o += drawStrip(st, u, 505);
+  return o;
+}
+function sGrid(t) {
+  const u = t - 6; let o = '';
+  if (u < 0.75) { const lw = lerp(W, GW, spring(u - 0.15, 20)); return line(CX - lw / 2, 540, CX + lw / 2, 540); }
+  o += grid({ rowK: (j) => spring(u - 0.6 - j * 0.25, 18), colK: (i) => spring(u - 2.5 - i * 0.25, 18), glass: spring(u - 4.6, 16) });
+  o += label('rows', GX0 - 40, 545, 2.1, u, { anchor: 'end', fill: C.bl, size: 34 });
+  o += label('columns', CX, gy(0) - 40, 3.8, u, { size: 34 });
+  o += label('transparent wires, under the glass', CX, 960, 4.8, u, { size: 34 });
+  return o;
+}
+const scanRow = (u, a, rate) => u < a ? -1 : Math.floor((u - a) * rate) % NR;
+function sField(t) {
+  const u = t - 12; let o = '';
+  const rate = u < 3.5 ? 2 : 2 + (u - 3.5) * 14, sr = u < 3.5 ? scanRow(u, 1.5, 2) : Math.floor(3.5 * 2 - 3 + (u - 3.5) * 2 + 7 * (u - 3.5) * (u - 3.5)) % NR;
+  o += grid({ rowK: full, colK: full, glass: 1, dotR: dotIn(u, 0.3), dotCol: (i, j) => j === sr ? C.or : C.wh, hiRow: (j) => j === sr });
+  o += label('a tiny electric field at every crossing', CX, 960, 0.9, u, { size: 34 });
+  o += label('checked hundreds of times a second', CX, 1020, 3.0, u, { fill: C.or, size: 34 });
+  return o;
+}
+function sFinger(t) {
+  const u = t - 18; let o = '';
+  const [fi, fj] = FINGERS[0], fx = gx(fi), fy = gy(fj);
+  const k = spring(u - 0.3, 16), x = lerp(1800, fx, k), y = lerp(-250, fy, k);
+  const sr = scanRow(u, 0, 2);
+  const steal = (i, j) => nearF(i, j, fi, fj) ? spring(u - 1.3 - Math.hypot(i - fi, j - fj) * 0.15, 18) : 0;
+  o += grid({ rowK: full, colK: full, glass: 1, hiRow: (j) => j === sr,
+    dotR: (i, j) => lerp(10, 4, steal(i, j)), dotCol: (i, j) => steal(i, j) > 0.5 ? C.or : j === sr ? C.or : C.wh });
+  o += finger(x, y, 1, spring(u - 1.0, 20));
+  o += label('your finger conducts', CX, gy(0) - 115, 0.9, u, { size: 34 });
+  o += label('and steals a little charge', CX, 960, 2.0, u, { fill: C.or, size: 34 });
+  return o;
+}
+function crossAt(u, a, fi, fj) { // orange crosshair locking onto a crossing
+  const kr = spring(u - a, 20), kc = spring(u - a - 0.35, 20);
+  let s = '';
+  if (kr > 0.002) s += line(gx(fi) - GW * kr, gy(fj), gx(fi) + GW * kr, gy(fj), C.or, 7, `clip-path="none"`);
+  if (kc > 0.002) s += line(gx(fi), gy(fj) - GH * kc, gx(fi), gy(fj) + GH * kc, C.or, 7);
+  return `<g${clipR(GX0 - 4, GY0 - 4, GW + 8, GH + 8)}>${s}</g>` + circ(gx(fi), gy(fj), 22 * spring(u - a - 0.7, 22), `fill="${C.or}"`);
+}
+function sLocate(t) {
+  const u = t - 22; let o = '';
+  const [fi, fj] = FINGERS[0];
+  const sr = u < 1.0 ? Math.floor(u * 8) % NR : -1;
+  o += grid({ rowK: full, colK: full, glass: 1, hiRow: (j) => j === sr,
+    dotR: (i, j) => nearF(i, j, fi, fj) ? 4 : 10, dotCol: (i, j) => nearF(i, j, fi, fj) || j === sr ? C.or : C.wh });
+  if (u > 1.0) o += crossAt(u, 1.0, fi, fj);
+  o += finger(gx(fi), gy(fj), 1, 1);
+  o += label('column 7 · row 3', CX, gy(0) - 115, 2.2, u, { fill: C.or, size: 36 });
+  o += label('that is where you touched', CX, 960, 2.6, u, { size: 34 });
+  return o;
+}
+function sMulti(t) {
+  const u = t - 26; let o = '';
+  const sq = 1 - expIn((u - 3.35) / 0.5);
+  const on = FINGERS.map(([, , a]) => spring(u - a, 18));
+  let g = grid({ rowK: full, colK: full, glass: 1,
+    dotR: (i, j) => FINGERS.some(([fi, fj], n) => on[n] > 0.5 && nearF(i, j, fi, fj)) ? 4 : 10,
+    dotCol: (i, j) => FINGERS.some(([fi, fj], n) => on[n] > 0.5 && nearF(i, j, fi, fj)) ? C.or : C.wh });
+  FINGERS.forEach(([fi, fj, a], n) => { if (n > 0 && u > a) g += crossAt(u, a + 0.1, fi, fj); if (n === 0) g += circ(gx(fi), gy(fj), 22, `fill="${C.or}"`); });
+  FINGERS.forEach(([fi, fj], n) => { g += finger(gx(fi), gy(fj) - (1 - on[n]) * 60, on[n], 1); });
+  g += label('each crossing is read on its own', CX, 960, 2.0, u, { size: 34 });
+  g += label('ten fingers at once', CX, 1020, 2.6, u, { fill: C.or, size: 34 });
+  if (sq > 0.01) o += `<g transform="translate(0 540) scale(1 ${sq.toFixed(4)}) translate(0 -540)">${g}</g>`;
+  if (u > 3.4) o += line(CX - GW / 2 - 80, 540, CX + GW / 2 + 80, 540);
+  return o;
+}
+function sData(t) {
+  const u = t - 30; let o = '';
+  const cw = 1100, chMax = 560;
+  const open = spring(u - 0.3, 18) * (1 - expIn((u - 5.35) / 0.3));
+  const lw = u < 3 ? lerp(GW + 160, cw, spring(u, 20)) : lerp(cw, W, spring(u - 5.6, 20));
+  const ch = chMax * open;
+  if (ch < 2) return line(CX - lw / 2, 540, CX + lw / 2, 540);
+  const x0 = CX - cw / 2, y0 = 540 - ch / 2;
+  let c = T('does the screen feel it?', x0 + 60, 345, 42, { anchor: 'start', fill: C.gr, weight: 500, ls: 0 });
+  const rows = [['BARE FINGER', 1, C.or, 1], ['WOOL GLOVE', 0.02, C.wh, 2], ['WET FINGER', 0.55, C.or, 4], ['CONDUCTIVE STYLUS', 0.97, C.or, 5]];
+  rows.forEach(([name, v, col, b], i) => {
+    const y = 420 + i * 100, k = spring(u - b * 0.5, 18);
+    if (k <= 0.001) return;
+    const dx = 40 * (1 - expOut((u - b * 0.5) / 0.3));
+    c += T(name, x0 + 60 + dx, y + 17, 46, { anchor: 'start', weight: 700 });
+    c += rect(x0 + 620, y - 20, 420 * v * k, 40, `rx="6" fill="${col}"`);
+    c += rect(x0 + 620, y - 20, 420, 40, `rx="6" fill="none" stroke="${C.gr}" stroke-width="2"`);
+  });
+  o += rect(x0, y0, cw, ch, `rx="16" fill="none" stroke="${C.wh}" stroke-width="5"`) + `<g${clipR(x0, y0, cw, ch)}>${c}</g>`;
+  o += label('it has to conduct electricity', CX, 900, 3.6, u, { fill: C.or, size: 36 });
+  o += label('wool and leather do not', CX, 960, 4.3, u, { size: 34 });
+  return o;
+}
+function sHist(t) {
+  const u = t - 36; let o = '';
+  const st = ST.hist;
+  let lw = stripWidth(st, u);
+  if (u < 0.6) lw = lerp(W, lw, spring(u - 0.1, 20));
+  if (u > 7.45) lw = lerp(lw, W, spring(u - 7.45, 22));
+  o += line(CX - lw / 2, 540, CX + lw / 2, 540);
+  o += drawStrip(st, u, 505);
+  if (u > 5.6 && u < 7.6) o += label('Royal Radar Establishment, Malvern', CX, 620, 5.6, u, { size: 36 });
+  return o;
+}
+function sEnd(t) {
+  const u = t - 44; let o = '';
+  const st = ST.end;
+  const cardO = clamp(spring(u - 4.0, 18) - expIn((u - 6.0) / 0.35));
+  // the line: full width, snaps to the type above it, carries the card
+  let lw = W;
+  if (u >= 1.4 && u < 4.2) lw = lerp(W, stripWidth(st, u), spring(u - 1.4, 20)) ;
+  if (u >= 4.0 && u < 6.4) lw = lerp(lw, 460, spring(u - 3.9, 22) - spring(u - 6.15, 22));
+  if (u >= 4.2 && u < 6.4) lw = 460 * (spring(u - 3.9, 22)) + W * (1 - spring(u - 3.9, 22)) - (460 - W) * spring(u - 6.15, 22) * 0 ;
+  if (u >= 6.15) lw = lerp(460, W, spring(u - 6.15, 20));
+  o += line(CX - lw / 2, 540, CX + lw / 2, 540);
+  // title + handle in and out of the line
+  const back = expIn((u - 0.9) / 0.25);
+  if (u < 1.3) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('TOUCHSCREEN', CX, 500 + 230 * (1 - spring(u, 20)) + 230 * back, fit('TOUCHSCREEN', 1600, 230)) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 0.5, 20)) - 90 * back, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  o += drawStrip(st, u, 505);
+  // donation card: unfolds out of the line, real QR to the donation page
+  if (cardO > 0.002 && window.QR) {
+    const S = 460, h = S * cardO, x0 = CX - S / 2, y0 = 540 - h / 2;
+    let g = rect(x0, y0, S, h, `rx="18" fill="${C.wh}"`);
+    const n = QR.n, m = 14, q0x = CX - n * m / 2, q0y = 540 - n * m / 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!QR.d[r * n + c]) continue;
+      const dist = Math.hypot(c - n / 2, r - n / 2);
+      const k = spring(u - 4.15 - dist * 0.012, 24);
+      if (k < 0.02) continue;
+      const sz = m * Math.min(1, k) + 0.6, x = q0x + c * m + (m - sz) / 2, y = q0y + r * m + (m - sz) / 2;
+      d += `M${f1(x)} ${f1(y)}h${f1(sz)}v${f1(sz)}h${f1(-sz)}Z`;
+    }
+    g += `<path d="${d}" fill="${C.bk}"/>`;
+    o += `<g${clipR(x0, y0, S, h)}>${g}</g>`;
+  }
+  const lo = (uu) => -1500 * expIn((uu - 6.0) / 0.25);
+  if (u > 4.4 && u < 6.3) {
+    const bx = blur(vel(lo, u) * VK, 0);
+    o += `<g transform="translate(${f1(lo(u))},0)"${bx}>`;
+    o += label('support the project · link in bio', CX, 832, 4.5, u, { fill: C.or, size: 40 });
+    o += label('sadr8882-dev.github.io/Cloud-', CX, 880, 5.0, u, { size: 32 });
+    o += label('Visa · USDT (TRC-20)', CX, 922, 5.5, u, { size: 30 });
+    o += '</g>';
+  }
+  // outro: tagline + handle, then back to the bare line (= first frame)
+  const b2 = expIn((u - 7.55) / 0.3);
+  if (u > 6.4) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('EVERYDAY THINGS, EXPLAINED.', CX, 500 + 130 * (1 - spring(u - 6.5, 20)) + 130 * b2, fit('EVERYDAY THINGS, EXPLAINED.', 1500, 110)) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 7.0, 20)) - 90 * b2, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  return o;
+}
+window.seek = (t) => {
+  t = ((t % TOTAL) + TOTAL) % TOTAL;
+  defs = []; fid = 0;
+  const body = t < 6 ? sHook(t) : t < 12 ? sGrid(t) : t < 18 ? sField(t) : t < 22 ? sFinger(t) : t < 26 ? sLocate(t)
+    : t < 30 ? sMulti(t) : t < 36 ? sData(t) : t < 44 ? sHist(t) : sEnd(t);
+  svg.innerHTML = `<defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${C.bk}"/>` + body + subs(t);
+  if (VERT) svg.innerHTML = `<defs>${defs.join('')}<clipPath id="vc"><rect width="${W}" height="${H}"/></clipPath></defs><rect width="${VW}" height="${VH}" fill="${C.bk}"/>`
+    + `<g transform="translate(0,${VY}) scale(${VS})"><g clip-path="url(#vc)"><rect width="${W}" height="${H}" fill="${C.bk}"/>${body}</g></g>` + vsubs(t);
+};
+window.ready = (async () => {
+  await Promise.all(['500', '700', '800'].map((w) => document.fonts.load(`${w} 100px Inter`)));
+  await document.fonts.ready; init(); window.seek(0); return true;
+})();
+
+// ================= SOUNDTRACK =================
+window.renderAudio = async () => {
+  const sr = 44100, ctx = new OfflineAudioContext(2, Math.round(sr * TOTAL), sr);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ctx.destination);
+  const out = ctx.createGain(); out.gain.value = 0.75; out.connect(comp);
+  const nb = ctx.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let seed = 7;
+  for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 2147483647 * 2 - 1; }
+  const env = (g, t, peak, dur, att = 0.002) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  const noise = (t, dur, type, f0, f1, q, peak, att) => {
+    const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, peak, dur, att); s.connect(fl).connect(g).connect(out); s.start(t); s.stop(t + dur + 0.05);
+  };
+  const tone = (t, dur, type, f0, f1, peak, att = 0.003, lp = 0) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dur, 0.14));
+    const g = ctx.createGain(); env(g, t, peak, dur, att); let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; n.connect(fl); n = fl; }
+    n.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const kick = (t, v = 1) => { tone(t, 0.42, 'sine', 160, 44, 0.95 * v); noise(t, 0.02, 'highpass', 2500, 2500, 0.7, 0.18 * v); };
+  const NB = TOTAL * 2;
+  for (let i = 0; i < NB; i++) kick(i * 0.5, i >= 52 && i < 54 ? 1.12 : 1);
+  const bassNotes = [55, 55, 43.65, 49];
+  for (let i = 4; i < NB - 4; i++) {
+    const t = i * 0.5 + 0.25, n = bassNotes[Math.floor(i / 4) % 4];
+    noise(t, 0.05, 'highpass', 7500, 7500, 0.7, 0.1);
+    tone(t, 0.22, 'sawtooth', n, n, 0.15, 0.004, 380);
+  }
+  for (let i = 0; i < 16; i++) noise(24 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
+  for (let i = 26; i <= 35; i++) tone(i * 0.5, 0.05, 'sine', 1320, 1320, 0.06, 0.002);
+  for (const t of [6, 12, 18, 22, 26, 30, 36, 44, 48]) {
+    const big = t === 26 ? 1.5 : 1;
+    noise(t, 0.7 * big, 'lowpass', 9000, 300, 0.8, 0.42 * big, 0.002);
+    tone(t, 0.9, 'sine', 90, 34, 0.5 * big);
+    for (const f of [110, 164.8, 220]) tone(t, 0.6 * big, 'sawtooth', f, f, 0.045 * big, 0.004, 1600);
+  }
+  { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 2;
+    fl.frequency.setValueAtTime(300, 24); fl.frequency.exponentialRampToValueAtTime(7000, 25.98);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, 24); g.gain.exponentialRampToValueAtTime(0.4, 25.98); g.gain.setValueAtTime(0, 25.99);
+    s.connect(fl).connect(g).connect(out); s.start(24); s.stop(26.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, 24); o.frequency.exponentialRampToValueAtTime(880, 25.98);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, 24); og.gain.exponentialRampToValueAtTime(0.07, 25.98); og.gain.setValueAtTime(0, 25.99);
+    const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(24); o.stop(26.05); }
+  const buf = await ctx.startRendering();
+  const n = buf.length, ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 4, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let o = 44;
+  for (let i = 0; i < n; i++) { v.setInt16(o, clamp(L[i], -1, 1) * 32767, true); v.setInt16(o + 2, clamp(R[i], -1, 1) * 32767, true); o += 4; }
+  const u8 = new Uint8Array(ab); let bin = '';
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+</script></body></html>
