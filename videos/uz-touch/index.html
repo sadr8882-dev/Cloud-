@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>uz reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#0b0b0b;overflow:hidden}svg{display:block}</style></head>
+<body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="script.js"></script>
+<script>
+// Native 9:16 kinetic type. Everything is a pure function of t inside window.seek(t).
+const S = window.SCRIPT, W = 1080, H = 1920, TOTAL = S.total, CX = 540, CY = 960, VERT = false;
+window.TOTAL = TOTAL;
+const C = { bk: '#0b0b0b', wh: '#f1efe9', or: '#ff5b1f', bl: '#3d7bff', gr: '#8b867f' };
+const svg = document.getElementById('s');
+
+// ---------- easing ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E10 = 1 - Math.pow(2, -10);
+const expOut = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (1 - Math.pow(2, -10 * p)) / E10;
+const expIn = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (Math.pow(2, 10 * p - 10) - Math.pow(2, -10)) / E10;
+const expIO = (p) => p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? expIn(p * 2) / 2 : 0.5 + expOut(p * 2 - 1) / 2;
+function spring(dt, w = 22, z = 0.82) {
+  if (dt <= 0) return 0;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + (z * w / wd) * Math.sin(wd * dt));
+}
+const win = (u, a, b, w1 = 18, w2 = 18) => clamp(spring(u - a, w1) - spring(u - b, w2)); // in at a, out at b
+const vel = (f, t) => { const d = 1 / 240; return (f(t) - f(t - d)) / d; };
+const VK = 0.0065;
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function mix(a, b, p) {
+  const P = (c) => c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).map(Number);
+  const A = P(a), B = P(b);
+  return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(p)))).join(',') + ')';
+}
+
+// ---------- svg helpers ----------
+let defs = [], fid = 0;
+function blur(sx, sy) {
+  sx = Math.min(30, Math.abs(sx)); sy = Math.min(30, Math.abs(sy));
+  if (sx < 0.4 && sy < 0.4) return '';
+  const id = 'b' + (fid++);
+  defs.push(`<filter id="${id}" filterUnits="userSpaceOnUse" x="-600" y="-600" width="3120" height="2280"><feGaussianBlur stdDeviation="${sx.toFixed(1)} ${sy.toFixed(1)}"/></filter>`);
+  return ` filter="url(#${id})"`;
+}
+function clipR(x, y, w, h) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+function clipD(d, inv = false) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="${inv ? 'M-100 -100H2100V1200H-100Z' : ''}${d}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const f1 = (v) => v.toFixed(1);
+function T(str, x, y, size, o = {}) {
+  const { fill = C.wh, anchor = 'middle', weight = 800, ls = -0.035, f = '' } = o;
+  return `<text x="${f1(x)}" y="${f1(y)}" font-family="Inter" font-size="${f1(Math.max(size, 0.1))}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${(ls * size).toFixed(2)}" style="font-variant-numeric:tabular-nums"${f}>${esc(str)}</text>`;
+}
+const rect = (x, y, w, h, o = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}" ${o}/>`;
+const line = (x1, y1, x2, y2, col = C.wh, w = 4, o = '') => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" ${o}/>`;
+const circ = (x, y, r, o = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(Math.max(0, r))}" ${o}/>`;
+const pathD = (pts, close = true) => pts.length ? 'M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + (close ? 'Z' : '') : '';
+const poly = (pts, col = C.wh, w = 4) => `<path d="${pathD(pts, false)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const mctx = document.createElement('canvas').getContext('2d');
+function mw(str, size, weight = 800, ls = -0.035) { mctx.font = `${weight} ${size}px Inter`; mctx.letterSpacing = (ls * size) + 'px'; return mctx.measureText(str).width; }
+const fit = (str, maxW, maxS) => Math.min(maxS, maxS * maxW / mw(str, maxS));
+function label(str, x, y, u0, u, o = {}) { // small gray annotation that slides in on its beat
+  if (u < u0) return '';
+  const fx = (uu) => 30 * (1 - expOut((uu - u0) / 0.25));
+  return T(str, x + fx(u), y, (o.size || 32) * (VERT ? 1.45 : 1), { fill: o.fill || C.gr, weight: 500, ls: 0, anchor: o.anchor || 'middle', f: blur(vel(fx, u) * VK, 0) });
+}
+
+// ---------- kinetic-type conveyor: one phrase per step, everything travels on the horizontal axis ----------
+function mkStrip(items, maxW, maxS, cx = CX, exit = null) {
+  const S = items.map((i) => fit(i[1], maxW, maxS)), Wd = items.map((i, k) => mw(i[1], S[k])), X = [0];
+  const G = 1040 + Math.abs(cx - CX);
+  for (let k = 1; k < items.length; k++) X[k] = X[k - 1] + Wd[k - 1] / 2 + (G - Math.min(Wd[k - 1], Wd[k]) / 2) + Wd[k] / 2;
+  return { items, S, Wd, X, cx, exit, G };
+}
+function stripOff(st, u) {
+  const { items, Wd, X, G } = st;
+  let s = -(G + Wd[0] / 2) * (1 - expOut((u - items[0][0] * 0.5) / 0.32));
+  for (let k = 1; k < items.length; k++) s += (X[k] - X[k - 1]) * expOut((u - items[k][0] * 0.5) / 0.32);
+  if (st.exit != null) s += (G + Wd[Wd.length - 1] / 2 + 300) * expIn((u - st.exit * 0.5) / 0.25);
+  return s;
+}
+function drawStrip(st, u, y, fillDef = C.wh) {
+  if (u < st.items[0][0] * 0.5 - 0.02) return '';
+  if (st.exit != null && u > st.exit * 0.5 + 0.3) return '';
+  const S = stripOff(st, u), bx = blur(vel((uu) => stripOff(st, uu), u) * VK, 0);
+  let o = '';
+  st.items.forEach((it, k) => {
+    const x = st.cx + st.X[k] - S;
+    if (Math.abs(x - st.cx) > 2500) return;
+    o += T(it[1], x, y, st.S[k], { fill: it[2] || fillDef, f: bx });
+  });
+  return o;
+}
+function stripWidth(st, u) { let w = st.Wd[0]; for (let k = 1; k < st.items.length; k++) w += (st.Wd[k] - st.Wd[k - 1]) * spring(u - st.items[k][0] * 0.5, 20); return w; }
+
+
+// ---------- scene ----------
+let ST;
+const LY = 1010, TY = 975;
+const floodK = (u) => { let k = 0; for (const [a, b] of S.floods) k = Math.max(k, clamp(spring(u - a * 0.5, 16) - spring(u - b * 0.5, 16))); return k; };
+function init() { ST = mkStrip(S.items, 960, 200, CX, S.exit); }
+window.seek = (t) => {
+  t = ((t % TOTAL) + TOTAL) % TOTAL; defs = []; fid = 0;
+  const u = t, fk = floodK(u), st = ST;
+  const ink = fk > 0.5 ? C.bk : C.wh;
+  let o = rect(0, 0, W, H, `fill="${C.bk}"`);
+  // orange flood grows out of the underline and folds back into it
+  if (fk > 0.001) { const h = H * fk; o += rect(0, LY - h * (LY / H), W, h, `fill="${C.or}"`); }
+  // underline: full width at the loop point, tracks the phrase above it
+  const first = st.items[0][0] * 0.5, last = S.exit * 0.5;
+  let lw = W;
+  if (u > first - 0.4) lw = lerp(W, stripWidth(st, u), spring(u - (first - 0.4), 20));
+  if (u > last) lw = lerp(lw, W, spring(u - last, 20));
+  const wig = u < first ? 60 * spring(u, 14, 0.9) * (1 - expIO((u - first + 0.45) / 0.4)) : 0;
+  if (wig > 0.3) { const pts = []; for (let i = 0; i <= 160; i++) { const x = W * i / 160; pts.push([x, LY + wig * (0.6 * Math.sin(x / 70 - u * 9) + 0.4 * Math.sin(x / 29 + u * 13))]); } o += poly(pts, ink, 6); }
+  else o += line(CX - lw / 2, LY, CX + lw / 2, LY, ink, 6);
+  // phrases (orange words turn black on the orange flood)
+  if (fk > 0.5) { const cp = Object.assign({}, st, { items: st.items.map((i) => [i[0], i[1], C.bk]) }); o += drawStrip(cp, u, TY, C.bk); }
+  else o += drawStrip(st, u, TY);
+  // small caption under the line, on its beat
+  for (const [b, txt] of Object.entries(S.sub)) {
+    const b0 = +b * 0.5, k = spring(u - b0, 20) - spring(u - b0 - 1.6, 20);
+    if (k > 0.01) o += `<g${clipR(0, LY + 8, W, 200)}>` + T(txt, CX, LY + 80 - 70 * (1 - k), 44, { fill: fk > 0.5 ? C.bk : C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  svg.innerHTML = `<defs>${defs.join('')}</defs>` + o;
+};
+window.ready = (async () => {
+  await Promise.all(['500', '700', '800'].map((w) => document.fonts.load(`${w} 100px Inter`)));
+  await document.fonts.ready; init(); window.seek(0); return true;
+})();
+
+// ================= SOUNDTRACK =================
+window.renderAudio = async () => {
+  const sr = 44100, ctx = new OfflineAudioContext(2, Math.round(sr * TOTAL), sr);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ctx.destination);
+  const out = ctx.createGain(); out.gain.value = 0.75; out.connect(comp);
+  const nb = ctx.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let seed = 7;
+  for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 2147483647 * 2 - 1; }
+  const env = (g, t, peak, dur, att = 0.002) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  const noise = (t, dur, type, f0, f1, q, peak, att) => {
+    const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, peak, dur, att); s.connect(fl).connect(g).connect(out); s.start(t); s.stop(t + dur + 0.05);
+  };
+  const tone = (t, dur, type, f0, f1, peak, att = 0.003, lp = 0) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dur, 0.14));
+    const g = ctx.createGain(); env(g, t, peak, dur, att); let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; n.connect(fl); n = fl; }
+    n.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const kick = (t, v = 1) => { tone(t, 0.42, 'sine', 160, 44, 0.95 * v); noise(t, 0.02, 'highpass', 2500, 2500, 0.7, 0.18 * v); };
+  const NB = TOTAL * 2;
+  for (let i = 0; i < NB; i++) kick(i * 0.5, 1);
+  const bassNotes = [55, 55, 43.65, 49];
+  for (let i = 4; i < NB - 4; i++) {
+    const t = i * 0.5 + 0.25, n = bassNotes[Math.floor(i / 4) % 4];
+    noise(t, 0.05, 'highpass', 7500, 7500, 0.7, 0.1);
+    tone(t, 0.22, 'sawtooth', n, n, 0.15, 0.004, 380);
+  }
+  for (let i = 0; i < 16; i++) noise(10.5 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
+  
+  for (const t of S.hits) {
+    const big = t === 12.5 ? 1.5 : 1;
+    noise(t, 0.7 * big, 'lowpass', 9000, 300, 0.8, 0.42 * big, 0.002);
+    tone(t, 0.9, 'sine', 90, 34, 0.5 * big);
+    for (const f of [110, 164.8, 220]) tone(t, 0.6 * big, 'sawtooth', f, f, 0.045 * big, 0.004, 1600);
+  }
+  { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 2;
+    fl.frequency.setValueAtTime(300, 10.5); fl.frequency.exponentialRampToValueAtTime(7000, 12.48);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, 10.5); g.gain.exponentialRampToValueAtTime(0.4, 12.48); g.gain.setValueAtTime(0, 12.49);
+    s.connect(fl).connect(g).connect(out); s.start(10.5); s.stop(12.55);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, 10.5); o.frequency.exponentialRampToValueAtTime(880, 12.48);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, 10.5); og.gain.exponentialRampToValueAtTime(0.07, 12.48); og.gain.setValueAtTime(0, 12.49);
+    const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(10.5); o.stop(12.55); }
+
+  // ---- melodic layer: Am-Am-F-G pad with kick ducking + 16th-note arpeggio ----
+  { const chords = [[220, 261.63, 329.63], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+    const padBus = ctx.createGain(); padBus.gain.value = 1; padBus.connect(out);
+    for (let b = 0; b * 0.5 < TOTAL; b++) { const t = b * 0.5; padBus.gain.setValueAtTime(0.35, t); padBus.gain.linearRampToValueAtTime(1, t + 0.32); }
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 700; lp.connect(padBus);
+    for (let t = 2; t < TOTAL; t += 4) { lp.frequency.setValueAtTime(600, t); lp.frequency.linearRampToValueAtTime(1300, t + 2); lp.frequency.linearRampToValueAtTime(600, t + 4); }
+    for (let bar = 0; bar * 2 < TOTAL; bar++) {
+      const t0 = bar * 2, ch = chords[bar % 4];
+      for (const f of ch) for (const d of [-7, 7]) {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.35); g.gain.setValueAtTime(0.022, t0 + 1.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.15);
+        o.connect(g).connect(lp); o.start(t0); o.stop(t0 + 2.2);
+      }
+    }
+    const pat = [0, 1, 2, 1, 2, 0, 1, 2];
+    for (let k = 0; k * 0.125 < TOTAL - 2; k++) {
+      const t = k * 0.125; if (t < 2) continue;
+      if (k % 16 === 13 || k % 16 === 15) continue; // small gaps keep it breathing
+      const ch = chords[Math.floor(t / 2) % 4], f = ch[pat[k % 8]] * 2 * (k % 32 >= 24 ? 2 : 1);
+      tone(t, 0.11, 'triangle', f, f, k % 4 === 0 ? 0.05 : 0.032, 0.002, 3200);
+    }
+  }
+  const buf = await ctx.startRendering();
+  const n = buf.length, ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 4, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let o = 44;
+  for (let i = 0; i < n; i++) { v.setInt16(o, clamp(L[i], -1, 1) * 32767, true); v.setInt16(o + 2, clamp(R[i], -1, 1) * 32767, true); o += 4; }
+  const u8 = new Uint8Array(ab); let bin = '';
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+</script></body></html>
