@@ -14,3 +14,8 @@ microwave-reel/music.wav
 .kokoro/
 */out-vertical.mp4
 */render-v.log
+*/frames
+*/preview
+*/music.wav
+*/out.mp4
+*/render.log
