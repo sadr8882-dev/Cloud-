@@ -156,21 +156,21 @@ window.renderAudio = async () => {
     noise(t, 0.05, 'highpass', 7500, 7500, 0.7, 0.1);
     tone(t, 0.22, 'sawtooth', n, n, 0.15, 0.004, 380);
   }
-  for (let i = 0; i < 16; i++) noise(10.5 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
+  for (let i = 0; i < 16; i++) noise(S.riser - 2 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
   
   for (const t of S.hits) {
-    const big = t === 12.5 || t === 25 ? 1.5 : 1;
+    const big = t === S.riser ? 1.5 : 1;
     noise(t, 0.7 * big, 'lowpass', 9000, 300, 0.8, 0.42 * big, 0.002);
     tone(t, 0.9, 'sine', 90, 34, 0.5 * big);
     for (const f of [110, 164.8, 220]) tone(t, 0.6 * big, 'sawtooth', f, f, 0.045 * big, 0.004, 1600);
   }
   { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 2;
-    fl.frequency.setValueAtTime(300, 10.5); fl.frequency.exponentialRampToValueAtTime(7000, 12.48);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, 10.5); g.gain.exponentialRampToValueAtTime(0.4, 12.48); g.gain.setValueAtTime(0, 12.49);
-    s.connect(fl).connect(g).connect(out); s.start(10.5); s.stop(12.55);
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, 10.5); o.frequency.exponentialRampToValueAtTime(880, 12.48);
-    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, 10.5); og.gain.exponentialRampToValueAtTime(0.07, 12.48); og.gain.setValueAtTime(0, 12.49);
-    const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(10.5); o.stop(12.55); }
+    fl.frequency.setValueAtTime(300, S.riser - 2); fl.frequency.exponentialRampToValueAtTime(7000, S.riser - 0.02);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, S.riser - 2); g.gain.exponentialRampToValueAtTime(0.4, S.riser - 0.02); g.gain.setValueAtTime(0, S.riser - 0.01);
+    s.connect(fl).connect(g).connect(out); s.start(S.riser - 2); s.stop(S.riser + 0.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, S.riser - 2); o.frequency.exponentialRampToValueAtTime(880, S.riser - 0.02);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, S.riser - 2); og.gain.exponentialRampToValueAtTime(0.07, S.riser - 0.02); og.gain.setValueAtTime(0, S.riser - 0.01);
+    const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(S.riser - 2); o.stop(S.riser + 0.05); }
 
   // ---- melodic layer: Am-Am-F-G pad with kick ducking + 16th-note arpeggio ----
   { const chords = [[220, 261.63, 329.63], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];

@@ -13,5 +13,6 @@ window.SCRIPT = {
   floods: [[24.6, 31.6]],
   sub: { 1: '20 soniyada 1 ta fakt', 25: 'ha, rostdan', 38: '@qu1tebanana' },
   exit: 41,
+  riser: 12.5,
   hits: [2, 5.5, 9, 12.5, 16, 19.5, 26, 32, 36],
 };
