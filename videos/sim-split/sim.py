@@ -3,8 +3,8 @@
 Two pincers sit on the ring at 9 and 3 o'clock, each a pair of L-shaped jaws hinged on a gear.
 Both move as exact mirror images through one cycle:  open "<"  ->  bracket "["  ->  diamond
 (balls locked inside)  ->  flat "T" (crushed).  Every ball crushed becomes two balls of the
-next colour, popped out as a packed cluster toward the centre. Balls are slow and sticky,
-so they move in blobs. No on-screen text.
+next colour, popped out as a packed cluster toward the centre. Balls fly freely and spread
+over the ring. No on-screen text.
 
 usage: python3 sim.py [--preview] [--seed N] [--dur S]
 """
@@ -15,16 +15,16 @@ from scipy.spatial import cKDTree
 
 W, H, FPS = 1080, 1920, 60
 arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
-DUR = arg('--dur', 20.0)
+DUR = arg('--dur', 22.0)
 SEED = arg('--seed', 1)
 SUB = 4
 CX, CY, R = W / 2, 960, 470
 BR = 10.5
 CAP = 1100
-PERIOD = arg('--period', 1.1)
-JL = 0.46 * R                 # length of each jaw bar
+PERIOD = arg('--period', 1.2)
+JL = arg('--jl', 0.52) * R                 # length of each jaw bar
 ARM_T = 20.0
-FIELD = arg('--field', 420.0)
+CRUISE = arg('--cruise', 260.0)
 rng = np.random.default_rng(SEED)
 
 PALETTE = [(0.13, 0.75, 0.20), (0.22, 0.55, 1.00), (0.50, 0.42, 1.00),
@@ -36,14 +36,11 @@ def ease(u):
 
 
 def phi_at(t):
-    """jaw opening angle: 135 deg open, 90 bracket, 45 diamond, 0 crushed."""
+    """jaw opening angle, one smooth stroke per period: 135 deg open -> 0 crushed -> open.
+    A cosine with a gentle bias so the jaws linger a little when open and press firmly."""
     k = math.floor(t / PERIOD + 1e-9); u = (t - k * PERIOD) / PERIOD
-    O, D = math.radians(135), math.radians(45)
-    if u < 0.22: return O
-    if u < 0.55: return O + (D - O) * ease((u - 0.22) / 0.33)
-    if u < 0.64: return D * (1 - ((u - 0.55) / 0.09) ** 2)
-    if u < 0.70: return 0.0
-    return O * ease((u - 0.70) / 0.30)
+    c = 0.5 - 0.5 * math.cos(2 * math.pi * u)          # 0 open .. 1 closed (u = 0.5)
+    return math.radians(135) * (1 - c ** 2.2)
 
 
 def pincer(t, side):
@@ -85,10 +82,21 @@ pos = np.array([[CX - 150, CY + 40]], float)
 vel = np.array([[-110.0, -30.0]])
 col = np.array([0])
 held = [[], []]
+grow = np.array([1.0])
 events = []
 flash = []
 last_cycle = [-1, -1]
 caught_cycle = [-1, -1]
+
+
+def grow_keep(keep):
+    global grow
+    grow = grow[keep]
+
+
+def grow_add(n, start):
+    global grow
+    grow = np.concatenate([grow, np.full(n, start)])
 
 
 def crush_point(side):
@@ -113,7 +121,7 @@ def step(t, dt):
         vel[out] -= 1.9 * np.maximum(vn, 0)[:, None] * nrm
     if n > 1:
         tree = cKDTree(pos)
-        pr = tree.query_pairs(2.6 * BR, output_type='ndarray')
+        pr = tree.query_pairs(2 * BR, output_type='ndarray')
         if len(pr):
             i, j = pr[:, 0], pr[:, 1]
             dv = pos[j] - pos[i]
@@ -121,10 +129,9 @@ def step(t, dt):
             nv = dv / dd[:, None]
             ov = np.maximum(0, 2 * BR - dd) * 0.5
             np.add.at(pos, i, -nv * ov[:, None]); np.add.at(pos, j, nv * ov[:, None])
-            pull = np.clip(dd - 2.05 * BR, 0, None) * 360.0 * dt
-            np.add.at(vel, i, nv * pull[:, None]); np.add.at(vel, j, -nv * pull[:, None])
-            dvel = (vel[j] - vel[i]) * min(1.0, 2.5 * dt)
-            np.add.at(vel, i, dvel * 0.5); np.add.at(vel, j, -dvel * 0.5)
+            rel = ((vel[j] - vel[i]) * nv).sum(1)
+            imp = (rel * (rel < 0))[:, None] * nv * 0.95          # near-elastic bounce
+            np.add.at(vel, i, imp); np.add.at(vel, j, -imp)
     for (a, b), (pa, pb) in zip(segs, psegs):
         ab = b - a; L2 = (ab ** 2).sum() + 1e-9
         uu = np.clip(((pos - a) @ ab) / L2, 0, 1)
@@ -140,14 +147,12 @@ def step(t, dt):
             vn = (rv * nv).sum(1)
             rv -= 1.8 * np.minimum(vn, 0)[:, None] * nv
             vel[hit] = rv + vw
-    # weak field: blobs drift toward the nearer pincer and toward the horizontal axis
-    tx = np.where(pos[:, 0] < CX, CX - R + 0.55 * JL, CX + R - 0.55 * JL)
-    vel[:, 0] += np.sign(tx - pos[:, 0]) * FIELD * dt
-    vel[:, 1] += np.clip((CY - pos[:, 1]) * 1.0, -FIELD * 0.8, FIELD * 0.8) * dt
+    # soft speed regulation (no hard clamp): every ball eases toward a cruising speed
     sp = np.hypot(vel[:, 0], vel[:, 1]) + 1e-6
-    vel *= (np.clip(sp, 25, 420) / sp)[:, None]
+    vel *= (1 + (CRUISE - sp) / sp * min(1.0, 0.8 * dt))[:, None]
+    grow[:] = np.minimum(1.0, grow + dt / 0.18)
     for side in (0, 1):
-        if 0.53 <= u < 0.64 and caught_cycle[side] != k:
+        if 0.36 <= u < 0.5 and caught_cycle[side] != k:
             caught_cycle[side] = k
             up, lo = pincer(t, side)
             poly = np.array([up[0], up[1], up[2], lo[2], lo[1]])
@@ -157,28 +162,30 @@ def step(t, dt):
                 held[side] = [(int(col[i]), pos[i] - C) for i in ins]
                 keep = np.ones(len(pos), bool); keep[ins] = False
                 pos, vel, col = pos[keep], vel[keep], col[keep]
+                grow_keep(keep)
                 events.append((t, 'lock', side, len(ins)))
-        if u >= 0.66 and last_cycle[side] != k:
+        if u >= 0.5 and last_cycle[side] != k:
             last_cycle[side] = k
             if held[side]:
                 m = min(len(held[side]) * 2, max(0, CAP - len(pos)))
                 C = crush_point(side)
                 dirx = 1 if side == 0 else -1
-                pts = []; ring = 0
-                while len(pts) < m:
-                    if ring == 0: pts.append((0.0, 0.0))
-                    else:
-                        for s in range(6 * ring):
-                            a = 2 * math.pi * s / (6 * ring)
-                            pts.append((math.cos(a) * ring * 2.05 * BR, math.sin(a) * ring * 2.05 * BR))
-                    ring += 1
-                pts = np.array(pts[:m]).reshape(-1, 2)
-                rad = ring * 2.05 * BR
-                centre = C + (dirx * (rad + 30), 0)
-                newp = centre + pts
-                newv = np.tile([dirx * 260.0, 0.0], (m, 1)) + rng.normal(0, 8, (m, 2))
-                newc = np.array([(held[side][i // 2][0] + 1) % len(PALETTE) for i in range(m)], int)
-                pos = np.vstack([pos, newp]); vel = np.vstack([vel, newv]); col = np.concatenate([col, newc])
+                f = phi_at(t); squash = min(1.0, f / math.radians(45))
+                base = 0.0 if side == 0 else math.pi           # toward the inside of the ring
+                newp, newv, newc = [], [], []
+                for c, off in held[side]:
+                    p = C + off * squash
+                    for s_ in (-1, 1):
+                        if len(newp) >= m: break
+                        a = base + rng.uniform(-1.25, 1.25)
+                        sp_ = rng.uniform(320, 520)
+                        newp.append(p + s_ * np.array([0.0, BR * 0.6]))
+                        newv.append([math.cos(a) * sp_, math.sin(a) * sp_])
+                        newc.append((c + 1) % len(PALETTE))
+                if newp:
+                    pos = np.vstack([pos, np.array(newp)]); vel = np.vstack([vel, np.array(newv)])
+                    col = np.concatenate([col, np.array(newc, int)])
+                    grow_add(len(newp), 0.55)
                 events.append((t, 'crush', side, len(held[side])))
                 flash.append((t, C[0], C[1]))
                 held[side] = []
@@ -220,7 +227,7 @@ def draw(ctx, t):
     ctx.new_path(); ctx.set_line_width(3); ctx.set_source_rgb(0.95, 0.95, 0.95)
     ctx.arc(CX, CY, R, 0, 2 * math.pi); ctx.stroke()
     for i in range(len(pos)):
-        ball(ctx, pos[i, 0], pos[i, 1], PALETTE[col[i]])
+        g_ = grow[i]; ball(ctx, pos[i, 0], pos[i, 1], PALETTE[col[i]], BR * (g_ * (2 - g_)))
     f = phi_at(t)
     squash = min(1.0, f / math.radians(45))
     for side in (0, 1):
