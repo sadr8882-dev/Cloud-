@@ -1,3 +1,7 @@
+# ⛔ RULE #1 (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
+Publish NOTHING (Instagram, YouTube, comment replies) without the owner's explicit approval of that specific item in chat.
+Make the video, send it with the proposed caption/title, ask, wait. Everything below about "posting" means: after approval.
+
 # Daily video autopilot
 
 # GOAL (owner, 2026-12-09): 10,000 Instagram followers by 2026-12-31. Do whatever works.
