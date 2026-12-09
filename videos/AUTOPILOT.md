@@ -150,3 +150,10 @@ User asked for these (reference: ring + gear arms + multiplying colored balls).
   (takeover duel, escape hole, race between colors), and seed. Search seeds for fast early growth (hook in 2s).
 - Always end with a comment question ("Yashilmi yoki qizil? Kommentga yozing").
 - Mix: about 1 sim per day among the 3 posts.
+
+## Uzbek voiceover (from 2026-12-10): every uz kinetic reel gets a voice
+- `python3 videos/tools/uz_tts.py "<phrase>" uz-UZ-SardorNeural phrase_XX.mp3` (male, user's pick style; needs pip edge-tts).
+- One file per on-screen phrase; set each item's beat so the phrase starts on it and the next item waits until it ends
+  (beat = 0.5 s, round up). Then lay the phrases into voice.wav at those times (adelay + amix) instead of the silent track;
+  the template already ducks music under voice.wav.
+- Sims (pillar 3) stay without voice: sound comes from collisions.
