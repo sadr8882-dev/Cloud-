@@ -54,8 +54,14 @@ subtitles. Then the full render (≈20 min per minute of video; run in backgroun
 ```bash
 NODE_PATH=/opt/node22/lib/node_modules node render.cjs > render.log 2>&1
 ```
-Verify: duration, audio present, QR in the end card decodes (jsqr + pngjs in videos/node_modules),
-first frame == last frame. Copy to `videos/out/<topic>-reel.mp4`.
+**Format: vertical 9:16 for Shorts/Reels.** Render the vertical version (that is what gets posted):
+```bash
+VERT=1 NODE_PATH=/opt/node22/lib/node_modules node render.cjs > render-v.log 2>&1   # -> out-vertical.mp4 (1080x1920)
+```
+(`index.html?v` fits the 16:9 scene to the width and puts large subtitles under it; check
+`VERT=1 node render.cjs --at ...` stills too.) The horizontal render is optional.
+Verify: duration ≤ 60 s preferred (Shorts allow up to 3 min), audio present, QR in the end card decodes (jsqr + pngjs in videos/node_modules),
+first frame == last frame. Copy to `videos/out/<topic>-short.mp4`.
 
 ## 5. Publish
 Host it publicly: copy to `docs/media/<topic>.mp4` and a cover frame `docs/media/<topic>-cover.jpg`,
@@ -70,7 +76,7 @@ Composio (search tools first with COMPOSIO_SEARCH_TOOLS):
   `INSTAGRAM_GET_IG_MEDIA` for the permalink.
 - **YouTube** (channel Quitebanana): in COMPOSIO_REMOTE_WORKBENCH download the mp4 from the public
   URL, `upload_local_file(path)` → s3key, then `run_composio_tool("YOUTUBE_MULTIPART_UPLOAD_VIDEO",
-  {title, description, tags, categoryId: "28", privacyStatus: "public",
+  {title (ends with " #Shorts"), description (contains #Shorts), tags, categoryId: "28", privacyStatus: "public",
   videoFile: {name, mimetype: "video/mp4", s3key}})`. The upload quota is shared and resets at
   08:00 UTC; on 429, schedule a one-off retry after 08:10 UTC with send_later and finish the rest.
 

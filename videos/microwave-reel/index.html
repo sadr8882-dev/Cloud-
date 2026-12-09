@@ -11,6 +11,9 @@ const W = 1920, H = 1080, TOTAL = 82, CX = 960, CY = 540;
 window.TOTAL = TOTAL;
 const C = { bk: '#0b0b0b', wh: '#f1efe9', or: '#ff5b1f', bl: '#3d7bff', gr: '#8b867f' };
 const svg = document.getElementById('s');
+// Vertical 9:16 mode (index.html?v): the 16:9 scene fits the width, big subtitles sit under it.
+const VERT = location.search.includes('v'), VW = 1080, VH = 1920, VS = VW / 1920, VY = Math.round((VH - 1080 * VS) / 2) - 60;
+if (VERT) { svg.setAttribute('width', VW); svg.setAttribute('height', VH); svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`); }
 const VO = window.VO || [];
 
 // ---------- easing ----------
@@ -95,15 +98,26 @@ function drawStrip(st, u, y, fillDef = C.wh) {
 function stripWidth(st, u) { let w = st.Wd[0]; for (let k = 1; k < st.items.length; k++) w += (st.Wd[k] - st.Wd[k - 1]) * spring(u - st.items[k][0] * 0.5, 20); return w; }
 
 // ---------- subtitles (voice lines, timed by character share) ----------
-function chunks(text) {
+function chunks(text, max = 42) {
   const words = text.split(' '), out = []; let cur = '';
   for (const w of words) {
-    if ((cur + ' ' + w).trim().length > 42 && cur) { out.push(cur); cur = w; }
+    if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; }
     else cur = (cur + ' ' + w).trim();
     if (/[.,?!]$/.test(w) && cur.length > 18) { out.push(cur); cur = ''; }
   }
   if (cur) out.push(cur);
   return out;
+}
+function vsubs(t) {
+  if (t > TOTAL - 0.3) return '';
+  const y0 = VY + 1080 * VS + 150;
+  for (const [st, dur, text] of VO) {
+    if (t < st || t > st + dur + 0.15) continue;
+    const ch = chunks(text, 30), tot = ch.reduce((a, c) => a + c.length, 0);
+    let acc = st;
+    for (const c of ch) { const d = dur * c.length / tot; if (t < acc + d || c === ch[ch.length - 1]) return T(c, VW / 2, y0, 50, { fill: '#e8e5df', weight: 700, ls: -0.01 }); acc += d; }
+  }
+  return '';
 }
 function subs(t) {
   if (t > TOTAL - 0.3) return '';
@@ -651,6 +665,8 @@ window.seek = (t) => {
   const body = t < 4 ? sHook(t) : t < 12 ? sMag(t) : t < 16 ? sWater(t) : t < 22 ? sMagnet(t) : t < 32 ? sGrid(t) : t < 42.5 ? sBox(t)
     : t < 50 ? sDoor(t) : t < 58 ? sData(t) : t < 68 ? sHist(t) : t < 74 ? sRadar(t) : sEnd(t);
   svg.innerHTML = `<defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${C.bk}"/>` + body + subs(t);
+  if (VERT) svg.innerHTML = `<defs>${defs.join('')}<clipPath id="vc"><rect width="${W}" height="${H}"/></clipPath></defs><rect width="${VW}" height="${VH}" fill="${C.bk}"/>`
+    + `<g transform="translate(0,${VY}) scale(${VS})"><g clip-path="url(#vc)"><rect width="${W}" height="${H}" fill="${C.bk}"/>${body}</g></g>` + vsubs(t);
 };
 window.ready = (async () => {
   await Promise.all(['500', '700', '800'].map((w) => document.fonts.load(`${w} 100px Inter`)));

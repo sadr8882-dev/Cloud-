@@ -5,11 +5,12 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const DIR = __dirname, FPS = 60, SUB = 3, WORKERS = 3;
 const args = process.argv.slice(2);
+const VERT = !!process.env.VERT, VW = VERT ? 1080 : 1920, VH = VERT ? 1920 : 1080;
 
 async function openPage(browser) {
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('pageerror', e.message));
-  await page.goto('file://' + path.join(DIR, 'index.html'));
+  await page.goto('file://' + path.join(DIR, 'index.html') + (VERT ? '?v' : ''));
   await page.evaluate(() => window.ready);
   return page;
 }
@@ -44,6 +45,6 @@ async function shoot(page, t, file) { await page.evaluate((t) => window.seek(t),
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS * SUB), '-i', path.join(fdir, '%05d.png'), '-i', path.join(DIR, 'music.wav'), '-i', path.join(DIR, 'voice.wav'),
     '-filter_complex', `[0:v]tmix=frames=${SUB},select='eq(mod(n\\,${SUB})\\,${SUB - 1})',setpts=N/(${FPS}*TB)[v];[2:a]volume=1.6,asplit[v1][v2];[1:a]volume=0.55[m];[m][v1]sidechaincompress=threshold=0.04:ratio=5:attack=8:release=300[mc];[mc][v2]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]`,
     '-map', '[v]', '-map', '[a]', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p',
-    '-c:a', 'aac', '-b:a', '192k', '-t', String(TOTAL), path.join(DIR, 'out.mp4')], { stdio: 'inherit' });
-  console.log('done', path.join(DIR, 'out.mp4'));
+    '-c:a', 'aac', '-b:a', '192k', '-t', String(TOTAL), path.join(DIR, VERT ? 'out-vertical.mp4' : 'out.mp4')], { stdio: 'inherit' });
+  console.log('done', path.join(DIR, VERT ? 'out-vertical.mp4' : 'out.mp4'));
 })();

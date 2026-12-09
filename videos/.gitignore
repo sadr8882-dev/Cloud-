@@ -12,3 +12,5 @@ microwave-reel/out.mp4
 microwave-reel/render.log
 microwave-reel/music.wav
 .kokoro/
+*/out-vertical.mp4
+*/render-v.log
