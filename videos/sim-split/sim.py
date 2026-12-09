@@ -16,15 +16,15 @@ from scipy.spatial import cKDTree
 W, H, FPS = 1080, 1920, 60
 arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
 DUR = arg('--dur', 22.0)
-SEED = arg('--seed', 1)
+SEED = arg('--seed', 3)
 SUB = 4
 CX, CY, R = W / 2, 960, 470
 BR = 10.5
-CAP = 1100
-PERIOD = arg('--period', 1.2)
-JL = arg('--jl', 0.52) * R                 # length of each jaw bar
+CAP = 1500
+PERIOD = arg('--period', 1.1)
+JL = arg('--jl', 0.58) * R                 # length of each jaw bar
 ARM_T = 20.0
-CRUISE = arg('--cruise', 260.0)
+CRUISE = arg('--cruise', 170.0)
 rng = np.random.default_rng(SEED)
 
 PALETTE = [(0.13, 0.75, 0.20), (0.22, 0.55, 1.00), (0.50, 0.42, 1.00),
@@ -118,7 +118,14 @@ def step(t, dt):
         nrm = d[out] / dist[out, None]
         pos[out] = (CX, CY) + nrm * (R - BR)
         vn = (vel[out] * nrm).sum(1)
-        vel[out] -= 1.9 * np.maximum(vn, 0)[:, None] * nrm
+        vel[out] -= 2.0 * np.maximum(vn, 0)[:, None] * nrm
+        # never let a ball skate along the wall: bounce it a little inward
+        sp_o = np.hypot(vel[out, 0], vel[out, 1]) + 1e-6
+        inward = (-(vel[out] * nrm).sum(1) / sp_o)
+        weak = inward < 0.35
+        if weak.any():
+            idx_o = np.nonzero(out)[0][weak]
+            vel[idx_o] = vel[idx_o] * 0.75 - nrm[weak] * sp_o[weak, None] * 0.6
     if n > 1:
         tree = cKDTree(pos)
         pr = tree.query_pairs(2 * BR, output_type='ndarray')
@@ -149,7 +156,9 @@ def step(t, dt):
             vel[hit] = rv + vw
     # soft speed regulation (no hard clamp): every ball eases toward a cruising speed
     sp = np.hypot(vel[:, 0], vel[:, 1]) + 1e-6
-    vel *= (1 + (CRUISE - sp) / sp * min(1.0, 0.8 * dt))[:, None]
+    vel *= (1 + (CRUISE - sp) / sp * min(1.0, 1.5 * dt))[:, None]
+    sp = np.hypot(vel[:, 0], vel[:, 1]) + 1e-6
+    vel *= (np.minimum(sp, 3.0 * CRUISE) / sp)[:, None]           # safety: no energy blow-up
     grow[:] = np.minimum(1.0, grow + dt / 0.18)
     for side in (0, 1):
         if 0.36 <= u < 0.5 and caught_cycle[side] != k:
@@ -178,7 +187,7 @@ def step(t, dt):
                     for s_ in (-1, 1):
                         if len(newp) >= m: break
                         a = base + rng.uniform(-1.25, 1.25)
-                        sp_ = rng.uniform(320, 520)
+                        sp_ = rng.uniform(200, 320)
                         newp.append(p + s_ * np.array([0.0, BR * 0.6]))
                         newv.append([math.cos(a) * sp_, math.sin(a) * sp_])
                         newc.append((c + 1) % len(PALETTE))
