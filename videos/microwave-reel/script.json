@@ -1,15 +1,54 @@
 [
- {"id":"hook","text":"Your microwave doesn't heat food. Not directly."},
- {"id":"magnetron","text":"Inside, a magnetron turns electricity into radio waves. Two point four five billion cycles every second."},
- {"id":"water","text":"Those waves pass into your food, and hit water."},
- {"id":"magnet","text":"A water molecule is a tiny magnet. One end slightly negative, the other slightly positive."},
- {"id":"flip","text":"The wave's electric field flips back and forth, and every molecule flips with it. Billions of times a second."},
- {"id":"heat","text":"All that jostling is friction. And friction is heat. That's your food cooking."},
- {"id":"walls","text":"The metal walls reflect the waves, so they bounce around inside the box."},
- {"id":"spots","text":"They pile up into hot spots and cold spots. That's why the plate turns."},
- {"id":"door","text":"The holes in the door are far smaller than the twelve centimetre waves, so they can't get out. But light can, so you can watch."},
- {"id":"data","text":"Not everything heats the same. Water absorbs the most. Oil, far less. Ice, barely at all. That's why frozen food thaws unevenly."},
- {"id":"history","text":"It was found by accident. In nineteen forty five, engineer Percy Spencer stood next to a radar magnetron, and the chocolate bar in his pocket melted."},
- {"id":"radarange","text":"Two years later, the first microwave oven went on sale. It was almost six feet tall."},
- {"id":"end","text":"Microwave. Follow for more everyday things, explained."}
+ {
+  "id": "hook",
+  "text": "Your microwave doesn't heat food. Not directly."
+ },
+ {
+  "id": "magnetron",
+  "text": "Inside, a magnetron turns electricity into radio waves. Two point four five billion cycles every second."
+ },
+ {
+  "id": "water",
+  "text": "Those waves pass into your food, and hit water."
+ },
+ {
+  "id": "magnet",
+  "text": "A water molecule is a tiny magnet. One end slightly negative, the other slightly positive."
+ },
+ {
+  "id": "flip",
+  "text": "The wave's electric field flips back and forth, and every molecule flips with it. Billions of times a second."
+ },
+ {
+  "id": "heat",
+  "text": "All that jostling is friction. And friction is heat. That's your food cooking."
+ },
+ {
+  "id": "walls",
+  "text": "The metal walls reflect the waves, so they bounce around inside the box."
+ },
+ {
+  "id": "spots",
+  "text": "They pile up into hot spots and cold spots. That's why the plate turns."
+ },
+ {
+  "id": "door",
+  "text": "The holes in the door are far smaller than the twelve centimetre waves, so they can't get out. But light can, so you can watch."
+ },
+ {
+  "id": "data",
+  "text": "Not everything heats the same. Water absorbs the most. Oil, far less. Ice, barely at all. That's why frozen food thaws unevenly."
+ },
+ {
+  "id": "history",
+  "text": "It was found by accident. In nineteen forty five, engineer Percy Spencer stood next to a radar magnetron, and the chocolate bar in his pocket melted."
+ },
+ {
+  "id": "radarange",
+  "text": "Two years later, the first microwave oven went on sale. It was almost six feet tall."
+ },
+ {
+  "id": "end",
+  "text": "Microwave. If you enjoyed this, support the project. Even one dollar helps. The link is in my bio. Follow for more everyday things, explained."
+ }
 ]

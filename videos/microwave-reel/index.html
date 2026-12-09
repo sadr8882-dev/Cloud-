@@ -7,7 +7,7 @@
 <script>
 // Concept: "One wave becomes everything." 120 BPM (beat 0.5 s, bar 2 s). 38.5 bars = 77 s, loops.
 // Every style is a pure function of t inside window.seek(t). Voice lines sit on the bar grid (voice.js).
-const W = 1920, H = 1080, TOTAL = 77, CX = 960, CY = 540;
+const W = 1920, H = 1080, TOTAL = 82, CX = 960, CY = 540;
 window.TOTAL = TOTAL;
 const C = { bk: '#0b0b0b', wh: '#f1efe9', or: '#ff5b1f', bl: '#3d7bff', gr: '#8b867f' };
 const svg = document.getElementById('s');
@@ -258,6 +258,7 @@ function init() {
   ST.heat = mkStrip([[2, 'FRICTION'], [4, '= HEAT.', C.or]], 1200, 120, CX, 5);
   ST.hist1 = mkStrip([[1, 'FOUND BY'], [2, 'ACCIDENT.']], 1500, 230, CX, 3);
   ST.hist2 = mkStrip([[4, '1945'], [6, 'PERCY SPENCER'], [8, 'STOOD NEXT TO'], [10, 'A RADAR MAGNETRON'], [12, 'THE CHOCOLATE BAR'], [14, 'IN HIS POCKET'], [16, 'MELTED.']], 1500, 300, CX, 20);
+  ST.end = mkStrip([[3, 'SUPPORT'], [4, 'THE PROJECT.'], [6, '$1', C.or], [7, 'HELPS.']], 1500, 230, CX, 8);
   ST.radar = mkStrip([[2, '1947'], [4, 'FIRST MICROWAVE OVEN']], 1500, 230, CX, 7);
 }
 
@@ -593,14 +594,54 @@ function sRadar(t) {
 // ================= M. END TITLE 74–77 =================
 function sEnd(t) {
   const u = t - 74; let o = '';
-  const tw = mw('MICROWAVE', 230);
-  const lw = lerp(W, tw, spring(u - 1.0, 18) - spring(u - 2.5, 18));
+  const st = ST.end;
+  const cardO = clamp(spring(u - 4.0, 18) - expIn((u - 6.0) / 0.35));
+  // the line: full width, snaps to the type above it, carries the card
+  let lw = W;
+  if (u >= 1.4 && u < 4.2) lw = lerp(W, stripWidth(st, u), spring(u - 1.4, 20)) ;
+  if (u >= 4.0 && u < 6.4) lw = lerp(lw, 460, spring(u - 3.9, 22) - spring(u - 6.15, 22));
+  if (u >= 4.2 && u < 6.4) lw = 460 * (spring(u - 3.9, 22)) + W * (1 - spring(u - 3.9, 22)) - (460 - W) * spring(u - 6.15, 22) * 0 ;
+  if (u >= 6.15) lw = lerp(460, W, spring(u - 6.15, 20));
   o += line(CX - lw / 2, 540, CX + lw / 2, 540);
-  const back = expIn((u - 2.6) / 0.3);
-  const ls = -0.035 - 0.012 * spring(u - 1.5, 18);
-  o += `<g${clipR(0, 0, W, 537)}>` + T('MICROWAVE', CX, 500 + 230 * (1 - spring(u, 20)) + 230 * back, 230, { ls }) + '</g>';
-  o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 0.5, 20)) - 90 * back, 44, { fill: C.gr, weight: 500, ls: 0 })
-    + T('everyday things, explained', CX, 676 - 150 * (1 - spring(u - 2.0, 20)) - 150 * back, 32, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  // title + handle in and out of the line
+  const back = expIn((u - 0.9) / 0.25);
+  if (u < 1.3) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('MICROWAVE', CX, 500 + 230 * (1 - spring(u, 20)) + 230 * back, 230) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 0.5, 20)) - 90 * back, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  o += drawStrip(st, u, 505);
+  // donation card: unfolds out of the line, real QR to the donation page
+  if (cardO > 0.002 && window.QR) {
+    const S = 460, h = S * cardO, x0 = CX - S / 2, y0 = 540 - h / 2;
+    let g = rect(x0, y0, S, h, `rx="18" fill="${C.wh}"`);
+    const n = QR.n, m = 14, q0x = CX - n * m / 2, q0y = 540 - n * m / 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!QR.d[r * n + c]) continue;
+      const dist = Math.hypot(c - n / 2, r - n / 2);
+      const k = spring(u - 4.15 - dist * 0.012, 24);
+      if (k < 0.02) continue;
+      const sz = m * Math.min(1, k) + 0.6, x = q0x + c * m + (m - sz) / 2, y = q0y + r * m + (m - sz) / 2;
+      d += `M${f1(x)} ${f1(y)}h${f1(sz)}v${f1(sz)}h${f1(-sz)}Z`;
+    }
+    g += `<path d="${d}" fill="${C.bk}"/>`;
+    o += `<g${clipR(x0, y0, S, h)}>${g}</g>`;
+  }
+  const lo = (uu) => -1500 * expIn((uu - 6.0) / 0.25);
+  if (u > 4.4 && u < 6.3) {
+    const bx = blur(vel(lo, u) * VK, 0);
+    o += `<g transform="translate(${f1(lo(u))},0)"${bx}>`;
+    o += label('support the project · link in bio', CX, 832, 4.5, u, { fill: C.or, size: 40 });
+    o += label('sadr8882-dev.github.io/Cloud-', CX, 880, 5.0, u, { size: 32 });
+    o += label('Visa · USDT (TRC-20)', CX, 922, 5.5, u, { size: 30 });
+    o += '</g>';
+  }
+  // outro: tagline + handle, then back to the bare line (= first frame)
+  const b2 = expIn((u - 7.55) / 0.3);
+  if (u > 6.4) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('EVERYDAY THINGS, EXPLAINED.', CX, 500 + 130 * (1 - spring(u - 6.5, 20)) + 130 * b2, fit('EVERYDAY THINGS, EXPLAINED.', 1500, 110)) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 7.0, 20)) - 90 * b2, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
   return o;
 }
 
@@ -639,14 +680,14 @@ window.renderAudio = async () => {
   const NB = TOTAL * 2;
   for (let i = 0; i < NB; i++) kick(i * 0.5, i >= 144 && i < 148 ? 1.12 : 1);
   const bassNotes = [55, 55, 43.65, 49];
-  for (let i = 4; i < 148; i++) {
+  for (let i = 4; i < 160; i++) {
     const t = i * 0.5 + 0.25, n = bassNotes[Math.floor(i / 4) % 4];
     noise(t, 0.05, 'highpass', 7500, 7500, 0.7, 0.1);
     tone(t, 0.22, 'sawtooth', n, n, 0.15, 0.004, 380);
   }
   for (let i = 0; i < 16; i++) noise(70 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
   for (let i = 101; i <= 115; i++) tone(i * 0.5, 0.05, 'sine', 1320, 1320, 0.08, 0.002);
-  for (const t of [4, 12, 16, 22, 28, 32, 36, 42, 50, 58, 60, 68, 72, 74]) {
+  for (const t of [4, 12, 16, 22, 28, 32, 36, 42, 50, 58, 60, 68, 72, 74, 78]) {
     const big = t === 72 ? 1.5 : t === 60 ? 1.25 : 1;
     noise(t, 0.7 * big, 'lowpass', 9000, 300, 0.8, 0.42 * big, 0.002);
     tone(t, 0.9, 'sine', 90, 34, 0.5 * big);
