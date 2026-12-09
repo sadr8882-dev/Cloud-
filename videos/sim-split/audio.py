@@ -23,10 +23,29 @@ def pop(n):
     tt = np.arange(int(0.25 * SR)) / SR
     f = 380 + 40 * min(n, 20)
     return 0.12 * np.sin(2*np.pi*f*tt*(1+tt*2)) * np.exp(-tt*16)
+def crackle(t0, dur):
+    for k in range(18):
+        tt = np.arange(int(0.03 * SR)) / SR
+        f = rng.uniform(2500, 6000)
+        put(t0 + dur * (k / 18) ** 0.7, 0.10 * np.sin(2*np.pi*f*tt) * np.exp(-tt*200) * rng.uniform(0.4, 1))
+def shatter():
+    tt = np.arange(int(1.6 * SR)) / SR
+    nz = rng.standard_normal(len(tt))
+    hi = nz - np.concatenate([[0], nz[:-1]])                    # bright noise
+    sig = 0.5 * hi * np.exp(-tt * 6) + 0.9 * np.sin(2*np.pi*55*tt) * np.exp(-tt * 5)
+    for k in range(40):                                         # tinkling shards
+        t1 = rng.uniform(0.02, 1.2); f = rng.uniform(2000, 7000)
+        i = int(t1 * SR); n = int(0.12 * SR); t2 = np.arange(n) / SR
+        sig[i:i+n] += 0.08 * np.sin(2*np.pi*f*t2) * np.exp(-t2*35)
+    return sig
 for e in ev:
     t, kind, side, n = e
     if kind == 'lock':
         put(t, click())
+    elif kind == 'crack':
+        crackle(t, 0.7)
+    elif kind == 'break':
+        put(t, shatter())
     elif kind == 'crush':
         put(t - 0.01, thud(n))
         put(t + 0.06, pop(n))

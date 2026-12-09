@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 
 W, H, FPS = 1080, 1920, 60
 arg = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
-DUR = arg('--dur', 22.0)
+DUR = arg('--dur', 24.5)
 SEED = arg('--seed', 3)
 SUB = 4
 CX, CY, R = W / 2, 960, 470
@@ -26,6 +26,16 @@ JL = arg('--jl', 0.58) * R                 # length of each jaw bar
 ARM_T = 20.0
 CRUISE = arg('--cruise', 170.0)
 rng = np.random.default_rng(SEED)
+FREEZE = PERIOD * round(arg('--freeze', 20.9) / PERIOD)    # jaws stop, fully open
+BREAK_T = FREEZE + 0.45                                     # the ring shatters
+CRACK_T = BREAK_T - 0.7                                     # cracks appear first
+GRAV = 1100.0
+frng = np.random.default_rng(99)
+NFR = 15
+_cuts = np.arange(NFR) * 2 * np.pi / NFR + frng.uniform(-0.12, 0.12, NFR)
+FRAGS = [dict(a0=_cuts[i], a1=_cuts[(i + 1) % NFR] + (2 * np.pi if i == NFR - 1 else 0),
+              v=frng.uniform(260, 520), spin=frng.uniform(-3, 3), drift=frng.uniform(-60, 60))
+         for i in range(NFR)]
 
 PALETTE = [(0.13, 0.75, 0.20), (0.22, 0.55, 1.00), (0.50, 0.42, 1.00),
            (1.00, 0.25, 0.48), (0.93, 0.12, 0.08)]
@@ -36,6 +46,7 @@ def ease(u):
 
 
 def phi_at(t):
+    t = min(t, FREEZE)
     """jaw opening angle, one smooth stroke per period: 135 deg open -> 0 crushed -> open.
     A cosine with a gentle bias so the jaws linger a little when open and press firmly."""
     k = math.floor(t / PERIOD + 1e-9); u = (t - k * PERIOD) / PERIOD
@@ -82,6 +93,8 @@ pos = np.array([[CX - 150, CY + 40]], float)
 vel = np.array([[-110.0, -30.0]])
 col = np.array([0])
 held = [[], []]
+broke = [False]
+cracked = [False]
 grow = np.array([1.0])
 events = []
 flash = []
@@ -110,6 +123,18 @@ def step(t, dt):
     segs = segments(t)
     psegs = segments(t - dt)
     n = len(pos)
+    if t >= BREAK_T:
+        if not broke[0]:
+            broke[0] = True
+            d0 = pos - (CX, CY); r0 = np.hypot(d0[:, 0], d0[:, 1]) + 1e-6
+            vel += d0 / r0[:, None] * rng.uniform(250, 600, n)[:, None]
+            events.append((t, 'break', 0, n))
+        vel[:, 1] += GRAV * dt
+        pos += vel * dt
+        return
+    if t >= CRACK_T and not cracked[0]:
+        cracked[0] = True
+        events.append((t, 'crack', 0, n))
     pos += vel * dt
     d = pos - (CX, CY)
     dist = np.hypot(d[:, 0], d[:, 1]) + 1e-9
@@ -161,7 +186,7 @@ def step(t, dt):
     vel *= (np.minimum(sp, 3.0 * CRUISE) / sp)[:, None]           # safety: no energy blow-up
     grow[:] = np.minimum(1.0, grow + dt / 0.18)
     for side in (0, 1):
-        if 0.36 <= u < 0.5 and caught_cycle[side] != k:
+        if t < FREEZE and 0.36 <= u < 0.5 and caught_cycle[side] != k:
             caught_cycle[side] = k
             up, lo = pincer(t, side)
             poly = np.array([up[0], up[1], up[2], lo[2], lo[1]])
@@ -231,10 +256,36 @@ def gear(ctx, x, y, ang):
     ctx.restore()
 
 
+def draw_ring(ctx, t):
+    ctx.new_path(); ctx.set_line_width(3); ctx.set_source_rgb(0.95, 0.95, 0.95)
+    if t < BREAK_T:
+        ctx.arc(CX, CY, R, 0, 2 * math.pi); ctx.stroke()
+        if t >= CRACK_T:                     # hairline cracks grow across the ring at each cut
+            g = min(1.0, (t - CRACK_T) / (BREAK_T - CRACK_T))
+            ctx.set_line_width(2)
+            for i, fr in enumerate(FRAGS):
+                if i / NFR > g * 1.4: continue
+                a = fr['a0']; L = 26 * g
+                x0, y0 = CX + math.cos(a) * R, CY + math.sin(a) * R
+                ctx.move_to(x0 - math.cos(a) * L, y0 - math.sin(a) * L)
+                ctx.line_to(x0 + math.cos(a + 0.25) * 6, y0 + math.sin(a + 0.25) * 6)
+                ctx.line_to(x0 + math.cos(a) * L, y0 + math.sin(a) * L)
+                ctx.stroke()
+        return
+    a = t - BREAK_T
+    for fr in FRAGS:
+        mid = 0.5 * (fr['a0'] + fr['a1'])
+        ox = math.cos(mid) * fr['v'] * a + fr['drift'] * a
+        oy = math.sin(mid) * fr['v'] * a + 0.5 * GRAV * a * a
+        px, py = CX + math.cos(mid) * R, CY + math.sin(mid) * R
+        ctx.save(); ctx.translate(px + ox, py + oy); ctx.rotate(fr['spin'] * a); ctx.translate(-px, -py)
+        ctx.new_path(); ctx.arc(CX, CY, R, fr['a0'] + 0.01, fr['a1'] - 0.01); ctx.stroke()
+        ctx.restore()
+
+
 def draw(ctx, t):
     ctx.set_source_rgb(0, 0, 0); ctx.paint()
-    ctx.new_path(); ctx.set_line_width(3); ctx.set_source_rgb(0.95, 0.95, 0.95)
-    ctx.arc(CX, CY, R, 0, 2 * math.pi); ctx.stroke()
+    draw_ring(ctx, t)
     for i in range(len(pos)):
         g_ = grow[i]; ball(ctx, pos[i, 0], pos[i, 1], PALETTE[col[i]], BR * (g_ * (2 - g_)))
     f = phi_at(t)
@@ -245,11 +296,17 @@ def draw(ctx, t):
             p = C + off * squash
             ball(ctx, p[0], p[1], PALETTE[c], BR * (0.55 + 0.45 * squash))
     for side in (0, 1):
+        gx = CX - R if side == 0 else CX + R
+        ctx.save()
+        if t > BREAK_T:                       # the pincers tumble away with the ring
+            a = t - BREAK_T
+            ctx.translate(gx + (-1 if side == 0 else 1) * 160 * a, CY + 0.5 * GRAV * a * a - 120 * a)
+            ctx.rotate((-1.4 if side == 0 else 1.4) * a)
+            ctx.translate(-gx, -CY)
         for G, E, T in pincer(t, side):
             bar(ctx, G, E); bar(ctx, E, T)
-    for side in (0, 1):
-        gx = CX - R if side == 0 else CX + R
         gear(ctx, gx, CY, f * 2 * (1 if side == 0 else -1))
+        ctx.restore()
     for (t0, x, y) in flash:
         a = t - t0
         if 0 <= a < 0.22:
