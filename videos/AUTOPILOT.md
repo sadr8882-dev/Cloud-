@@ -140,3 +140,13 @@ YouTube: title "How <X> Actually Works (<short twist>)", description = hook + su
 Append to `videos/published.json` {date, topic, title, instagram, youtube}, commit the reel
 source (not frames/audio), push to the dev branch. Final message: topic + both links, in Russian.
 If a step fails, still publish what works and say plainly what failed.
+
+## Pillar 3: satisfying physics sims (language-free) — videos/sim-split
+User asked for these (reference: ring + gear arms + multiplying colored balls).
+- `cd videos/sim-split && python3 sim.py --preview --seed N` (stills preview_XX.png, ~5s), then
+  `python3 sim.py --seed N && python3 audio.py 18 && ffmpeg -i video.mp4 -i sfx.wav -c:v copy -c:a aac -shortest out.mp4`
+  (full render ~30s). Needs pip pycairo + scipy.
+- Vary each time: rule (split on arm hit / on wall hit / gravity), arm shapes, palette, final twist
+  (takeover duel, escape hole, race between colors), and seed. Search seeds for fast early growth (hook in 2s).
+- Always end with a comment question ("Yashilmi yoki qizil? Kommentga yozing").
+- Mix: about 1 sim per day among the 3 posts.

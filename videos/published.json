@@ -1,58 +1,67 @@
 [
-  {
-    "date": "2026-12-08",
-    "topic": "gps",
-    "title": "How GPS Works",
-    "instagram": null,
-    "youtube": null
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "microwave",
-    "title": "How a Microwave Actually Works (it doesn't heat food)",
-    "instagram": "https://www.instagram.com/reel/DguCjVaP5Ui/",
-    "youtube": "https://www.youtube.com/watch?v=71Y1LJt4sL0",
-    "youtube_short": "https://www.youtube.com/shorts/DmMPsSO1o0Y",
-    "instagram_vertical": "https://www.instagram.com/reel/DgumVRMuF3J/"
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "noise-cancelling headphones",
-    "title": "Noise cancelling doesn't block sound. It adds more.",
-    "instagram": "https://www.instagram.com/reel/Dgunoc7Oegd/",
-    "youtube": "https://www.youtube.com/shorts/HITgWHF55_s",
-    "format": "vertical 54s"
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "touchscreen",
-    "title": "Your touchscreen can't feel your finger",
-    "instagram": "https://www.instagram.com/reel/Dgut8xVp-x3/",
-    "youtube": "https://www.youtube.com/shorts/KY9X-vdyZJU",
-    "format": "vertical 52s"
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "uz: touchscreen + sausage",
-    "title": "Telefoningiz barmog‘ingizni sezmaydi",
-    "instagram": "https://www.instagram.com/reel/Dgu2CyWhtuE/",
-    "youtube": "https://www.youtube.com/shorts/aBgVXxpsa4Y",
-    "format": "uz kinetic 22s"
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "uz-ai: this video was made by AI",
-    "title": "Bu videoni AI qildi",
-    "instagram": "https://www.instagram.com/reel/Dgu3gaIzwtg/",
-    "youtube": "https://www.youtube.com/shorts/mhy2m99nxVY",
-    "format": "uz kinetic 20s, comment CTA"
-  },
-  {
-    "date": "2026-12-09",
-    "topic": "uz: honey never spoils",
-    "title": "3000 yillik asalni yesa bo‘ladi",
-    "instagram": "https://www.instagram.com/reel/DgvB_UZBkSK/",
-    "youtube": "https://www.youtube.com/shorts/15IaHjL4Swg",
-    "format": "uz kinetic 16s, twist first"
-  }
+ {
+  "date": "2026-12-08",
+  "topic": "gps",
+  "title": "How GPS Works",
+  "instagram": null,
+  "youtube": null
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "microwave",
+  "title": "How a Microwave Actually Works (it doesn't heat food)",
+  "instagram": "https://www.instagram.com/reel/DguCjVaP5Ui/",
+  "youtube": "https://www.youtube.com/watch?v=71Y1LJt4sL0",
+  "youtube_short": "https://www.youtube.com/shorts/DmMPsSO1o0Y",
+  "instagram_vertical": "https://www.instagram.com/reel/DgumVRMuF3J/"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "noise-cancelling headphones",
+  "title": "Noise cancelling doesn't block sound. It adds more.",
+  "instagram": "https://www.instagram.com/reel/Dgunoc7Oegd/",
+  "youtube": "https://www.youtube.com/shorts/HITgWHF55_s",
+  "format": "vertical 54s"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "touchscreen",
+  "title": "Your touchscreen can't feel your finger",
+  "instagram": "https://www.instagram.com/reel/Dgut8xVp-x3/",
+  "youtube": "https://www.youtube.com/shorts/KY9X-vdyZJU",
+  "format": "vertical 52s"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "uz: touchscreen + sausage",
+  "title": "Telefoningiz barmog‘ingizni sezmaydi",
+  "instagram": "https://www.instagram.com/reel/Dgu2CyWhtuE/",
+  "youtube": "https://www.youtube.com/shorts/aBgVXxpsa4Y",
+  "format": "uz kinetic 22s"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "uz-ai: this video was made by AI",
+  "title": "Bu videoni AI qildi",
+  "instagram": "https://www.instagram.com/reel/Dgu3gaIzwtg/",
+  "youtube": "https://www.youtube.com/shorts/mhy2m99nxVY",
+  "format": "uz kinetic 20s, comment CTA"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "uz: honey never spoils",
+  "title": "3000 yillik asalni yesa bo‘ladi",
+  "instagram": "https://www.instagram.com/reel/DgvB_UZBkSK/",
+  "youtube": "https://www.youtube.com/shorts/15IaHjL4Swg",
+  "format": "uz kinetic 16s, twist first"
+ },
+ {
+  "date": "2026-12-09",
+  "topic": "sim: ball split + green takeover",
+  "title": "1 ta shar → 887 ta shar",
+  "instagram": "https://www.instagram.com/reel/DgvT7wLhTdH/",
+  "youtube": "https://www.youtube.com/shorts/NQcPCuDrhV8",
+  "format": "physics sim 18s, no voice",
+  "not_for_kids": "PENDING (quota) - set after 08:00 UTC"
+ }
 ]
