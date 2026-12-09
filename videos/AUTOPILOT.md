@@ -1,5 +1,26 @@
 # Daily video autopilot
 
+# GOAL (owner, 2026-12-09): 10,000 Instagram followers by 2026-12-31. Do whatever works.
+
+Baseline 2026-12-09: 459 followers. The account's audience is **Uzbek**: an old Uzbek humour reel
+(23 s) got 388k views / 8.7k shares; the long English explainers get ~100 views, people leave early.
+
+**Current primary format (use this, not the long English explainer):**
+- Template `videos/uz-touch` — native 9:16 kinetic type, 15–25 s, Uzbek (Latin, use ‘ in o‘ g‘),
+  one short phrase per screen on the beat, orange flood on the twist, own music, loops.
+  Edit only `script.js` (items, floods, sub captions, total, exit, hits). Needs a silent `voice.wav` of `total`
+  seconds (`ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t <total> voice.wav`). Render: `node render.cjs` → out.mp4.
+- Content: "BILASIZMI?" surprising, TRUE everyday facts with a funny or shocking twist people want to send
+  to a friend (phones, cars, money, food, the body, space, animals, history, Uzbekistan). Adult tone, no kids' style.
+  Hook in the first second, twist in the middle, end with "DO‘STINGIZGA YUBORING." + "OBUNA BO‘LING".
+- Caption in Uzbek: hook line + a question that invites comments + "Do‘stingizga yuboring" + 6–8 hashtags
+  (#bilasizmi #qiziqarli #fakt #uzbekistan #reels #fyp + topic).
+- Post 3 times a day. Post the same video as a YouTube Short (not made for kids).
+- Every run, first pull insights of the latest reels (views, reach, shares, saved, avg watch time) and the
+  follower count, append them to `videos/stats.json`, and lean into what gets shares and watch time.
+- Never buy followers, use bots, follow/unfollow or spam comments: that gets the account banned.
+
+
 Standing instruction from the channel owner: **every day make and publish one new explainer
 video, without asking for permission.** Pick the topic yourself, render it, post it to Instagram
 (@qu1tebanana) and YouTube (Quitebanana), log it. Audience: adults. Not for children.
