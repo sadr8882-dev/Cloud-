@@ -77,7 +77,12 @@ Composio (search tools first with COMPOSIO_SEARCH_TOOLS):
 - **YouTube** (channel Quitebanana): in COMPOSIO_REMOTE_WORKBENCH download the mp4 from the public
   URL, `upload_local_file(path)` → s3key, then `run_composio_tool("YOUTUBE_MULTIPART_UPLOAD_VIDEO",
   {title (ends with " #Shorts"), description (contains #Shorts), tags, categoryId: "28", privacyStatus: "public",
-  videoFile: {name, mimetype: "video/mp4", s3key}})`. The upload quota is shared and resets at
+  videoFile: {name, mimetype: "video/mp4", s3key}})`.
+  **Then mark it NOT made for kids** (the channel default says "for kids"):
+  `proxy_execute("PUT","https://www.googleapis.com/youtube/v3/videos","youtube",query_params={"part":"status"},
+  body={"id":VIDEO_ID,"status":{"privacyStatus":"public","selfDeclaredMadeForKids":False,"embeddable":True,
+  "license":"youtube","publicStatsViewable":True}})` and re-read `videos?part=status` to confirm madeForKids is false.
+  The upload quota is shared and resets at
   08:00 UTC; on 429, schedule a one-off retry after 08:10 UTC with send_later and finish the rest.
 
 Caption format (Instagram), English:
