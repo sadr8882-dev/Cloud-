@@ -18,6 +18,17 @@ Baseline 2026-12-09: 459 followers. The account's audience is **Uzbek**: an old 
 - Post 3 times a day. Post the same video as a YouTube Short (not made for kids).
 - Every run, first pull insights of the latest reels (views, reach, shares, saved, avg watch time) and the
   follower count, append them to `videos/stats.json`, and lean into what gets shares and watch time.
+**Second pillar: "AI bilan video" (reference: an Uzbek AI-tips reel got 40.7k views / 993 comments on 2026-12-08
+thanks to a "write MOTION in the comments" CTA).** Template `videos/uz-ai`: short Uzbek kinetic reel about how
+these videos are made with AI (Claude + code, no camera), CTA "KOMMENTGA “AI” DEB YOZING". Alternate pillars:
+roughly 2 facts : 1 AI per day. Make each AI reel a different angle (a prompt, a before/after, a tool, a trick).
+- **Comment replies, every run:** list comments on the last ~10 reels (INSTAGRAM_GET_IG_MEDIA_COMMENTS); for each
+  comment that contains "AI" (any case) and has no reply from @qu1tebanana yet, reply once with
+  INSTAGRAM_POST_IG_COMMENT_REPLIES, Uzbek, ≤300 chars, 1 URL, e.g.
+  "Mana qo‘llanma 👉 https://sadr8882-dev.github.io/Cloud-/ai/ Obuna bo‘ling, yana ko‘p narsa bo‘ladi 🤖".
+  Vary the wording a little. Also answer genuine questions briefly. Never reply twice to the same comment.
+  Log replied comment ids in `videos/replied.json`.
+
 - Never buy followers, use bots, follow/unfollow or spam comments: that gets the account banned.
 
 
