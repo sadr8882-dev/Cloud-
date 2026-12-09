@@ -4,6 +4,9 @@ Standing instruction from the channel owner: **every day make and publish one ne
 video, without asking for permission.** Pick the topic yourself, render it, post it to Instagram
 (@qu1tebanana) and YouTube (Quitebanana), log it. Audience: adults. Not for children.
 
+**ALWAYS (owner's rule): every YouTube upload must be set to "not made for kids"
+(`selfDeclaredMadeForKids: false`) right after upload, and confirmed. No exceptions.**
+
 ## 1. Pick the topic
 - "How everyday things actually work" + the surprising history behind them. Adult, smart, dry tone.
   Examples of the right level: noise-cancelling headphones, touchscreens, credit-card chips,
