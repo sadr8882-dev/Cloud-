@@ -3,5 +3,31 @@
     "date": "2026-12-09T15:00Z",
     "followers": 459,
     "note": "baseline; English explainers ~100 views, avg watch 11s"
+  },
+  {
+    "date": "2026-12-09T16:40Z",
+    "followers": 459,
+    "reels": {
+      "uz-touch 22s (1.7h)": {
+        "views": 119,
+        "reach": 101,
+        "avg_watch_s": 6.0
+      },
+      "uz-ai 20s (1.5h)": {
+        "views": 27,
+        "reach": 20,
+        "saved": 1,
+        "avg_watch_s": 4.6
+      },
+      "en touch 52s": {
+        "views": 123,
+        "avg_watch_s": 10.3
+      },
+      "en headphones 54s": {
+        "views": 118,
+        "avg_watch_s": 11.4
+      }
+    },
+    "note": "no comments yet; viewers leave ~5-6s in. Put the twist in the first second, 1 phrase per beat, 15-16s."
   }
 ]

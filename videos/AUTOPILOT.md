@@ -15,6 +15,8 @@ Baseline 2026-12-09: 459 followers. The account's audience is **Uzbek**: an old 
   Hook in the first second, twist in the middle, end with "DO‘STINGIZGA YUBORING." + "OBUNA BO‘LING".
 - Caption in Uzbek: hook line + a question that invites comments + "Do‘stingizga yuboring" + 6–8 hashtags
   (#bilasizmi #qiziqarli #fakt #uzbekistan #reels #fyp + topic).
+- Lesson 2026-12-09: viewers leave after ~5–6 s. Put the twist/payoff in the FIRST phrase (e.g. "3000 YILLIK ASALNI YESA BO‘LADI"),
+  one phrase per beat, 15–16 s total. Set `riser` in script.js to the time of the orange flood.
 - Post 3 times a day. Post the same video as a YouTube Short (not made for kids).
 - Every run, first pull insights of the latest reels (views, reach, shares, saved, avg watch time) and the
   follower count, append them to `videos/stats.json`, and lean into what gets shares and watch time.
