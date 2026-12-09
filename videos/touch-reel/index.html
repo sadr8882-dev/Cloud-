@@ -401,6 +401,29 @@ window.renderAudio = async () => {
     const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, 24); o.frequency.exponentialRampToValueAtTime(880, 25.98);
     const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, 24); og.gain.exponentialRampToValueAtTime(0.07, 25.98); og.gain.setValueAtTime(0, 25.99);
     const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(24); o.stop(26.05); }
+
+  // ---- melodic layer: Am-Am-F-G pad with kick ducking + 16th-note arpeggio ----
+  { const chords = [[220, 261.63, 329.63], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+    const padBus = ctx.createGain(); padBus.gain.value = 1; padBus.connect(out);
+    for (let b = 0; b * 0.5 < TOTAL; b++) { const t = b * 0.5; padBus.gain.setValueAtTime(0.35, t); padBus.gain.linearRampToValueAtTime(1, t + 0.32); }
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 700; lp.connect(padBus);
+    for (let t = 2; t < TOTAL; t += 4) { lp.frequency.setValueAtTime(600, t); lp.frequency.linearRampToValueAtTime(1300, t + 2); lp.frequency.linearRampToValueAtTime(600, t + 4); }
+    for (let bar = 0; bar * 2 < TOTAL; bar++) {
+      const t0 = bar * 2, ch = chords[bar % 4];
+      for (const f of ch) for (const d of [-7, 7]) {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.35); g.gain.setValueAtTime(0.022, t0 + 1.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.15);
+        o.connect(g).connect(lp); o.start(t0); o.stop(t0 + 2.2);
+      }
+    }
+    const pat = [0, 1, 2, 1, 2, 0, 1, 2];
+    for (let k = 0; k * 0.125 < TOTAL - 8; k++) {
+      const t = k * 0.125; if (t < 6) continue;
+      if (k % 16 === 13 || k % 16 === 15) continue; // small gaps keep it breathing
+      const ch = chords[Math.floor(t / 2) % 4], f = ch[pat[k % 8]] * 2 * (k % 32 >= 24 ? 2 : 1);
+      tone(t, 0.11, 'triangle', f, f, k % 4 === 0 ? 0.05 : 0.032, 0.002, 3200);
+    }
+  }
   const buf = await ctx.startRendering();
   const n = buf.length, ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab);
   const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };

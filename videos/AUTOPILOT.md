@@ -17,16 +17,16 @@ video, without asking for permission.** Pick the topic yourself, render it, post
 - No medical advice, politics, real people in a bad light, brands' logos, or dangerous how-tos.
 - Facts must be correct; keep numbers you are sure of.
 
-## 2. Build the reel (copy the microwave template)
+## 2. Build the reel (copy the latest template: `touch-reel`)
 ```bash
-cd videos && T=<topic> && cp -r microwave-reel $T-reel && cd $T-reel && rm -rf frames preview audio out.mp4 render.log music.wav
+cd videos && T=<topic> && cp -r touch-reel $T-reel && cd $T-reel && rm -rf frames preview audio out.mp4 render.log music.wav
 ```
 - Rewrite `script.json` (10–12 English voice lines, ~45–60 s total). Keep the last line as the
   donation outro: "<Topic>. If you enjoyed this, support the project. Even one dollar helps.
   The link is in my bio. Follow for more everyday things, explained."
 - Rewrite the scene functions in `index.html` (`sHook`, … up to the last full bar), keep the
   helpers (spring/exp easing, velocity blur, `mkStrip` kinetic type, `subs`, `mix`), the audio
-  (`renderAudio`), and `sEnd` (QR donation card + loop back to frame 0) unchanged except the word.
+  (`renderAudio`: kick, bass, Am-Am-F-G pad with ducking, 16th arpeggio; only retime hits/riser/ticks), and `sEnd` (QR donation card + loop back to frame 0) unchanged except the word.
 - Style rules (same as the microwave reel):
   120 BPM, something on every beat; each shot is built from the previous one (no cuts, no fades);
   Inter font only; palette black #0b0b0b, white #f1efe9, orange #ff5b1f, blue #3d7bff, gray #8b867f;
