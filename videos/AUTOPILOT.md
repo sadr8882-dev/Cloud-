@@ -1,0 +1,94 @@
+# Daily video autopilot
+
+Standing instruction from the channel owner: **every day make and publish one new explainer
+video, without asking for permission.** Pick the topic yourself, render it, post it to Instagram
+(@qu1tebanana) and YouTube (Quitebanana), log it. Audience: adults. Not for children.
+
+## 1. Pick the topic
+- "How everyday things actually work" + the surprising history behind them. Adult, smart, dry tone.
+  Examples of the right level: noise-cancelling headphones, touchscreens, credit-card chips,
+  induction cooktops, smoke detectors, QR codes, lithium batteries, refrigerators, Wi-Fi,
+  barcodes, contactless payment, elevators' safety brakes, espresso machines, airbags, LEDs.
+- Never repeat a topic already in `videos/published.json`.
+- Nothing childish: no cartoon characters, bright candy colours, "kids" framing or baby voice.
+- No medical advice, politics, real people in a bad light, brands' logos, or dangerous how-tos.
+- Facts must be correct; keep numbers you are sure of.
+
+## 2. Build the reel (copy the microwave template)
+```bash
+cd videos && T=<topic> && cp -r microwave-reel $T-reel && cd $T-reel && rm -rf frames preview audio out.mp4 render.log music.wav
+```
+- Rewrite `script.json` (10–12 English voice lines, ~45–60 s total). Keep the last line as the
+  donation outro: "<Topic>. If you enjoyed this, support the project. Even one dollar helps.
+  The link is in my bio. Follow for more everyday things, explained."
+- Rewrite the scene functions in `index.html` (`sHook`, … up to the last full bar), keep the
+  helpers (spring/exp easing, velocity blur, `mkStrip` kinetic type, `subs`, `mix`), the audio
+  (`renderAudio`), and `sEnd` (QR donation card + loop back to frame 0) unchanged except the word.
+- Style rules (same as the microwave reel):
+  120 BPM, something on every beat; each shot is built from the previous one (no cuts, no fades);
+  Inter font only; palette black #0b0b0b, white #f1efe9, orange #ff5b1f, blue #3d7bff, gray #8b867f;
+  locked camera; include kinetic type, a shape morph, a 2D→3D moment, a data/UI moment, end title;
+  no particles, glows, flares, shake, RGB split, crossfades, gradients, bouncy easing, holds > 0.5 s.
+  Last frame must equal the first (loop). Subtitles at the bottom must never be covered.
+- Set `TOTAL`, section starts (whole bars = 2 s), hit list and `ST` strips to match the voice timing.
+
+## 3. Voice (Kokoro, voice `am_liam`)
+```bash
+pip install -q kokoro-onnx soundfile
+mkdir -p videos/.kokoro && cd videos/.kokoro
+B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+[ -f kokoro-v1.0.onnx ] || curl -sLO $B/kokoro-v1.0.onnx; [ -f voices-v1.0.bin ] || curl -sLO $B/voices-v1.0.bin
+```
+Generate each line: `Kokoro('kokoro-v1.0.onnx','voices-v1.0.bin').create(text, voice='am_liam', speed=1.12, lang='en-us')`,
+save `audio/NN_id.wav`. Place each line at its section start + 0.15 s; mix them into `voice.wav`
+(ffmpeg adelay + amix, padded to TOTAL) and write `voice.js` with `window.VO=[[start,dur,text],...]`
+and `window.QR` (copy the QR block from `microwave-reel/voice.js`; it encodes https://sadr8882-dev.github.io/Cloud-/).
+
+## 4. Check, then render
+```bash
+cd videos/<topic>-reel
+NODE_PATH=/opt/node22/lib/node_modules node render.cjs --beats   # one still per beat in preview/
+```
+Look at the stills (contact sheet). Fix clutter, overlap, unreadable text, anything covering
+subtitles. Then the full render (≈20 min per minute of video; run in background):
+```bash
+NODE_PATH=/opt/node22/lib/node_modules node render.cjs > render.log 2>&1
+```
+Verify: duration, audio present, QR in the end card decodes (jsqr + pngjs in videos/node_modules),
+first frame == last frame. Copy to `videos/out/<topic>-reel.mp4`.
+
+## 5. Publish
+Host it publicly: copy to `docs/media/<topic>.mp4` and a cover frame `docs/media/<topic>-cover.jpg`,
+commit + push to the dev branch, wait until
+`https://sadr8882-dev.github.io/Cloud-/media/<topic>.mp4` returns 200 (or use the
+raw.githubusercontent.com URL of the pushed file).
+
+Composio (search tools first with COMPOSIO_SEARCH_TOOLS):
+- **Instagram** (ig_user_id `29814559321539128`): `INSTAGRAM_POST_IG_USER_MEDIA`
+  {media_type: REELS, video_url, cover_url, share_to_feed: true, caption} →
+  `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` {creation_id, max_wait_seconds: 300} →
+  `INSTAGRAM_GET_IG_MEDIA` for the permalink.
+- **YouTube** (channel Quitebanana): in COMPOSIO_REMOTE_WORKBENCH download the mp4 from the public
+  URL, `upload_local_file(path)` → s3key, then `run_composio_tool("YOUTUBE_MULTIPART_UPLOAD_VIDEO",
+  {title, description, tags, categoryId: "28", privacyStatus: "public",
+  videoFile: {name, mimetype: "video/mp4", s3key}})`. The upload quota is shared and resets at
+  08:00 UTC; on 429, schedule a one-off retry after 08:10 UTC with send_later and finish the rest.
+
+Caption format (Instagram), English:
+```
+<one-line surprising hook> 🔬
+
+<one sentence of what the video covers>
+
+Everyday things, explained. Follow for more.
+🍌 Enjoyed it? Support the project — link in bio.
+
+#<topic> #science #howitworks #explained #engineering #motiondesign #<1-2 more relevant>
+```
+YouTube: title "How <X> Actually Works (<short twist>)", description = hook + summary +
+"Support the project: https://sadr8882-dev.github.io/Cloud-/" + "Instagram: https://www.instagram.com/qu1tebanana/".
+
+## 6. Log and report
+Append to `videos/published.json` {date, topic, title, instagram, youtube}, commit the reel
+source (not frames/audio), push to the dev branch. Final message: topic + both links, in Russian.
+If a step fails, still publish what works and say plainly what failed.
