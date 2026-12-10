@@ -581,6 +581,43 @@ def instancer(key, name, size, axis=2, drop=None):
     return col, mn, mx
 
 
+def grade(col, value=0.35, sat=0.8, hue=0.5, rough=None):
+    """Night-grade a scanned asset: darker, less saturated albedo (scans are shot in daylight, bright and warm)."""
+    for o in col.objects:
+        if o.type != "MESH":
+            continue
+        for sl in o.material_slots:
+            m_ = sl.material
+            if not (m_ and m_.use_nodes) or m_.get("graded"):
+                continue
+            m_["graded"] = 1
+            nt_ = m_.node_tree
+            if not any(n.type == "BSDF_PRINCIPLED" for n in nt_.nodes):
+                # KHR_materials_unlit scan: rebuild as a lit PBR surface from its colour texture
+                img = next((n for n in nt_.nodes if n.type == "TEX_IMAGE"), None)
+                outn = next(n for n in nt_.nodes if n.type == "OUTPUT_MATERIAL")
+                nb = nt_.nodes.new("ShaderNodeBsdfPrincipled")
+                nb.inputs["Roughness"].default_value = 0.9
+                if img:
+                    nt_.links.new(img.outputs["Color"], nb.inputs["Base Color"])
+                nt_.links.new(nb.outputs["BSDF"], outn.inputs["Surface"])
+            for b_ in [n for n in nt_.nodes if n.type == "BSDF_PRINCIPLED"]:
+                b_.inputs["Emission Strength"].default_value = 0.0
+                if rough is not None:
+                    b_.inputs["Roughness"].default_value = rough
+                sock = b_.inputs["Base Color"]
+                hs = nt_.nodes.new("ShaderNodeHueSaturation")
+                hs.inputs["Hue"].default_value = hue
+                hs.inputs["Saturation"].default_value = sat
+                hs.inputs["Value"].default_value = value
+                if sock.links:
+                    src = sock.links[0].from_socket
+                    nt_.links.new(src, hs.inputs["Color"])
+                else:
+                    hs.inputs["Color"].default_value = sock.default_value
+                nt_.links.new(hs.outputs["Color"], sock)
+
+
 def inst(col, name, loc, rotz=0.0, s=1.0):
     e = bpy.data.objects.new(name, None)
     e.instance_type = "COLLECTION"
@@ -606,6 +643,8 @@ def in_house(x, y):
 # dry stone walls (photogrammetry, the grass skirt of the scan blends into the terrain)
 WALL1, w1mn, w1mx = instancer("stonewall", "wall1", 17.0, axis=1)
 WALL2, w2mn, w2mx = instancer("stonewall2", "wall2", 17.0, axis=0)
+grade(WALL1, 0.42, 0.75)
+grade(WALL2, 0.42, 0.75)
 for i, (col, x, y, rz, sink) in enumerate([
         (WALL1, BALCONY.x - 10.5, BALCONY.y + 4.0, 0.0, 0.25),          # west edge of Finn's yard
         (WALL2, 9.0, -9.5, 0.0, 0.3),                                    # behind the villagers' square
@@ -645,6 +684,7 @@ for i in range(6):
 
 # scanned grass clumps: dense near the places the camera goes, sparse elsewhere
 GRASS, gmn, gmx = instancer("grass_clumps", "grass", 0.5)
+grade(GRASS, 0.3, 0.7, 0.52, rough=0.6)
 rg = random.Random(11)
 HOT = [(Vector((BALCONY.x - 0.5, BALCONY.y + 5.0)), 14.0, 60), (Vector((8.0, -1.0)), 12.0, 40),
        (Vector((-44.0, 8.0)), 12.0, 25), (Vector((3.0, 70.0)), 9.0, 18)]
@@ -794,8 +834,8 @@ for ex in twin.extras:                                  # wet, darker hat and ha
                         if n_.type == "BSDF_PRINCIPLED":
                             n_.inputs["Roughness"].default_value = 0.06
                             n_.inputs["Coat Weight"].default_value = 1.0
-mom = char("mom", skin=(0.88, 0.62, 0.48), shirt=(0.42, 0.1, 0.12), pants=(0.16, 0.16, 0.2), hair="hair_long",
-           hair_color=(0.30, 0.15, 0.07), height=1.74, face="worried", shirt_tex="knitted_fleece", pants_tex="caban")
+mom = char("mom", skin=(0.88, 0.62, 0.48), shirt=(0.42, 0.1, 0.12), pants=(0.16, 0.16, 0.2), hair="pack:bacon_girl",
+           hair_color=(0.5, 1.0, 0.55), height=1.74, face="worried", shirt_tex="knitted_fleece", pants_tex="caban")
 dad = char("dad", skin=(0.78, 0.53, 0.39), shirt=(0.78, 0.72, 0.6), pants=(0.13, 0.13, 0.16), hair="pack:hood",
            hair_color=(0.79, 0.85, 0.45), height=1.93, face="worried", shirt_tex="knitted_fleece", pants_tex="caban")
 
@@ -921,7 +961,7 @@ cy.diffuse_bounces = 3
 cy.glossy_bounces = 3
 cy.transmission_bounces = 6
 cy.volume_bounces = 0
-cy.transparent_max_bounces = 16
+cy.transparent_max_bounces = int(os.environ.get("TRANSP", "8"))
 cy.sample_clamp_indirect = 6.0
 cy.blur_glossy = 0.6
 cy.caustics_reflective = False
@@ -1062,18 +1102,18 @@ SHOTS = [
     (LT(1, 1) - 0.1, SC[1][1], (BX + 2.4, BY - 3.0, BZ - 1.4), (BX + 1.9, BY - 2.5, BZ - 1.2), (BX, BY, BZ - 1.0), (BX, BY, BZ - 1.0), 32, 36),
     (SC[2][0], SC[2][1], (11.5, 9.5, G2 + 1.55), (10.8, 8.0, G2 + 1.5), (8.0, -1.2, G2 + 1.55), (8.0, -1.2, G2 + 1.5), 30, 32),
     (SC[3][0], SC[3][1], (FX + 6, FY + 10, zy + 3.4), (FX + 1.6, FY + 3.4, zy + 1.25), (FX + 0.5, FY, zy + 2.5), (FX + 0.55, FY, zy + 1.15), 30, 42),
-    (SC[4][0], UNDER[0], (-68, -4, 2.9), (-66, -1, 2.9), (-50, 14, 4.5), (-50, 14, 4.5), 26, 26),
+    (SC[4][0], UNDER[0], (-88, -12, 3.4), (-85, -8, 3.4), (-55, 12, 3.5), (-55, 12, 3.5), 24, 24),
     (UNDER[0], SC[4][1], (HX - 17, HY - 15, -5.5), (HX - 12.5, HY - 11, -4.6), (HX, HY, -4.0), (HX, HY, -3.6), 22, 22),
-    (SC[5][0], SC[5][1], (DOOR.x + 4.0, DOOR.y + 7.5, GD + 1.9), (DOOR.x + 1.6, DOOR.y + 3.4, GD + 1.5),
-     (DOOR.x, DOOR.y, GD + 1.3), (DOOR.x, DOOR.y, GD + 1.15), 30, 38),
+    (SC[5][0], SC[5][1], (DOOR.x + 3.0, DOOR.y + 6.0, GD + 1.7), (DOOR.x + 0.9, DOOR.y + 2.6, GD + 1.35),
+     (DOOR.x, DOOR.y, GD + 1.1), (DOOR.x, DOOR.y, GD + 1.05), 32, 40),
     (SC[6][0], LT(6, 1) - 0.1, (FX - 0.2, FY - 3.4, zy + 2.4), (FX - 0.1, FY - 2.8, zy + 2.2), (LX, LY, LZ - 6), (LX, LY, LZ - 4), 28, 28),
     (LT(6, 1) - 0.1, SC[6][1], (FX - 0.6, FY + 5.8, zy + 1.55), (FX - 0.75, FY + 5.0, zy + 1.5), (FX - 0.87, FY, zy + 1.2), (FX - 0.87, FY, zy + 1.2), 30, 32),
     (SC[7][0], SC[7][1], (BX - 2.1, BY - 2.4, BZ - 1.9), (BX - 1.7, BY - 2.0, BZ - 1.7), (BX, BY, BZ - 0.9), (BX, BY, BZ - 0.9), 38, 42),
     (SC[8][0], T_STOP + 0.7, (FX - 0.2, FY - 3.3, zy + 1.25), (FX - 0.1, FY - 2.6, zy + 1.2), (LX, LY, LZ - 4), (LX, LY, LZ - 3), 28, 33),
     (T_STOP + 0.7, SC[8][1], (12, -17, zy + 5.5), (10, -20, zy + 4.5), (FX, FY - 1.0, zy + 2.4), (FX, FY - 1.0, zy + 2.0), 30, 30),
     (SC[9][0], SC[9][1], (FX - 0.4, FY + 4.4, zy + 1.45), (FX + 1.5, FY + 3.1, zy + 1.3), (FX + 0.1, FY, zy + 1.15), (FX + 1.0, FY, zy + 1.05), 32, 38),
-    (SC[10][0], SC[10][1], None, None, None, None, 48, 52),     # close on mom and Finn (computed from heads)
-    (SC[11][0], DUR + 1, None, None, None, None, 50, 56),        # close on the twin
+    (SC[10][0], SC[10][1], None, None, None, None, 32, 35),     # close on mom and Finn (computed from heads)
+    (SC[11][0], DUR + 1, None, None, None, None, 38, 44),        # close on the twin
 ]
 
 
@@ -1084,13 +1124,13 @@ def camera(t):
             if p0 is None:
                 if t0 == SC[10][0]:
                     hm, hf = head_of(mom), head_of(finn)
-                    mid = (hm * 0.6 + hf * 0.4)
-                    p0 = mid + Vector((0.55, 2.6, 0.05)); p1 = mid + Vector((0.45, 2.15, 0.02))
-                    g0 = g1 = mid + Vector((0, 0, -0.05))
+                    mid = (hm * 0.5 + hf * 0.5)
+                    p0 = mid + Vector((0.35, 2.7, 0.02)); p1 = mid + Vector((0.3, 2.3, 0.0))
+                    g0 = g1 = mid + Vector((0, 0, -0.02))
                 else:
                     ht = head_of(twin)
                     p0 = ht + Vector((-0.25, 1.75, 0.02)); p1 = ht + Vector((-0.18, 1.35, 0.0))
-                    g0 = g1 = ht + Vector((0, 0, -0.06))
+                    g0 = g1 = ht + Vector((0, 0, 0.07))
             pos, tgt, lens = vlerp(p0, p1, u), vlerp(g0, g1, u), lerp(l0, l1, u)
             sh = 0.0
             if T_SINK[0] < t < T_SINK[1] + 0.6:
@@ -1163,7 +1203,7 @@ def update(scn, *_):
     if t > T_GRIP:
         g = smooth((t - T_GRIP) / 0.5)
         mom_hand = dict(RightArm=(ARMS_DOWN - 0.25 * g, 0, -0.05 - 0.45 * g))
-    mom_look = 0.0 if t < SC[10][0] else 0.55 * smooth((t - SC[10][0]) / 0.8)    # turns to Finn
+    mom_look = 0.0 if t < SC[10][0] else -0.5 * smooth((t - SC[10][0]) / 0.8)    # turns to Finn
     p_stand(mom, t + 2.1, nod=up * 0.8 if t < SC[10][0] else 0.18, look_y=mom_look, hand=mom_hand)
     mom.set_face("worried" if t < SC[8][0] else ("scared" if t < SC[10][0] else "sad"))
 
@@ -1223,6 +1263,7 @@ def update(scn, *_):
 bpy.app.handlers.frame_change_pre.append(update)
 
 scene.frame_start, scene.frame_end = f0, f1
+scene.frame_step = int(os.environ.get("STEP", "1"))
 if os.environ.get("NO_RENDER") == "1":
     pass
 elif os.environ.get("STILLS"):
