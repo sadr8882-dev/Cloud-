@@ -51,3 +51,4 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
 - Post: copy to docs/media/cartoon-epNN.mp4 (+ cover jpg), push, publish IG Reel + YouTube Short
   (title "<Story title> · Part 1/2 👀 #animation #cartoon #shorts", NOT made for kids), log in videos/published.json,
   mark the row above as published.
+- 2026-12-10 evening: Part 3 «Don't turn around» — finale published, voiced. IG https://www.instagram.com/reel/DgxZLpBTyQv/ · YT https://www.youtube.com/shorts/6RHsbfqEJfg. Owner's story is finished; from 2026-12-11 morning: a NEW two-part story every day.
