@@ -19,22 +19,27 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
 - 9:16, 30 fps, 40-50 s. Open on a 2-second hook, small "PART N" title card, end on a cliffhanger
   and "TO BE CONTINUED... / Part N+1 tomorrow". No dialogue, no voice: sound design only.
 
-## Episodes
-| Part | Title | Status |
-|---|---|---|
-| 1 | (owner's own) | published by owner |
-| 2 | It's only on the camera — figure in the doorway, closer each look; knock; door opens; it stands behind her | published 2026-12-10 |
-| 3 | Don't turn around — she sees it behind her on the camera screen, runs to the kitchen, locks the door; the camera keeps recording in the living room | planned |
-| 4 | The footage — she rewatches the tape: the figure walks up to the lens and looks straight at it | planned |
-| 5 | Lights out — power cut; she uses the camera's night mode to cross the hallway | planned |
-| 6 | The boxes — a box she never packed; inside: an old camcorder exactly like hers | planned |
-| 7 | Old tape — the old camera shows the previous owner, filming the same room, the same figure | planned |
-| 8 | The rule — she tapes over the lens; knocking stops; silence... then a knock from inside the wardrobe | planned |
-| 9 | Upstairs — footsteps on the ceiling; there is no upstairs | planned |
-| 10 | Mirror — the figure is in the mirror without the camera for the first time | planned |
-| 11 | Battery 1% — chased through the house while the battery dies | planned |
-| 12 | Daylight — morning; everything normal; the last frame of the tape shows her sleeping and it standing over her | planned |
-Continue in the same spirit after 12 (keep the rules; escalate slowly; one new idea per part).
+## Schedule (owner, 2026-12-10): every day one new story in TWO parts
+"Делай каждый день ролики с таким стилем и выкладывай без моего разрешения ... 2 части каждый раз:
+1 часть утром, вторую часть вечером."
+- Morning run (04:37 UTC = 09:37 Tashkent): invent a NEW story for the day, write its outline for
+  both parts in the log below, make and publish **Part 1** (ends on a cliffhanger, "Part 2 tonight").
+- Evening run (14:37 UTC = 19:37 Tashkent): make and publish **Part 2** from that outline: payoff
+  plus a final twist, ends with "THE END" and a small "new story tomorrow".
+- Same heroine (the girl with the camcorder), same flat style and house; a new mystery every day.
+  Keep the series rules (the thing is only visible through the camera) or bend them on purpose.
+- Story ideas pool (use, remix, or invent): the unpacked box with an old camcorder; footsteps upstairs
+  with no upstairs; the mirror that shows it without the camera; battery 1%; the tape that shows her
+  sleeping; the neighbour who waves from an empty house; the phone that rings from inside the wall;
+  the cat that stares at a corner; the doll that moves between frames; the elevator to floor 13;
+  the drawing that changes every night; the voice message from herself.
+
+## Log
+| Day | Part | Title / outline | Status |
+|---|---|---|---|
+| 12-09 | 1 | (owner's own Part 1) | published by owner |
+| 12-10 | 2 (morning) | It's only on the camera: figure in the doorway, closer each look; knock; door opens; it stands behind her | IG published; YT 08:07 UTC |
+| 12-10 | 3 (evening, finale of the owner's story) | Don't turn around: she sees it behind her on the camera screen, runs, hides; she films the room in a mirror and understands it only exists in the camera; she drops the camera, the screen cracks... THE END, but the cracked screen still shows REC and the eyes | planned |
 
 ## Making an episode
 - `cd videos/cartoon`, copy the latest `epNN.py` to the next number, write new shots with the
@@ -42,5 +47,5 @@ Continue in the same spirit after 12 (keep the rules; escalate slowly; one new i
 - `python3 epNN.py --preview` (stills preview_XX.png every second) -> look -> fix -> `python3 epNN.py`.
 - New rooms/props go into engine.py so later parts can reuse them.
 - Post: copy to docs/media/cartoon-epNN.mp4 (+ cover jpg), push, publish IG Reel + YouTube Short
-  (title "Part N 👀 <title> #animation #cartoon #shorts", NOT made for kids), log in videos/published.json,
+  (title "<Story title> · Part 1/2 👀 #animation #cartoon #shorts", NOT made for kids), log in videos/published.json,
   mark the row above as published.
