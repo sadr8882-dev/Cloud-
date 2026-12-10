@@ -6,6 +6,11 @@ Everything is original: our own characters and town, no game logos, names or ass
 
 **Never upload without the user's explicit OK for that specific video.** Send them the mp4 first. Upload only after they approve it, then make it public and set it as not made for kids.
 
+## Owner decisions (2026-12-10)
+- **Recurring narrator: yes.** Every episode uses the same narrator voice: ElevenLabs `bIHbv24MWmeRgasZH58o`, settings `{"stability":0.42,"similarity_boost":0.8,"style":0.35}` (first used in episode 3).
+  Only the narrator stays the same. The location, creature, cast, outfits and props are new in every video.
+- **Episode 2 (gravity on Tuesdays) keeps its script as it is.** It is not rewritten in the horror style.
+
 ## Pipeline (episode 2 as the example: `gravity_town.py`)
 1. **Story.** 12-16 short sentences, 35-50 s.
    - Line 1 is the premise: "In this town, <absurd rule>."
