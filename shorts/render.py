@@ -50,6 +50,7 @@ def prep(W):
     for i, s in enumerate(story["scenes"]):
         st = t
         for j, text in enumerate(s["lines"]):
+            text = text["text"] if isinstance(text, dict) else text   # {"voice": ..., "text": ...} lines
             a = decode(f"{W}/v_{i}_{j}.mp3")
             idx = np.where(np.abs(a) > 0.01)[0]
             if len(idx):
@@ -75,8 +76,12 @@ def prep(W):
         music = dark_score(tt, dur)
     sfx = np.zeros_like(voice)
     sfx_list = story.get("sfx") or (json.load(open(f"{W}/sfx.json")) if os.path.exists(f"{W}/sfx.json") else [])
-    for t0, kind in sfx_list:
-        a = SFX[kind]()
+    amb_mute = []
+    if isinstance(sfx_list, dict):           # {"events": [[t, kind], ...], "amb_mute": [[t0, t1], ...]}
+        amb_mute, sfx_list = sfx_list.get("amb_mute", []), sfx_list["events"]
+    for ev in sfx_list:
+        t0, kind = ev[0], ev[1]
+        a = SFX[kind]() * (ev[2] if len(ev) > 2 else 1.0)
         s0 = int(t0 * SR)
         if 0 <= s0 < len(sfx):
             m = min(len(a), len(sfx) - s0)
@@ -84,7 +89,12 @@ def prep(W):
     level = np.convolve(np.abs(voice), np.ones(4410) / 4410, mode="same")
     duck = 1 - 0.5 * np.clip(level * 20, 0, 1)
     fade = np.clip(tt / 1.0, 0, 1) * np.clip((dur - tt) / 1.2, 0, 1)
-    mix = (voice + music * duck + sfx * 0.22) * fade
+    amb = np.zeros_like(voice)
+    if story.get("ambience") == "sea":
+        amb = sea_bed(tt)
+        for a0, a1 in amb_mute:            # e.g. underwater shots: the surf drops away
+            amb *= 1 - np.clip((tt - a0) / 0.25, 0, 1) * np.clip((a1 - tt) / 0.25, 0, 1)
+    mix = (voice + music * duck + sfx * 0.22 + amb * duck * 0.10) * fade
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.89
     (mix[:n] * 32767).astype(np.int16).tofile(f"{W}/mix.raw")
 
@@ -209,7 +219,58 @@ def _sfx_rumble():
     return (lo + np.sin(2 * np.pi * 38 * x) * 0.4) * np.clip(x / 1.0, 0, 1) * np.clip((4.0 - x) / 0.8, 0, 1) * 0.7
 
 
-SFX = dict(bell=_sfx_bell, whoosh=_sfx_whoosh, thud=_sfx_thud, boing=_sfx_boing, rumble=_sfx_rumble)
+def sea_bed(tt):
+    """Night surf: low-passed noise in slow, irregular swells, plus a soft wash."""
+    n = len(tt)
+    rng = np.random.default_rng(7)
+    w = rng.normal(0, 1, n)
+    k = np.exp(-np.linspace(-3, 3, 301) ** 2)
+    lo = np.convolve(w, k / k.sum(), mode="same")
+    hi = w - lo
+    sw = 0.55 + 0.45 * np.sin(2 * np.pi * tt / 7.3) * np.sin(2 * np.pi * tt / 11.9 + 1) + 0.15 * np.sin(2 * np.pi * tt / 3.1)
+    sw = np.clip(sw, 0.1, 1.2)
+    out = lo * 9 * sw + hi * 0.06 * sw ** 3
+    return out / max(1e-6, np.abs(out).max())
+
+
+def _sfx_bigbell():
+    """A heavy cast bell: inharmonic partials (hum, prime, minor tierce, quint, nominal) with slow beating."""
+    x = np.arange(int(5.5 * SR)) / SR
+    f0 = 196.0
+    parts = [(0.5, 0.9, 0.35), (1.0, 1.0, 0.6), (1.2, 0.55, 0.9), (1.5, 0.35, 1.2), (2.0, 0.5, 1.4), (2.51, 0.22, 2.2), (3.0, 0.15, 2.8)]
+    out = sum(a * np.sin(2 * np.pi * f0 * r * x + 0.4 * np.sin(2 * np.pi * 1.3 * x * r)) * np.exp(-x * d) for r, a, d in parts)
+    strike = np.random.default_rng(5).normal(0, 1, len(x)) * np.exp(-x * 90) * 0.4
+    return (out + strike) * np.clip(x / 0.004, 0, 1) * 0.55
+
+
+def _sfx_boom():
+    x = np.arange(int(3.0 * SR)) / SR
+    noise = np.random.default_rng(6).normal(0, 1, len(x))
+    lo = np.convolve(noise, np.ones(600) / 600, mode="same") * 14
+    return (np.sin(2 * np.pi * (48 * np.exp(-x * 1.5) + 26) * x) * 1.3 + lo) * np.exp(-x * 1.4) * np.clip(x / 0.01, 0, 1) * 0.8
+
+
+def _sfx_drip():
+    x = np.arange(int(0.25 * SR)) / SR
+    f = 900 + 1400 * np.clip(x / 0.03, 0, 1)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 40) * 0.45
+
+
+def _sfx_under():
+    """Underwater: muffled pressure + slow bubbles."""
+    n = int(3.0 * SR)
+    x = np.arange(n) / SR
+    rng = np.random.default_rng(8)
+    lo = np.convolve(rng.normal(0, 1, n), np.ones(1500) / 1500, mode="same") * 30
+    b = np.zeros(n)
+    for t0 in rng.uniform(0.1, 2.7, 14):
+        s0 = int(t0 * SR); m = int(0.08 * SR)
+        xx = np.arange(m) / SR
+        b[s0:s0 + m] += np.sin(2 * np.pi * np.cumsum(500 + 3000 * xx) / SR) * np.exp(-xx * 50) * 0.25
+    return (lo + b) * np.clip(x / 0.2, 0, 1) * np.clip((3.0 - x) / 0.4, 0, 1)
+
+
+SFX = dict(bigbell=_sfx_bigbell, boom=_sfx_boom, drip=_sfx_drip, under=_sfx_under, bell=_sfx_bell, whoosh=_sfx_whoosh, thud=_sfx_thud, boing=_sfx_boing, rumble=_sfx_rumble)
 
 
 # ---------------------------------------------------------------- frames

@@ -29,7 +29,24 @@ UID = dict(
     island="c2e175d796304d36a7d5f9e7589c7d3c",
     pool="2dc3c7053131409a998aea9671630dd9",
     duck="c8f58c34099d4da49d0b491be5039025",
-    hairpack="ef3e817e5e234d33b7523f21ccb2db79",   # "Old Roblox Items" classic block hair pack (CC-BY), glb in source/
+    hairpack="ef3e817e5e234d33b7523f21ccb2db79",
+    # episode 3 (lighthouse island)
+    lighthouse="3a479e4262384bbb95ff4058565fa6ea",
+    house_fish="736618248b184106a8ec49c20e2c854c",
+    house_log="fe6bedc597b348a18e20321a6c3dbdd2",
+    house_med="66b213435dd346d9a85ec4bf6ad1e103",
+    house_red="f34428f49ef14cdfa1fa151ca1673baf",
+    rocks_coast="68d53a1623aa47008fb7088a5694d79b",
+    rocks_strip="29ee42a59b3f41a1bba1f510de45625e",
+    bell="07e610e8be7444ba89fb7a6f6a404c86",
+    boat="32fd5bffc5d94c8aab10fdd1af7d29dd",
+    raincap="58643877cb7f422caf1dd53e89250024",
+    stonewall="d5aabbcd896f4e959984b81dbafbdf28",     # scanned dry stone wall (CC-BY)
+    stonewall2="42777f70aec7476f968cfac3b930138c",    # scanned dry stone wall 2 (CC-BY)
+    streetlamp="6341be23fc704d19967944359a410d68",    # Old English Street Lamp (CC-BY)
+    grass_clumps="415b18b369ea495da1e572cef1030100",  # scanned green grass clumps (CC-BY)
+    withe_fence="4ce8036662944c239cd9be02d0b93f2d",   # Withe Fence (CC-BY)
+    fishing="0f7adae523634a0c81fe43f65786ae45",       # 5 Props - Fishing Set (CC-BY)   # "Old Roblox Items" classic block hair pack (CC-BY), glb in source/
 )
 
 
@@ -313,6 +330,29 @@ def make_faces(out_dir):
     im = base(); d = ImageDraw.Draw(im); eyes(d, "dot"); d.arc([186, 300, 326, 380], 200, 340, fill=ink, width=16); save("worried", im)
     im = base(); d = ImageDraw.Draw(im); eyes(d, "angry"); d.line([200, 340, 312, 340], fill=ink, width=16); save("determined", im)
     im = base(); d = ImageDraw.Draw(im); eyes(d, "happy"); d.arc([170, 250, 342, 390], 20, 160, fill=ink, width=16); save("content", im)
+    # scared: wide eyes, small tight open mouth, raised brows
+    im = base(); d = ImageDraw.Draw(im); eyes(d, "wide")
+    for sx in (-1, 1):
+        d.arc([S / 2 + sx * 88 - 46, 96, S / 2 + sx * 88 + 46, 150], 200, 340, fill=ink, width=12)
+    d.ellipse([228, 318, 284, 372], fill=ink); save("scared", im)
+    # sad: dot eyes, slanted brows, downturned mouth
+    im = base(); d = ImageDraw.Draw(im); eyes(d, "dot")
+    for sx in (-1, 1):
+        cx = S / 2 + sx * 88
+        d.line([cx - 34 * sx, 140, cx + 30 * sx, 158], fill=ink, width=12)
+    d.arc([180, 320, 332, 420], 200, 340, fill=ink, width=14); save("sad", im)
+    # creepy: flat black eyes without highlights, long thin smile
+    im = base(); d = ImageDraw.Draw(im)
+    for sx in (-1, 1):
+        cx = S / 2 + sx * 88
+        d.ellipse([cx - 17, 196, cx + 17, 240], fill=ink)
+    d.arc([60, 150, 452, 400], 22, 158, fill=ink, width=10)
+    for k in range(7):                                    # thin teeth ticks along the grin
+        x = 150 + k * 35
+        d.line([x, 372 - abs(k - 3) * 9, x, 392 - abs(k - 3) * 9], fill=ink, width=5)
+    save("creepy", im)
+    # blank: neutral, staring
+    im = base(); d = ImageDraw.Draw(im); eyes(d, "dot"); d.line([220, 340, 292, 340], fill=ink, width=12); save("blank", im)
     return paths
 
 
@@ -428,7 +468,7 @@ class Character:
         elif hair:
             self.add_hair(hair, hair_color)
         if hat:
-            self.add_hat(hat)
+            self.add_hat(*hat) if isinstance(hat, (tuple, list)) else self.add_hat(hat)
         self.rest = {k: b.matrix_basis.copy() for k, b in self.bones.items()}
 
     @staticmethod
@@ -593,13 +633,9 @@ class Character:
         self.extras.append(hair)
         return hair
 
-    def add_hat(self, kind="tophat"):
+    def add_hat(self, kind="tophat", width_k=1.25, z_k=0.86, y_k=0.0, rot=None):
         roots, new = import_asset(kind)
-        meshes = [o for o in new if o.type == "MESH"]
-        for o in new:
-            if o not in meshes:
-                mw = None
-        return self._fit_on_head(new, 1.25, 0.86)
+        return self._fit_on_head(new, width_k, z_k, y_k, rot)
 
     # ---- posing (angles in radians, applied on top of the rest pose)
     def pose(self, **kw):
