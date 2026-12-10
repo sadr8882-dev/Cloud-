@@ -766,7 +766,7 @@ bg.inputs[1].default_value = float(os.environ.get("SKY", "1.0"))
 WORLD_S = bg.inputs[1]
 wn.links.new(bg.outputs[0], w_out.inputs[0])
 
-MOON_DIR = Vector((-0.45, 0.75, 0.48)).normalized()   # moon over the north-west sea, behind the lighthouse
+MOON_DIR = Vector((-0.45, 0.75, 0.30)).normalized()   # moon over the north-west sea, behind the lighthouse
 bpy.ops.object.light_add(type="SUN")
 moon = bpy.context.object
 moon.data.energy = float(os.environ.get("MOON", "0.35"))
@@ -1103,17 +1103,17 @@ SHOTS = [
     (SC[2][0], SC[2][1], (11.5, 9.5, G2 + 1.55), (10.8, 8.0, G2 + 1.5), (8.0, -1.2, G2 + 1.55), (8.0, -1.2, G2 + 1.5), 30, 32),
     (SC[3][0], SC[3][1], (FX + 6, FY + 10, zy + 3.4), (FX + 1.6, FY + 3.4, zy + 1.25), (FX + 0.5, FY, zy + 2.5), (FX + 0.55, FY, zy + 1.15), 30, 42),
     (SC[4][0], UNDER[0], (-88, -12, 3.4), (-85, -8, 3.4), (-55, 12, 3.5), (-55, 12, 3.5), 24, 24),
-    (UNDER[0], SC[4][1], (HX - 17, HY - 15, -5.5), (HX - 12.5, HY - 11, -4.6), (HX, HY, -4.0), (HX, HY, -3.6), 22, 22),
+    (UNDER[0], SC[4][1], (HX - 15, HY - 16, -4.4), (HX - 11, HY - 11, -4.0), (HX, HY, -4.0), (HX, HY, -3.6), 22, 22),
     (SC[5][0], SC[5][1], (DOOR.x + 3.0, DOOR.y + 6.0, GD + 1.7), (DOOR.x + 0.9, DOOR.y + 2.6, GD + 1.35),
      (DOOR.x, DOOR.y, GD + 1.1), (DOOR.x, DOOR.y, GD + 1.05), 32, 40),
-    (SC[6][0], LT(6, 1) - 0.1, (FX - 0.2, FY - 3.4, zy + 2.4), (FX - 0.1, FY - 2.8, zy + 2.2), (LX, LY, LZ - 6), (LX, LY, LZ - 4), 28, 28),
+    (SC[6][0], LT(6, 1) - 0.1, (FX - 0.2, FY - 3.1, zy + 1.95), (FX - 0.1, FY - 2.7, zy + 1.85), (LX, LY, LZ - 6), (LX, LY, LZ - 4), 28, 28),
     (LT(6, 1) - 0.1, SC[6][1], (FX - 0.6, FY + 5.8, zy + 1.55), (FX - 0.75, FY + 5.0, zy + 1.5), (FX - 0.87, FY, zy + 1.2), (FX - 0.87, FY, zy + 1.2), 30, 32),
     (SC[7][0], SC[7][1], (BX - 2.1, BY - 2.4, BZ - 1.9), (BX - 1.7, BY - 2.0, BZ - 1.7), (BX, BY, BZ - 0.9), (BX, BY, BZ - 0.9), 38, 42),
     (SC[8][0], T_STOP + 0.7, (FX - 0.2, FY - 3.3, zy + 1.25), (FX - 0.1, FY - 2.6, zy + 1.2), (LX, LY, LZ - 4), (LX, LY, LZ - 3), 28, 33),
-    (T_STOP + 0.7, SC[8][1], (12, -17, zy + 5.5), (10, -20, zy + 4.5), (FX, FY - 1.0, zy + 2.4), (FX, FY - 1.0, zy + 2.0), 30, 30),
+    (T_STOP + 0.7, SC[8][1], (FX + 7.5, FY + 11.0, zy + 6.5), (FX + 6.0, FY + 9.0, zy + 5.2), (FX, FY - 0.5, zy + 1.4), (FX, FY - 0.5, zy + 1.2), 30, 32),
     (SC[9][0], SC[9][1], (FX - 0.4, FY + 4.4, zy + 1.45), (FX + 1.5, FY + 3.1, zy + 1.3), (FX + 0.1, FY, zy + 1.15), (FX + 1.0, FY, zy + 1.05), 32, 38),
-    (SC[10][0], SC[10][1], None, None, None, None, 32, 35),     # close on mom and Finn (computed from heads)
-    (SC[11][0], DUR + 1, None, None, None, None, 38, 44),        # close on the twin
+    (SC[10][0], SC[10][1], None, None, None, None, 29, 32),     # close on mom and Finn (computed from heads)
+    (SC[11][0], DUR + 1, None, None, None, None, 35, 40),        # close on the twin
 ]
 
 
@@ -1126,11 +1126,11 @@ def camera(t):
                     hm, hf = head_of(mom), head_of(finn)
                     mid = (hm * 0.5 + hf * 0.5)
                     p0 = mid + Vector((0.35, 2.7, 0.02)); p1 = mid + Vector((0.3, 2.3, 0.0))
-                    g0 = g1 = mid + Vector((0, 0, -0.02))
+                    g0 = g1 = mid + Vector((0, 0, 0.1))
                 else:
                     ht = head_of(twin)
                     p0 = ht + Vector((-0.25, 1.75, 0.02)); p1 = ht + Vector((-0.18, 1.35, 0.0))
-                    g0 = g1 = ht + Vector((0, 0, 0.07))
+                    g0 = g1 = ht + Vector((0, 0, 0.13))
             pos, tgt, lens = vlerp(p0, p1, u), vlerp(g0, g1, u), lerp(l0, l1, u)
             sh = 0.0
             if T_SINK[0] < t < T_SINK[1] + 0.6:
