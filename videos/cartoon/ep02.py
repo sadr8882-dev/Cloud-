@@ -167,5 +167,19 @@ def sound(mx, S):
     mx.heartbeat(S[11] + 0.4, 3, 70, 0.35)
 
 
+VO = [
+    (0, 0.15, "The camera saw it first."),
+    (2, 0.3, "She had only lived here for three days."),
+    (3, 0.2, "Every night at three a.m., she filmed the living room. Just in case."),
+    (4, 0.2, "Tonight the doorway was empty."),
+    (4, 2.6, "Until she looked through the lens again."),
+    (5, 0.4, "Without the camera, there was nothing there."),
+    (6, 1.6, "Then someone knocked. From the other side of a door she had locked herself."),
+    (7, 0.3, "She told herself it was just the wind."),
+    (8, 0.3, "The wind doesn't turn door handles."),
+    (9, 0.3, "The door opened. The hallway was empty."),
+    (10, 0.2, "Because it wasn't in the hallway anymore."),
+]
+
 if __name__ == '__main__':
-    print('duration', render(SHOTS, sound, 'out.mp4', preview=PREVIEW))
+    print('duration', render(SHOTS, sound, 'out.mp4', preview=PREVIEW, vo=VO))

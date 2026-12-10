@@ -367,9 +367,53 @@ class Mixer:
             w.writeframes((o * 32767).astype('<i2').tobytes())
 
 
+# ---------------------------------------------------------------- voiceover (always on)
+KOKORO_DIR = __import__('os').path.join(__import__('os').path.dirname(__file__), '..', '.kokoro')
+VOICE = 'am_liam'          # the male voice the owner picked
+
+
+def make_vo(lines, speed=0.98):
+    """lines: [(shot_index, offset_s, text)] -> list of (shot_index, offset, text, samples)"""
+    from kokoro_onnx import Kokoro
+    k = Kokoro(f"{KOKORO_DIR}/kokoro-v1.0.onnx", f"{KOKORO_DIR}/voices-v1.0.bin")
+    out = []
+    for si, off, txt in lines:
+        smp, sr = k.create(txt, voice=VOICE, speed=speed, lang='en-us')
+        if sr != SR:
+            idx = np.linspace(0, len(smp) - 1, int(len(smp) * SR / sr))
+            smp = np.interp(idx, np.arange(len(smp)), smp)
+        out.append((si, off, txt, np.asarray(smp, float)))
+    return out
+
+
+def subtitle(ctx, s):
+    """two-line max caption, bottom third, white on a soft dark band."""
+    words, lines_, cur = s.split(), [], ''
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(54)
+    for w_ in words:
+        test = (cur + ' ' + w_).strip()
+        if ctx.text_extents(test)[2] > 900 and cur:
+            lines_.append(cur); cur = w_
+        else:
+            cur = test
+    lines_.append(cur)
+    y0 = 1560
+    h = 74 * len(lines_) + 30
+    rrect(ctx, 60, y0 - 70, W - 120, h, 24); fill(ctx, (0, 0, 0), 0.45)
+    for i, l in enumerate(lines_):
+        text(ctx, l, W / 2, y0 + i * 74, 54, (1, 1, 1))
+
+
 # ---------------------------------------------------------------- render
-def render(shots, sound, out='out.mp4', preview=False):
-    """shots: list of (duration, fn(ctx, t, T)). sound: fn(mixer, starts) adds events."""
+def render(shots, sound, out='out.mp4', preview=False, vo=None):
+    """shots: list of (duration, fn(ctx, t, T)). sound: fn(mixer, starts) adds events.
+    vo: narration [(shot_index, offset, text)]; shots stretch so every line fits; subtitles drawn."""
+    shots = list(shots)
+    vol = make_vo(vo) if vo else []
+    for si, off, txt, smp in vol:                      # make room for each line
+        need = off + len(smp) / SR + 0.45
+        if shots[si][0] < need:
+            shots[si] = (need, shots[si][1])
     starts, acc = [], 0.0
     for d, _ in shots:
         starts.append(acc); acc += d
@@ -391,6 +435,10 @@ def render(shots, sound, out='out.mp4', preview=False):
         ctx.save(); ctx.set_source_rgb(0, 0, 0); ctx.paint()
         fn(ctx, t - starts[si], d)
         ctx.restore()
+        for vi, off, txt, smp in vol:
+            t0 = starts[vi] + off
+            if t0 <= t < t0 + len(smp) / SR + 0.15:
+                subtitle(ctx, txt)
         if proc: proc.stdin.write(surf.get_data())
         if preview and (f % FPS == FPS // 2):
             surf.write_to_png(f'preview_{f // FPS:02d}.png')
@@ -398,6 +446,20 @@ def render(shots, sound, out='out.mp4', preview=False):
         proc.stdin.close(); proc.wait()
     mx = Mixer(dur)
     sound(mx, starts)
+    if vol:                                            # duck effects under the narrator, then add the voice
+        o = mx.out
+        o /= (np.abs(o).max() + 1e-9)
+        duck = np.ones(len(o))
+        voice = np.zeros(len(o))
+        for vi, off, txt, smp in vol:
+            i0 = int((starts[vi] + off) * SR); i1 = min(len(o), i0 + len(smp))
+            voice[i0:i1] += smp[:i1 - i0]
+            a = max(0, i0 - int(0.15 * SR)); b = min(len(o), i1 + int(0.3 * SR))
+            duck[a:b] = 0.35
+        k = int(0.12 * SR)
+        duck = np.convolve(duck, np.ones(k) / k, 'same')
+        voice /= (np.abs(voice).max() + 1e-9)
+        mx.out = o * duck * 0.55 + voice * 0.95
     mx.write('sfx.wav')
     if not preview:
         subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', 'video.mp4', '-i', 'sfx.wav', '-c:v', 'copy',

@@ -1,3 +1,5 @@
+# ⛔ VOICEOVER IN EVERY VIDEO (owner, 2026-12-10: "каждый раз делай озвучку"): English, Kokoro am_liam, subtitles. Applies to cartoons and everything else, sims included (short narrated intro/outro).
+
 # ⛔ RULE #1 (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
 Publish NOTHING (Instagram, YouTube, comment replies) without the owner's explicit approval of that specific item in chat.
 Make the video, send it with the proposed caption/title, ask, wait. Everything below about "posting" means: after approval.

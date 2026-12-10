@@ -1,3 +1,5 @@
+# ⛔ VOICEOVER EVERY TIME (owner: "каждый раз делай озвучку"): English narration, Kokoro am_liam, with subtitles — pass vo=[(shot, offset, text)] to engine.render. A video without voice is NOT allowed.
+
 # Cartoon series — story bible (owner's series, Part 1 by the owner)
 
 Owner (2026-12-10): "сделай каждый день по 2 таких видео и выкладывай в ютуб и инстаграм"
@@ -18,7 +20,6 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
   the lens it is closer.
 - 9:16, 30 fps, 40-50 s. Open on a 2-second hook, small title card ("<story title> · PART 1" / "PART 2").
   Part 1 ends on a cliffhanger + "TO BE CONTINUED... / Part 2 tonight"; Part 2 ends "THE END" +
-  "new story tomorrow". No dialogue, no voice: sound design only.
 
 ## Schedule (owner, 2026-12-10): every day one new story in TWO parts
 "Делай каждый день ролики с таким стилем и выкладывай без моего разрешения ... 2 части каждый раз:
