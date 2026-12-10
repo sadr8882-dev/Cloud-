@@ -1110,7 +1110,7 @@ SHOTS = [
     (LT(6, 1) - 0.1, SC[6][1], (FX - 0.6, FY + 5.8, zy + 1.55), (FX - 0.75, FY + 5.0, zy + 1.5), (FX - 0.87, FY, zy + 1.2), (FX - 0.87, FY, zy + 1.2), 30, 32),
     (SC[7][0], SC[7][1], (BX - 2.1, BY - 2.4, BZ - 1.9), (BX - 1.7, BY - 2.0, BZ - 1.7), (BX, BY, BZ - 0.9), (BX, BY, BZ - 0.9), 38, 42),
     (SC[8][0], T_STOP + 0.7, (FX - 0.2, FY - 3.3, zy + 1.25), (FX - 0.1, FY - 2.6, zy + 1.2), (LX, LY, LZ - 4), (LX, LY, LZ - 3), 28, 33),
-    (T_STOP + 0.7, SC[8][1], (FX + 7.5, FY + 11.0, zy + 6.5), (FX + 6.0, FY + 9.0, zy + 5.2), (FX, FY - 0.5, zy + 1.4), (FX, FY - 0.5, zy + 1.2), 30, 32),
+    (T_STOP + 0.7, SC[8][1], (FX + 7.5, FY + 11.0, zy + 6.5), (FX + 6.0, FY + 9.0, zy + 5.2), (FX, FY - 0.5, zy + 1.4), (FX, FY - 0.5, zy + 1.2), 40, 44),
     (SC[9][0], SC[9][1], (FX - 0.4, FY + 4.4, zy + 1.45), (FX + 1.5, FY + 3.1, zy + 1.3), (FX + 0.1, FY, zy + 1.15), (FX + 1.0, FY, zy + 1.05), 32, 38),
     (SC[10][0], SC[10][1], None, None, None, None, 29, 32),     # close on mom and Finn (computed from heads)
     (SC[11][0], DUR + 1, None, None, None, None, 35, 40),        # close on the twin
