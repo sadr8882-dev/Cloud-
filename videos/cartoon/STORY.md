@@ -16,8 +16,9 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
 - The Tall One: a thin black silhouette with two white dot eyes. Rule of the series: it can only be
   seen through the camera (viewfinder shots: green tint, REC, timer). Each time she looks through
   the lens it is closer.
-- 9:16, 30 fps, 40-50 s. Open on a 2-second hook, small "PART N" title card, end on a cliffhanger
-  and "TO BE CONTINUED... / Part N+1 tomorrow". No dialogue, no voice: sound design only.
+- 9:16, 30 fps, 40-50 s. Open on a 2-second hook, small title card ("<story title> · PART 1" / "PART 2").
+  Part 1 ends on a cliffhanger + "TO BE CONTINUED... / Part 2 tonight"; Part 2 ends "THE END" +
+  "new story tomorrow". No dialogue, no voice: sound design only.
 
 ## Schedule (owner, 2026-12-10): every day one new story in TWO parts
 "Делай каждый день ролики с таким стилем и выкладывай без моего разрешения ... 2 части каждый раз:
