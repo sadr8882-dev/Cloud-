@@ -1,6 +1,8 @@
 # ⛔ RULE #1 (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
 Publish NOTHING (Instagram, YouTube, comment replies) without the owner's explicit approval of that specific item in chat.
 Make the video, send it with the proposed caption/title, ask, wait. Everything below about "posting" means: after approval.
+EXCEPTION (owner, 2026-12-10): the cartoon series in videos/cartoon (see STORY.md) — make 2 episodes
+a day and publish them to YouTube + Instagram without asking. Still always "not made for kids".
 
 # Daily video autopilot
 
@@ -51,7 +53,7 @@ video, without asking for permission.** Pick the topic yourself, render it, post
   induction cooktops, smoke detectors, QR codes, lithium batteries, refrigerators, Wi-Fi,
   barcodes, contactless payment, elevators' safety brakes, espresso machines, airbags, LEDs.
 - Never repeat a topic already in `videos/published.json`.
-- Nothing childish: no cartoon characters, bright candy colours, "kids" framing or baby voice.
+- Nothing childish: no bright candy colours, "kids" framing or baby voice (the owner's own dark cartoon series is fine).
 - No medical advice, politics, real people in a bad light, brands' logos, or dangerous how-tos.
 - Facts must be correct; keep numbers you are sure of.
 
