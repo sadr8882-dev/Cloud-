@@ -225,7 +225,7 @@ def figure(ctx, x, y, s=1.0, alpha=1.0, eyes=1.0, t=0.0, reach=0.0):
 
 
 # ---------------------------------------------------------------- the doll (story 12-11)
-def doll(ctx, x, y, s=1.0, tilt=0.0, smile=0.0, eyes=1.0, sit=False):
+def doll(ctx, x, y, s=1.0, tilt=0.0, smile=0.0, eyes=1.0, sit=False, wink=0.0, look=0.0):
     """old rag doll, feet (or seat) at (x, y). ~240 px tall at s=1. tilt = head angle (rad)."""
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     leg = 40 if sit else 70
@@ -255,8 +255,11 @@ def doll(ctx, x, y, s=1.0, tilt=0.0, smile=0.0, eyes=1.0, sit=False):
     fill(ctx, rgb('#9a3b2f'))
     if eyes > 0:                                         # black button eyes
         for sx in (-1, 1):
-            ellipse(ctx, sx * 14, 2, 8, 8 * eyes); fill(ctx, INK)
-            ellipse(ctx, sx * 14 - 2, 0, 2.5, 2.5 * eyes); fill(ctx, (1, 1, 1), 0.8)
+            e = eyes * (1 - wink if sx == 1 else 1)
+            if e < 0.15:
+                ctx.move_to(sx * 14 - 9, 3); ctx.line_to(sx * 14 + 9, 3); stroke(ctx, INK, 3); continue
+            ellipse(ctx, sx * 14 + 4 * look, 2, 8, 8 * e); fill(ctx, INK)
+            ellipse(ctx, sx * 14 - 2 + 4 * look, 0, 2.5, 2.5 * e); fill(ctx, (1, 1, 1), 0.8)
     ellipse(ctx, -24, 16, 7, 4); fill(ctx, rgb('#d98c8c'), 0.6); ellipse(ctx, 24, 16, 7, 4); fill(ctx, rgb('#d98c8c'), 0.6)
     if smile > 0:                                        # stitched smile that grows
         w_ = 10 + 14 * smile
