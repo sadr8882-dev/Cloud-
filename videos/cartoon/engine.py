@@ -224,6 +224,80 @@ def figure(ctx, x, y, s=1.0, alpha=1.0, eyes=1.0, t=0.0, reach=0.0):
     ctx.restore()
 
 
+# ---------------------------------------------------------------- the doll (story 12-11)
+def doll(ctx, x, y, s=1.0, tilt=0.0, smile=0.0, eyes=1.0, sit=False):
+    """old rag doll, feet (or seat) at (x, y). ~240 px tall at s=1. tilt = head angle (rad)."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    leg = 40 if sit else 70
+    for sx in (-1, 1):                                   # legs
+        if sit:
+            ctx.move_to(sx * 18, -10); ctx.line_to(sx * 26, 0); ctx.line_to(sx * 30 + 30, 4)
+        else:
+            ctx.move_to(sx * 16, -leg); ctx.line_to(sx * 18, 0)
+        stroke(ctx, rgb('#d8c9b4'), 10)
+        ellipse(ctx, sx * (30 + 30 if sit else 20), 2, 12, 7); fill(ctx, rgb('#5a2a2a'))
+    base = -leg if not sit else -12
+    # dress
+    ctx.move_to(-22, base - 90); ctx.line_to(22, base - 90); ctx.line_to(48, base); ctx.line_to(-48, base)
+    ctx.close_path(); fill(ctx, rgb('#5b6f9a'))
+    ctx.rectangle(-48, base - 10, 96, 10); fill(ctx, rgb('#e8e2d6'), 0.8)
+    for sx in (-1, 1):                                   # arms
+        ctx.move_to(sx * 20, base - 80); ctx.line_to(sx * 42, base - 30); stroke(ctx, rgb('#d8c9b4'), 9)
+    # head
+    hy = base - 130
+    ctx.save(); ctx.translate(0, hy + 30); ctx.rotate(tilt); ctx.translate(0, -30)
+    for k in range(7):                                   # red yarn hair
+        a = math.pi * (0.1 + 0.8 * k / 6)
+        ctx.move_to(0, -10); ctx.line_to(-math.cos(a) * 52, -10 - math.sin(a) * 46 + 50)
+        stroke(ctx, rgb('#9a3b2f'), 12)
+    ellipse(ctx, 0, 0, 40, 42); fill(ctx, rgb('#ece3d3'))
+    ctx.move_to(-38, -12); ctx.curve_to(-30, -50, 30, -50, 38, -12); ctx.curve_to(20, -28, -20, -28, -38, -12)
+    fill(ctx, rgb('#9a3b2f'))
+    if eyes > 0:                                         # black button eyes
+        for sx in (-1, 1):
+            ellipse(ctx, sx * 14, 2, 8, 8 * eyes); fill(ctx, INK)
+            ellipse(ctx, sx * 14 - 2, 0, 2.5, 2.5 * eyes); fill(ctx, (1, 1, 1), 0.8)
+    ellipse(ctx, -24, 16, 7, 4); fill(ctx, rgb('#d98c8c'), 0.6); ellipse(ctx, 24, 16, 7, 4); fill(ctx, rgb('#d98c8c'), 0.6)
+    if smile > 0:                                        # stitched smile that grows
+        w_ = 10 + 14 * smile
+        ctx.move_to(-w_, 20); ctx.curve_to(-w_ / 2, 20 + 12 * smile, w_ / 2, 20 + 12 * smile, w_, 20)
+        stroke(ctx, INK, 3)
+        for k in range(5):
+            xx = -w_ + 2 * w_ * k / 4
+            ctx.move_to(xx, 18 + 6 * smile * (1 - abs(k - 2) / 2)); ctx.line_to(xx, 26 + 6 * smile * (1 - abs(k - 2) / 2))
+            stroke(ctx, INK, 2)
+    else:
+        ctx.move_to(-6, 22); ctx.line_to(6, 22); stroke(ctx, INK, 3)
+    ctx.restore()
+    ctx.restore()
+
+
+def open_box(ctx, x, y, w=220, h=170, flaps=1.0):
+    """an opened moving box, bottom-left corner at (x, y+h)."""
+    ctx.rectangle(x, y, w, h); fill(ctx, P['box'])
+    ctx.rectangle(x + 8, y, w - 16, 26); fill(ctx, P['box_dark'])
+    for sx, px in ((-1, x), (1, x + w)):
+        ctx.save(); ctx.translate(px, y); ctx.rotate(sx * (0.15 + 0.9 * flaps))
+        ctx.rectangle(0 if sx > 0 else -w / 2, -14, w / 2, 14); fill(ctx, P['box'])
+        ctx.restore()
+
+
+def playback(ctx, t, clock='03:12 AM', frame=0):
+    """camcorder playback overlay: like the viewfinder but PLAY > instead of REC."""
+    ctx.set_source_rgba(0.1, 0.35, 0.15, 0.28); ctx.paint()
+    for y in range(0, H, 6):
+        ctx.rectangle(0, y, W, 2); ctx.set_source_rgba(0, 0, 0, 0.12); ctx.fill()
+    g = cairo.RadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.62)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0); g.add_color_stop_rgba(1, 0, 0, 0, 0.75)
+    ctx.set_source(g); ctx.paint()
+    m = 70
+    ctx.move_to(m + 24, m + 160); ctx.line_to(m + 58, m + 180); ctx.line_to(m + 24, m + 200); ctx.close_path()
+    fill(ctx, (1, 1, 1))
+    text(ctx, 'PLAY', m + 72, m + 196, 46, (1, 1, 1), align='left')
+    text(ctx, f'FRAME {frame:04d}', W - m - 30, m + 196, 36, (1, 1, 1), align='right')
+    text(ctx, clock, W - m - 30, H - m - 190, 36, (1, 1, 1), align='right')
+
+
 # ---------------------------------------------------------------- lighting & camera
 def darkness(ctx, level, lights=(), tint=(0.02, 0.02, 0.06)):
     """darken the frame; lights = [(x, y, radius, strength)] cut soft holes."""
