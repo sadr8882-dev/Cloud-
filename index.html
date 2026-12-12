@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Светлячок в космосе</title>
+<meta name="claude:search" content="Аркадная браузерная игра: светящийся светлячок летает в космосе, собирает кристаллы и уворачивается от метеоров. Управление мышью или пальцем, рывок разбивает метеоры, есть комбо, бонусы и растущие уровни. Неоновая графика на тёмном звёздном фоне, похоже на аркаду-уклонялку.">
 <style>
   html, body { margin: 0; height: 100%; background: #05030f; overflow: hidden; touch-action: none;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; user-select: none; }
@@ -78,7 +79,7 @@ function noise(dur = 0.3, vol = 0.2) {
 // ---------- состояние ----------
 const rand = (a, b) => a + Math.random() * (b - a);
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-let best = +localStorage.getItem('firefly_best') || 0;
+let best = 0; try { best = +localStorage.getItem('firefly_best') || 0; } catch (_) {}
 bestEl.textContent = best ? `Рекорд: ${best}` : '';
 
 const pointer = { x: W / 2, y: H / 2 };
@@ -159,7 +160,7 @@ function gameOver() {
   running = false;
   burst(player.x, player.y, '#ffe66d', 60, 400); shake = 20; noise(0.6, 0.3); beep(400, 0.8, 'sawtooth', 0.12, -360);
   const record = score > best;
-  if (record) { best = score; localStorage.setItem('firefly_best', best); }
+  if (record) { best = score; try { localStorage.setItem('firefly_best', best); } catch (_) {} }
   const finalScore = score, finalLevel = level;
   setTimeout(() => {
     overlay.querySelector('h1').textContent = record ? 'Новый рекорд!' : 'Игра окончена';
