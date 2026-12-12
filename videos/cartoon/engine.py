@@ -301,6 +301,29 @@ def playback(ctx, t, clock='03:12 AM', frame=0):
     text(ctx, clock, W - m - 30, H - m - 190, 36, (1, 1, 1), align='right')
 
 
+# ---------------------------------------------------------------- the crawler (story 12-12)
+def crawler(ctx, x, y, s=1.0, t=0.0, eyes=1.0, crawl=None, alpha=1.0):
+    """low black creature on all fours with long thin limbs. (x, y) = floor under its belly."""
+    if s <= 0.01 or alpha <= 0: return
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    ph = (crawl or 0.0) * 2 * math.pi
+    col = P['shadow']
+    for i, (sx, fwd) in enumerate([(-1, 1), (1, 1), (-1, -1), (1, -1)]):   # limbs: knee up high
+        sw = math.sin(ph + i * math.pi / 2) * 18 if crawl is not None else 0
+        hx, hy = sx * 70, -60 - 20 * fwd
+        kx, ky = sx * (150 + sw), -170 - 30 * fwd
+        fx, fy = sx * (210 + sw * 1.5), 0
+        ctx.move_to(hx, hy); ctx.line_to(kx, ky); ctx.line_to(fx, fy); stroke(ctx, col, 16, alpha)
+        for k in (-1, 0, 1):                                                  # fingers
+            ctx.move_to(fx, fy); ctx.line_to(fx + sx * 22 + k * 10, fy + 4); stroke(ctx, col, 5, alpha)
+    ellipse(ctx, 0, -95, 110, 55); fill(ctx, col, alpha)                      # body
+    ellipse(ctx, 0, -150, 62, 58); fill(ctx, col, alpha)                      # head, low and forward
+    if eyes > 0:
+        for sx in (-1, 1):
+            ellipse(ctx, sx * 22, -158, 11, 8 * eyes); fill(ctx, (0.95, 0.95, 0.92), alpha)
+    ctx.restore()
+
+
 # ---------------------------------------------------------------- lighting & camera
 def darkness(ctx, level, lights=(), tint=(0.02, 0.02, 0.06)):
     """darken the frame; lights = [(x, y, radius, strength)] cut soft holes."""
@@ -325,7 +348,7 @@ def cone(ctx, x, y, ang, length, spread, a=0.18):
     ctx.set_source(g); ctx.fill()
 
 
-def viewfinder(ctx, t, rec_t=0.0):
+def viewfinder(ctx, t, rec_t=0.0, battery=None):
     """camcorder overlay: night-vision tint, scanlines, REC, timer, corner brackets."""
     ctx.set_source_rgba(0.1, 0.35, 0.15, 0.28); ctx.paint()
     for y in range(0, H, 6):
@@ -343,6 +366,18 @@ def viewfinder(ctx, t, rec_t=0.0):
     sec = int(rec_t + t)
     text(ctx, f'00:{sec // 60:02d}:{sec % 60:02d}', W - m - 30, m + 196, 40, (1, 1, 1), align='right')
     text(ctx, '03:12 AM', W - m - 30, H - m - 190, 36, (1, 1, 1), align='right')
+    if battery is not None:                    # battery icon (blinks red when low)
+        low = battery <= 1
+        on = (not low) or int(t * 3) % 2 == 0
+        bx, by = m + 30, m + 240
+        col = (0.95, 0.2, 0.2) if low else (1, 1, 1)
+        ctx.rectangle(bx, by, 90, 44); stroke(ctx, col, 5)
+        ctx.rectangle(bx + 90, by + 12, 10, 20); fill(ctx, col)
+        if on:
+            ctx.rectangle(bx + 6, by + 6, max(4, 78 * battery / 10), 32); fill(ctx, col)
+        text(ctx, f'{battery}%', bx + 120, by + 38, 40, col, align='left')
+        if low and on:
+            text(ctx, 'LOW BATTERY', W / 2, H / 2 - 420, 54, (0.95, 0.2, 0.2))
 
 
 def text(ctx, s, x, y, size, col, align='center', weight=cairo.FONT_WEIGHT_BOLD, a=1.0):
