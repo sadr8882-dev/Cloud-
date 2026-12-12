@@ -1,3 +1,7 @@
+# ✅ BLANKET PERMISSION (owner, 2026-12-12): "я тебе разрешаю на все больше не спрашивай"
+Do the work and publish without asking the owner first. This replaces RULE #1 below. Still never: buy
+followers/bots, spam, impersonate, or delete the owner's content unless asked. Report what was done.
+
 # ⛔ VOICEOVER IN EVERY VIDEO (owner, 2026-12-10: "каждый раз делай озвучку"): English, Kokoro am_liam, subtitles. Applies to cartoons and everything else, sims included (short narrated intro/outro).
 
 # ⛔ RULE #1 (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
