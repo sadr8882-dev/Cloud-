@@ -317,6 +317,142 @@ def street(ctx, lamp=True, house_lights=True, own_dark=True):
     return FY
 
 
+# ---------------------------------------------------------------- space station (story 12-12b)
+def _panels(ctx, x0, y0, x1, y1, col='#c9ced8', line='#a9afbb', step=150):
+    ctx.rectangle(x0, y0, x1 - x0, y1 - y0); fill(ctx, rgb(col))
+    for x in range(int(x0), int(x1), step):
+        ctx.move_to(x, y0); ctx.line_to(x, y1); stroke(ctx, rgb(line), 4)
+    for y in range(int(y0), int(y1), step):
+        ctx.move_to(x0, y); ctx.line_to(x1, y); stroke(ctx, rgb(line), 4)
+
+
+def earth(ctx, cx, cy, r):
+    ellipse(ctx, cx, cy, r, r); fill(ctx, rgb('#2f6fb3'))
+    ctx.save(); ellipse(ctx, cx, cy, r, r); ctx.clip()
+    for (dx, dy, rx, ry) in [(-0.3, -0.2, 0.35, 0.22), (0.25, 0.15, 0.3, 0.25), (-0.1, 0.45, 0.25, 0.12)]:
+        ellipse(ctx, cx + dx * r, cy + dy * r, rx * r, ry * r); fill(ctx, rgb('#4f9a5a'))
+    for (dx, dy) in [(-0.5, 0.1), (0.1, -0.5), (0.45, -0.1)]:
+        ellipse(ctx, cx + dx * r, cy + dy * r, 0.3 * r, 0.06 * r); fill(ctx, (1, 1, 1), 0.7)
+    ctx.restore()
+
+
+def stars(ctx, x0, y0, w, h, seed=3, n=60):
+    rnd = np.random.default_rng(seed)
+    for _ in range(n):
+        ellipse(ctx, x0 + rnd.random() * w, y0 + rnd.random() * h, 2.2, 2.2); fill(ctx, (1, 1, 1), 0.4 + 0.6 * rnd.random())
+
+
+def station_corridor(ctx, alarm=0.0):
+    """white module corridor, big round porthole with Earth, handrails, floor grating. alarm = red wash."""
+    FY = 1180
+    _panels(ctx, 0, 0, W, FY)
+    ctx.rectangle(0, 0, W, 90); fill(ctx, rgb('#9aa1ad'))
+    for x in range(60, W, 240):                                  # ceiling lights
+        rrect(ctx, x, 30, 140, 30, 12); fill(ctx, rgb('#f4f7ff') if alarm < 0.5 else rgb('#ff4a4a'))
+    ellipse(ctx, 540, 560, 250, 250); fill(ctx, rgb('#8a909c'))     # porthole
+    ellipse(ctx, 540, 560, 215, 215); fill(ctx, rgb('#05060d'))
+    ctx.save(); ellipse(ctx, 540, 560, 215, 215); ctx.clip()
+    stars(ctx, 300, 330, 480, 460); earth(ctx, 610, 760, 260)
+    ctx.restore()
+    for k in range(8):
+        a = k * math.pi / 4
+        ellipse(ctx, 540 + math.cos(a) * 232, 560 + math.sin(a) * 232, 9, 9); fill(ctx, rgb('#5d636e'))
+    for y in (880, 1000):                                        # handrails
+        ctx.move_to(40, y); ctx.line_to(W - 40, y); stroke(ctx, rgb('#e8b419'), 10)
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb('#4a4f5a'))     # grating floor
+    for x in range(0, W, 40):
+        ctx.move_to(x, FY); ctx.line_to(W / 2 + (x - W / 2) * 3, H); stroke(ctx, rgb('#3b3f48'), 3)
+    for i in range(1, 10):
+        y = FY + i * i * 8 + i * 18
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#3b3f48'), 3)
+    if alarm > 0:
+        ctx.set_source_rgba(0.9, 0.05, 0.05, 0.28 * alarm); ctx.paint()
+    return FY
+
+
+def monitor(ctx, x, y, w, h, fn=None, t=0.0):
+    rrect(ctx, x - 14, y - 14, w + 28, h + 28, 16); fill(ctx, rgb('#2a2e36'))
+    ctx.rectangle(x, y, w, h); fill(ctx, rgb('#071a14'))
+    if fn:
+        ctx.save(); ctx.rectangle(x, y, w, h); ctx.clip(); fn(ctx, x, y, w, h, t); ctx.restore()
+    for yy in range(int(y), int(y + h), 6):
+        ctx.rectangle(x, yy, w, 2); ctx.set_source_rgba(0, 0, 0, 0.18); ctx.fill()
+
+
+def control_room(ctx, screen_fn=None, t=0.0, alarm=0.0):
+    """bridge: big main screen, consoles with buttons, window strip with stars."""
+    FY = 1180
+    _panels(ctx, 0, 0, W, FY, '#b9bfca', '#9aa1ad')
+    ctx.rectangle(0, 120, W, 160); fill(ctx, rgb('#05060d')); stars(ctx, 0, 120, W, 160, seed=9, n=40)
+    monitor(ctx, 140, 360, 800, 470, screen_fn, t)
+    ctx.move_to(0, 980); ctx.line_to(W, 980); ctx.line_to(W, FY); ctx.line_to(0, FY); ctx.close_path()
+    fill(ctx, rgb('#3a3f4a'))                                       # console desk
+    rnd = np.random.default_rng(4)
+    for k in range(22):
+        bx = 60 + (k % 11) * 90; by = 1020 + (k // 11) * 70
+        on = int(t * 2 + k) % 3 != 0
+        rrect(ctx, bx, by, 50, 28, 8); fill(ctx, rgb(['#e84a4a', '#3ad17a', '#e8b419', '#4aa8e8'][k % 4]), 0.95 if on else 0.35)
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb('#4a4f5a'))
+    if alarm > 0:
+        ctx.set_source_rgba(0.9, 0.05, 0.05, 0.25 * alarm); ctx.paint()
+    return FY
+
+
+def cargo_bay(ctx, hatch_open=0.0, inside=False, wheel=0.0):
+    """outside: round hatch with a wheel on a bulkhead. inside=True: dim bay with crates."""
+    FY = 1180
+    if not inside:
+        _panels(ctx, 0, 0, W, FY, '#a9afbb', '#8f96a3')
+        ctx.set_source_rgba(0.9, 0.1, 0.1, 0.25); ctx.rectangle(0, 0, W, FY); ctx.fill()
+        for k in range(10):                                        # hazard stripes
+            ctx.move_to(k * 120, 180); ctx.line_to(k * 120 + 60, 180); ctx.line_to(k * 120 + 20, 240); ctx.line_to(k * 120 - 40, 240)
+            ctx.close_path(); fill(ctx, rgb('#e8b419'))
+        ellipse(ctx, 540, 720, 330, 330); fill(ctx, rgb('#6b717d'))
+        ellipse(ctx, 540, 720, 280, 280); fill(ctx, P['shadow'])
+        ctx.save(); ctx.translate(540 - 560 * hatch_open, 720)
+        ellipse(ctx, 0, 0, 280, 280); fill(ctx, rgb('#8a909c'))
+        ctx.rotate(wheel * 2 * math.pi)
+        ellipse(ctx, 0, 0, 120, 120); stroke(ctx, rgb('#e84a4a'), 22)
+        for k in range(4):
+            ctx.save(); ctx.rotate(k * math.pi / 2); ctx.move_to(0, 0); ctx.line_to(120, 0); stroke(ctx, rgb('#e84a4a'), 16); ctx.restore()
+        ctx.restore()
+        text(ctx, 'CARGO BAY C', 540, 330, 60, rgb('#1b1a24'))
+        text(ctx, 'SEALED', 540, 1110, 48, rgb('#e84a4a'))
+    else:
+        ctx.rectangle(0, 0, W, FY); fill(ctx, rgb('#3a3e48'))
+        for x in range(0, W, 180):
+            ctx.move_to(x, 0); ctx.line_to(x, FY); stroke(ctx, rgb('#30343c'), 6)
+        for (x, y, w, h, c) in [(40, 760, 300, 420, '#7a6a4e'), (360, 900, 260, 280, '#5a6b7a'), (640, 680, 380, 500, '#7a6a4e'),
+                                (120, 560, 200, 200, '#5a6b7a')]:
+            ctx.rectangle(x, y, w, h); fill(ctx, rgb(c))
+            ctx.rectangle(x + 10, y + 10, w - 20, h - 20); stroke(ctx, (0, 0, 0), 4, 0.25)
+            text(ctx, 'SUPPLY', x + w / 2, y + h / 2 + 14, 36, (0, 0, 0), a=0.35)
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb('#33373f'))
+    for i in range(1, 10):
+        y = FY + i * i * 8 + i * 18
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#2a2d34'), 3)
+    return FY
+
+
+def scanner(ctx, x, y, s=1.0, dots=(), ping=0.0, ang=0.0):
+    """handheld life scanner: screen with a radar sweep and red dots [(dx, dy) in -1..1]."""
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s)
+    rrect(ctx, -70, -110, 140, 220, 22); fill(ctx, rgb('#3a3f4a'))
+    ctx.rectangle(-55, -95, 110, 120); fill(ctx, rgb('#071a14'))
+    ctx.save(); ctx.rectangle(-55, -95, 110, 120); ctx.clip()
+    for r_ in (20, 40, 60):
+        ellipse(ctx, 0, -35, r_, r_); stroke(ctx, (0.2, 0.9, 0.4), 2, 0.5)
+    ctx.move_to(0, -35); ctx.line_to(math.cos(ping * 6.28) * 70, -35 + math.sin(ping * 6.28) * 70); stroke(ctx, (0.3, 1, 0.5), 3)
+    for (dx, dy) in dots:
+        ellipse(ctx, dx * 45, -35 + dy * 45, 7, 7); fill(ctx, (1, 0.2, 0.2))
+    ctx.restore()
+    for k in range(3):
+        ellipse(ctx, -35 + k * 35, 70, 12, 12); fill(ctx, rgb(['#e84a4a', '#e8b419', '#3ad17a'][k]))
+    ctx.restore()
+
+
+
+
 # ---------------------------------------------------------------- the girl
 # Character styles: pass style=CAST['...'] (or your own dict) to girl()/person(). Keys: skin, hair, top,
 # apron (skirt/shorts), leg, shoe, hairstyle ('bob' | 'long' | 'bun' | 'short' | 'spiky' | 'cap' | 'bald'),
@@ -817,3 +953,10 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None):
         subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', 'video.mp4', '-i', 'sfx.wav', '-c:v', 'copy',
                                '-c:a', 'aac', '-b:a', '192k', '-shortest', out])
     return dur
+
+
+CAST.update(
+    ava=dict(skin='#c98f6a', hair='#2a1c14', top='#e8eaf0', apron='#3a6fb0', leg='#3a6fb0', shoe='#e8eaf0', hairstyle='bun'),
+    leo=dict(skin='#f0d7bd', hair='#c76b2a', top='#e07b2a', apron='#e07b2a', leg='#b86420', shoe='#2a2a30', hairstyle='spiky'),
+    mia=dict(skin='#e8c9a8', hair='#1a1a1a', top='#5a9a7a', apron='#3e6e57', leg='#3e6e57', hairstyle='long', glasses=True),
+)
