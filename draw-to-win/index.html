@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Draw to Win</title>
+<meta name="claude:search" content="Мультяшная стрелялка на тетрадном листе: игрок рисует что угодно, а нейросеть превращает рисунок в оружие из реальной жизни — пистолет, дробовик, лук, гранатомёт, огнемёт и другие. Затем этим оружием нужно отбиваться от волн чернильных клякс с боссами. Похоже на аркадный top-down шутер с рисованием и каракулями.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf8ef;--ink:#1d2340;--blue:#2d5bd7;--red:#e23d3d;--yellow:#ffd23f;--line:#c4d5f2;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{display:block;width:100vw;height:100vh}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(251,248,239,.82)}
+.hidden{display:none!important}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);padding:20px;width:100%;max-width:760px;max-height:100%;overflow:auto;text-align:center}
+h1{font:700 clamp(64px,14vw,120px)/.95 Caveat,cursive;margin:0;color:var(--ink)}
+h1 span{color:var(--red)}
+h2{font:700 clamp(32px,6vw,46px)/1.05 Caveat,cursive;margin:0 0 6px}
+p{margin:6px auto;max-width:600px}
+.muted{color:#5a6080;font-size:15px}
+button{font:800 17px Nunito,system-ui,sans-serif;padding:10px 20px;min-height:46px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+button.primary{background:var(--yellow);font-size:20px;padding:12px 30px}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#pad{display:block;width:100%;aspect-ratio:16/9;border:3px dashed var(--ink);border-radius:12px;touch-action:none;cursor:crosshair;margin-top:10px;
+  background:#fff repeating-linear-gradient(#fff 0 27px,var(--line) 27px 29px)}
+.badge{display:inline-block;margin-top:12px;padding:4px 12px;border:2px solid var(--ink);border-radius:20px;font-weight:700;font-size:14px}
+.badge.on{background:#c9f5d8}.badge.off{background:#ffe9b8}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:14px 0 0;text-align:left;font-size:15px}
+.controls div{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.spinner{width:70px;height:70px;margin:16px auto;border:6px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.preview{max-width:300px;width:70%;border:2px solid var(--ink);border-radius:10px;background:#fff;margin-top:8px}
+.wname{font:700 clamp(40px,8vw,60px)/1 Caveat,cursive;color:var(--red);margin:4px 0}
+.comment{font-style:italic;color:#3c4466}
+.stats{display:grid;gap:6px;margin:14px auto 0;max-width:420px;text-align:left;font-weight:700;font-size:15px}
+.stat{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:10px}
+.bar{height:14px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+.bar i{display:block;height:100%;background:var(--blue)}
+.stars{font-size:26px;color:var(--yellow);-webkit-text-stroke:1.5px var(--ink);letter-spacing:4px}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+#pick button{font-size:15px;padding:8px;min-height:44px;box-shadow:2px 2px 0 var(--ink)}
+#redraw{position:fixed;top:12px;right:12px;font-size:15px;padding:8px 14px}
+.src{font-size:13px;color:#5a6080;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="redraw" class="hidden">Перерисовать (R)</button>
+
+<div id="menu" class="screen">
+  <div class="card">
+    <h1>Draw <span>to</span> Win</h1>
+    <p style="font-size:19px;margin-top:10px">Нарисуй <b>что угодно</b>, и нейросеть превратит рисунок в оружие из реальной жизни. Отбивайся им от чернильных клякс!</p>
+    <div class="controls">
+      <div><b>Компьютер:</b> WASD или стрелки — ходить, мышь — целиться, зажать кнопку мыши — стрелять</div>
+      <div><b>Телефон:</b> левая половина экрана — джойстик, правая — огонь с автоприцелом</div>
+      <div><b>Патроны — это чернила.</b> Кончились — рисуй новое оружие. R — перерисовать в любой момент</div>
+    </div>
+    <span id="aiBadge" class="badge off">Проверяю нейросеть…</span>
+    <p id="bestTxt" class="muted"></p>
+    <div class="row"><button id="startBtn" class="primary">Начать рисовать</button></div>
+  </div>
+</div>
+
+<div id="draw" class="screen hidden">
+  <div class="card">
+    <h2 id="drawTitle">Нарисуй своё оружие</h2>
+    <p class="muted">Рисуй <b>стволом вправо →</b>. Можно что угодно: пистолет, лук, банан, швабру, кота. Нейросеть разберётся.</p>
+    <canvas id="pad" width="800" height="450"></canvas>
+    <div class="row">
+      <button id="undoBtn">Отменить штрих</button>
+      <button id="clearBtn">Очистить</button>
+      <button id="doneBtn" class="primary">Готово!</button>
+    </div>
+    <p id="drawWarn" class="muted" style="color:var(--red)"></p>
+  </div>
+</div>
+
+<div id="think" class="screen hidden">
+  <div class="card">
+    <h2>Нейросеть разглядывает рисунок…</h2>
+    <img id="thinkImg" class="preview" alt="Твой рисунок">
+    <div class="spinner"></div>
+    <p class="muted" id="thinkTxt">Подбираю подходящее оружие</p>
+  </div>
+</div>
+
+<div id="result" class="screen hidden">
+  <div class="card">
+    <p class="muted" id="seenTxt"></p>
+    <div class="wname" id="wName"></div>
+    <img id="resImg" class="preview" alt="Твой рисунок">
+    <div class="stars" id="stars"></div>
+    <p class="comment" id="wComment"></p>
+    <div class="stats" id="stats"></div>
+    <p class="src" id="srcTxt"></p>
+    <div class="row">
+      <button id="otherBtn">Другое оружие</button>
+      <button id="fightBtn" class="primary">В бой!</button>
+    </div>
+    <div id="pick" class="hidden"></div>
+  </div>
+</div>
+
+<div id="over" class="screen hidden">
+  <div class="card">
+    <h2 id="overTitle">Кляксы победили</h2>
+    <p style="font-size:22px" id="overScore"></p>
+    <p class="muted" id="overBest"></p>
+    <div class="row"><button id="againBtn" class="primary">Ещё раз</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const TAU = Math.PI * 2;
+
+// ================= ОРУЖИЕ =================
+// type: bullet | melee | throw | grenade | boomerang | flame | water
+const WEAPONS = {
+  pistol:      { ru: 'Пистолет',            type: 'bullet', rate: 4,   dmg: 24,  speed: 950,  spread: 0.04, count: 1, ammo: 36,  life: 0.9, sfx: 'pop' },
+  revolver:    { ru: 'Револьвер',           type: 'bullet', rate: 2,   dmg: 55,  speed: 1100, spread: 0.02, count: 1, ammo: 24,  life: 0.9, pierce: 1, knock: 140, sfx: 'bang' },
+  shotgun:     { ru: 'Дробовик',            type: 'bullet', rate: 1.3, dmg: 15,  speed: 800,  spread: 0.32, count: 8, ammo: 16,  life: 0.4, knock: 60, sfx: 'boom', pellet: true },
+  rifle:       { ru: 'Автомат',             type: 'bullet', rate: 9,   dmg: 17,  speed: 1100, spread: 0.07, count: 1, ammo: 110, life: 0.9, sfx: 'pop' },
+  smg:         { ru: 'Пистолет-пулемёт',    type: 'bullet', rate: 15,  dmg: 10,  speed: 950,  spread: 0.13, count: 1, ammo: 150, life: 0.7, sfx: 'tick' },
+  sniper:      { ru: 'Снайперская винтовка',type: 'bullet', rate: 0.9, dmg: 160, speed: 2200, spread: 0,    count: 1, ammo: 12,  life: 0.8, pierce: 6, knock: 200, sfx: 'bang', tracer: true },
+  minigun:     { ru: 'Миниган',             type: 'bullet', rate: 24,  dmg: 9,   speed: 1100, spread: 0.16, count: 1, ammo: 360, life: 0.8, sfx: 'tick', spin: true },
+  rocket:      { ru: 'Гранатомёт',          type: 'bullet', rate: 0.8, dmg: 70,  speed: 520,  spread: 0.02, count: 1, ammo: 9,   life: 2,   explode: 120, sfx: 'whoosh', rocket: true },
+  grenade:     { ru: 'Граната',             type: 'grenade',rate: 1.1, dmg: 90,  speed: 520,  ammo: 10,  explode: 135, sfx: 'whoosh' },
+  flamethrower:{ ru: 'Огнемёт',             type: 'flame',  rate: 30,  dmg: 5,   speed: 380,  spread: 0.28, count: 1, ammo: 420, life: 0.45, pierce: 99, sfx: 'fire' },
+  water:       { ru: 'Водяной пистолет',    type: 'water',  rate: 12,  dmg: 7,   speed: 600,  spread: 0.1,  count: 1, ammo: 200, life: 0.6, sfx: 'tick' },
+  bow:         { ru: 'Лук',                 type: 'bullet', rate: 1.7, dmg: 60,  speed: 1000, spread: 0.01, count: 1, ammo: 24,  life: 1,   pierce: 2, sfx: 'twang', arrow: true },
+  crossbow:    { ru: 'Арбалет',             type: 'bullet', rate: 1.2, dmg: 85,  speed: 1300, spread: 0,    count: 1, ammo: 18,  life: 1,   pierce: 3, knock: 120, sfx: 'twang', arrow: true },
+  slingshot:   { ru: 'Рогатка',             type: 'bullet', rate: 2.8, dmg: 28,  speed: 800,  spread: 0.05, count: 1, ammo: 45,  life: 0.8, knock: 90, sfx: 'twang', stone: true },
+  knife:       { ru: 'Метательные ножи',    type: 'throw',  rate: 4,   dmg: 30,  speed: 900,  spread: 0.05, count: 1, ammo: 40,  life: 0.8, pierce: 1, sfx: 'whoosh' },
+  spear:       { ru: 'Копьё',               type: 'throw',  rate: 1.3, dmg: 70,  speed: 850,  spread: 0,    count: 1, ammo: 16,  life: 1.1, pierce: 5, knock: 130, sfx: 'whoosh' },
+  boomerang:   { ru: 'Бумеранг',            type: 'boomerang', rate: 1.6, dmg: 35, speed: 700, ammo: 30, pierce: 99, sfx: 'whoosh' },
+  sword:       { ru: 'Меч',                 type: 'melee',  rate: 2.8, dmg: 55,  range: 95,  arc: 2.0, ammo: 70, knock: 160, sfx: 'slash' },
+  axe:         { ru: 'Топор',               type: 'melee',  rate: 1.6, dmg: 95,  range: 90,  arc: 1.7, ammo: 50, knock: 220, sfx: 'slash' },
+  hammer:      { ru: 'Кувалда',             type: 'melee',  rate: 1.1, dmg: 130, range: 100, arc: 1.5, ammo: 40, knock: 380, sfx: 'boom' },
+  stick:       { ru: 'Палка',               type: 'melee',  rate: 3,   dmg: 18,  range: 80,  arc: 1.8, ammo: 90, knock: 100, sfx: 'slash' },
+};
+const IDS = Object.keys(WEAPONS);
+
+// ================= ЗВУК =================
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } }
+function tone(f, d = 0.1, type = 'sine', v = 0.12, slide = 0) {
+  if (!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+function noise(d = 0.2, v = 0.2, freq = 2000) {
+  if (!ac) return;
+  const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0);
+  for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = v;
+  s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+let lastSfx = 0;
+function sfx(k) {
+  const now = performance.now();
+  if ((k === 'tick' || k === 'fire') && now - lastSfx < 55) return;
+  lastSfx = now;
+  ({
+    pop: () => noise(0.08, 0.25, 3000),
+    tick: () => noise(0.05, 0.18, 4000),
+    bang: () => { noise(0.25, 0.4, 1500); tone(120, 0.2, 'square', 0.08, -60); },
+    boom: () => { noise(0.35, 0.45, 900); tone(80, 0.3, 'sine', 0.2, -40); },
+    whoosh: () => noise(0.18, 0.15, 700),
+    twang: () => tone(220, 0.15, 'triangle', 0.15, -120),
+    slash: () => noise(0.12, 0.2, 2500),
+    fire: () => noise(0.1, 0.08, 600),
+  }[k] || (() => {}))();
+}
+
+// ================= НЕЙРОСЕТЬ =================
+let sampleFn = null, aiImages = false, aiOff = false;
+const badge = $('aiBadge');
+function setBadge() {
+  const on = sampleFn && aiImages && !aiOff;
+  badge.className = 'badge ' + (on ? 'on' : 'off');
+  badge.textContent = on ? 'Нейросеть подключена' : 'Офлайн-режим: распознавание по форме рисунка';
+}
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('sample').then(async s => {
+    if (!s) { setBadge(); return; }
+    sampleFn = s;
+    try { aiImages = !!(await s.limits()).images; } catch (_) { aiImages = false; }
+    setBadge();
+  }).catch(setBadge);
+  setTimeout(() => { if (!sampleFn) setBadge(); }, 4000);
+} else setBadge();
+
+async function aiClassify(blob) {
+  const list = IDS.map(id => `${id} (${WEAPONS[id].ru})`).join(', ');
+  const prompt = `Ты — нейросеть в мультяшной игре-стрелялке "Draw to Win". Игрок нарисовал картинку (она во вложении), её нужно превратить в оружие из реальной жизни.
+Выбери ровно ОДИН id из списка, который лучше всего подходит рисунку по форме или по смыслу: ${list}.
+Если нарисовано не оружие (животное, еда, предмет, человечек), всё равно выбери самое подходящее по форме и придумай забавную связь. stick выбирай только если рисунок почти пустой или совсем непонятный.
+Оцени аккуратность рисунка: quality 1 — каракуля, 2 — нормально, 3 — отлично.
+Ответь только JSON без пояснений:
+{"id":"одно из id","name":"название оружия на русском до 26 символов, можно смешное и конкретное, например «Дробовик-банан»","seen":"что нарисовано, 1-4 слова","quality":2,"comment":"одна смешная фраза на русском до 90 символов"}`;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const v = await sampleFn.json(prompt, { images: [blob], modelTier: 'quick', signal: ctl.signal });
+    if (!v || !WEAPONS[v.id]) throw new Error('bad answer');
+    return {
+      id: v.id,
+      name: String(v.name || WEAPONS[v.id].ru).slice(0, 30),
+      seen: String(v.seen || '').slice(0, 40),
+      quality: clamp(Math.round(+v.quality || 2), 1, 3),
+      comment: String(v.comment || '').slice(0, 120),
+      src: 'ai',
+    };
+  } finally { clearTimeout(timer); }
+}
+
+// ================= РИСОВАЛКА =================
+const pad = $('pad'), pctx = pad.getContext('2d');
+let strokes = [], cur = null;
+function padPos(e) {
+  const r = pad.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * pad.width, y: (e.clientY - r.top) / r.height * pad.height };
+}
+function strokePath(c, pts) {
+  c.beginPath();
+  c.moveTo(pts[0].x, pts[0].y);
+  if (pts.length === 1) c.lineTo(pts[0].x + 0.1, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+    c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+  }
+  if (pts.length > 1) c.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+  c.stroke();
+}
+function redrawPad() {
+  pctx.clearRect(0, 0, pad.width, pad.height);
+  pctx.strokeStyle = '#1d2340'; pctx.lineWidth = 7; pctx.lineCap = pctx.lineJoin = 'round';
+  for (const s of strokes) strokePath(pctx, s);
+}
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault(); pad.setPointerCapture(e.pointerId);
+  cur = [padPos(e)]; strokes.push(cur); redrawPad(); $('drawWarn').textContent = '';
+});
+pad.addEventListener('pointermove', e => {
+  if (!cur) return;
+  const p = padPos(e), l = cur[cur.length - 1];
+  if (Math.hypot(p.x - l.x, p.y - l.y) > 2.5) { cur.push(p); redrawPad(); }
+});
+const endStroke = () => { cur = null; };
+pad.addEventListener('pointerup', endStroke);
+pad.addEventListener('pointercancel', endStroke);
+$('undoBtn').onclick = () => { strokes.pop(); redrawPad(); };
+$('clearBtn').onclick = () => { strokes = []; redrawPad(); };
+
+function bbox() {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0;
+  for (const s of strokes) for (let i = 0; i < s.length; i++) {
+    const p = s[i];
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+    if (i) len += Math.hypot(p.x - s[i - 1].x, p.y - s[i - 1].y);
+  }
+  return { x0, y0, x1, y1, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0), len };
+}
+function renderStrokes(maxSide, bg, lw) {
+  const b = bbox(), m = 12;
+  const s = maxSide / (Math.max(b.w, b.h) + m * 2);
+  const c = document.createElement('canvas');
+  c.width = Math.ceil((b.w + m * 2) * s); c.height = Math.ceil((b.h + m * 2) * s);
+  const x = c.getContext('2d');
+  if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
+  x.scale(s, s); x.translate(m - b.x0, m - b.y0);
+  x.strokeStyle = '#1d2340'; x.lineWidth = lw / s; x.lineCap = x.lineJoin = 'round';
+  for (const st of strokes) strokePath(x, st);
+  return c;
+}
+function features() {
+  const b = bbox();
+  const pts = strokes.flat();
+  const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const ds = pts.map(p => Math.hypot(p.x - cx, p.y - cy));
+  const m = ds.reduce((a, d) => a + d, 0) / ds.length;
+  const sd = Math.sqrt(ds.reduce((a, d) => a + (d - m) ** 2, 0) / ds.length);
+  const first = strokes[0], closed = first.length > 5 && Math.hypot(first[0].x - first.at(-1).x, first[0].y - first.at(-1).y) < Math.max(b.w, b.h) * 0.25;
+  return {
+    aspect: b.w / b.h, strokes: strokes.length, ink: b.len / Math.max(b.w, b.h),
+    circ: closed ? 1 - sd / (m || 1) : 0, size: Math.hypot(b.w, b.h) / Math.hypot(pad.width, pad.height), len: b.len,
+  };
+}
+function heuristic(f) {
+  if (f.len < 40) return 'stick';
+  if (f.circ > 0.72 && f.aspect > 0.65 && f.aspect < 1.5) return 'grenade';
+  if (f.aspect < 0.42) return f.ink > 4 ? 'axe' : 'sword';
+  if (f.aspect < 0.75) return f.strokes <= 2 ? 'bow' : 'hammer';
+  if (f.aspect > 5) return f.strokes >= 3 ? 'sniper' : 'spear';
+  if (f.aspect > 3) return f.ink > 7 ? 'minigun' : f.strokes >= 4 ? 'rifle' : 'crossbow';
+  if (f.aspect > 2) return f.ink > 6 ? 'shotgun' : f.strokes >= 3 ? 'smg' : 'knife';
+  if (f.size < 0.3) return f.strokes <= 2 ? 'slingshot' : 'pistol';
+  return f.ink > 5 ? 'revolver' : 'pistol';
+}
+
+let sprite = null, weapon = null, drawMode = 'first';
+$('doneBtn').onclick = async () => {
+  audio();
+  const b = strokes.length ? bbox() : null;
+  if (!b || b.len < 30) { $('drawWarn').textContent = 'Нарисуй хоть что-нибудь!'; return; }
+  sprite = renderStrokes(160, null, 9);
+  const big = renderStrokes(512, '#ffffff', 7);
+  const url = big.toDataURL('image/png');
+  $('thinkImg').src = url; $('resImg').src = url;
+  let res = null;
+  if (sampleFn && aiImages && !aiOff) {
+    show('think');
+    $('thinkTxt').textContent = 'Подбираю подходящее оружие';
+    try {
+      const blob = await new Promise(r => big.toBlob(r, 'image/png'));
+      res = await aiClassify(blob);
+    } catch (err) {
+      if (err && err.code === 'not_granted') { aiOff = true; setBadge(); }
+      res = null;
+    }
+  }
+  if (!res) {
+    const id = heuristic(features());
+    res = { id, name: WEAPONS[id].ru, seen: '', quality: 2, comment: '', src: sampleFn && aiImages && !aiOff ? 'fail' : 'offline' };
+  }
+  showResult(res);
+};
+
+function weaponFrom(res) {
+  const base = WEAPONS[res.id];
+  const k = 0.8 + 0.15 * res.quality; // качество рисунка = сила оружия
+  return { ...base, id: res.id, name: res.name, dmg: base.dmg * k, maxAmmo: Math.round(base.ammo * k), q: res.quality };
+}
+function showResult(res) {
+  weapon = weaponFrom(res);
+  $('wName').textContent = res.name;
+  $('seenTxt').textContent = res.seen ? `Нейросеть видит: ${res.seen}` : '';
+  $('wComment').textContent = res.comment;
+  $('stars').textContent = '★'.repeat(res.quality) + '☆'.repeat(3 - res.quality);
+  $('srcTxt').textContent = {
+    ai: `Тип: ${WEAPONS[res.id].ru}. Звёзды за аккуратность рисунка усиливают оружие.`,
+    offline: 'Офлайн-режим: оружие подобрано по форме рисунка. Не то? Выбери другое.',
+    fail: 'Нейросеть не ответила, оружие подобрано по форме рисунка.',
+    pick: 'Оружие выбрано вручную.',
+  }[res.src];
+  const w = weapon, dps = w.type === 'melee' ? w.dmg * w.rate : w.dmg * (w.count || 1) * w.rate;
+  const range = w.type === 'melee' ? w.range : w.type === 'grenade' ? 380 : w.type === 'boomerang' ? 330 : w.speed * w.life;
+  const rows = [
+    ['Урон в секунду', Math.min(1, dps / 260)],
+    ['Скорострельность', Math.min(1, w.rate / 24)],
+    ['Дальность', Math.min(1, range / 1200)],
+    ['Чернила', Math.min(1, w.maxAmmo / 300)],
+  ];
+  $('stats').innerHTML = rows.map(([n, v]) => `<div class="stat"><span>${n}</span><div class="bar"><i style="width:${Math.max(6, v * 100)}%"></i></div></div>`).join('');
+  $('pick').classList.add('hidden');
+  show('result');
+}
+$('pick').innerHTML = IDS.map(id => `<button data-id="${id}">${WEAPONS[id].ru}</button>`).join('');
+$('pick').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if (id) showResult({ id, name: WEAPONS[id].ru, seen: '', quality: weapon ? weapon.q : 2, comment: '', src: 'pick' });
+});
+$('otherBtn').onclick = () => $('pick').classList.toggle('hidden');
+$('fightBtn').onclick = () => {
+  G.weapon = weapon; G.ammo = weapon.maxAmmo; G.cool = 0.25; G.spin = 0;
+  if (drawMode === 'first') newGame();
+  show(null); G.state = 'play';
+};
+
+// ================= ЭКРАНЫ =================
+const screens = ['menu', 'draw', 'think', 'result', 'over'];
+function show(name) {
+  for (const s of screens) $(s).classList.toggle('hidden', s !== name);
+  $('redraw').classList.toggle('hidden', name !== null);
+  cv.style.cursor = name === null ? 'none' : 'default';
+}
+function openDraw(mode) {
+  drawMode = mode;
+  G.state = 'paused';
+  strokes = []; redrawPad();
+  $('drawTitle').textContent = mode === 'first' ? 'Нарисуй своё оружие' : mode === 'empty' ? 'Чернила кончились! Рисуй новое' : 'Нарисуй новое оружие';
+  $('drawWarn').textContent = '';
+  mouse.down = false;
+  show('draw');
+}
+let best = 0; try { best = +localStorage.getItem('dtw_best') || 0; } catch (_) {}
+const bestTxt = () => { $('bestTxt').textContent = best ? `Рекорд: ${best}` : ''; };
+bestTxt();
+$('startBtn').onclick = () => { audio(); openDraw('first'); };
+$('againBtn').onclick = () => { audio(); openDraw('first'); };
+$('redraw').onclick = () => { if (G.state === 'play') openDraw('manual'); };
+
+// ================= ИГРА =================
+const cv = $('game'), ctx = cv.getContext('2d');
+let W, H, DPR, paper, decal, dctx;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  paper = document.createElement('canvas'); paper.width = W * DPR; paper.height = H * DPR;
+  const p = paper.getContext('2d'); p.scale(DPR, DPR);
+  p.fillStyle = '#fbf8ef'; p.fillRect(0, 0, W, H);
+  p.strokeStyle = '#c4d5f2'; p.lineWidth = 1.5;
+  for (let y = 36; y < H; y += 32) { p.beginPath(); p.moveTo(0, y); p.lineTo(W, y); p.stroke(); }
+  p.strokeStyle = 'rgba(226,61,61,.55)'; p.lineWidth = 2;
+  p.beginPath(); p.moveTo(64, 0); p.lineTo(64, H); p.stroke();
+  const old = decal;
+  decal = document.createElement('canvas'); decal.width = W * DPR; decal.height = H * DPR;
+  dctx = decal.getContext('2d'); dctx.scale(DPR, DPR);
+  if (old) dctx.drawImage(old, 0, 0, W, H);
+}
+addEventListener('resize', resize); resize();
+
+const ETYPES = {
+  blob:     { r: 18, hp: 40,   speed: 72,  pts: 10,  color: '#1d2340' },
+  runner:   { r: 12, hp: 22,   speed: 155, pts: 15,  color: '#2d5bd7' },
+  tank:     { r: 30, hp: 230,  speed: 42,  pts: 40,  color: '#5b2a86' },
+  splitter: { r: 22, hp: 70,   speed: 66,  pts: 25,  color: '#0f8a6b', split: true },
+  spitter:  { r: 17, hp: 55,   speed: 58,  pts: 30,  color: '#c72f2f', shoot: true },
+  boss:     { r: 62, hp: 1600, speed: 46,  pts: 500, color: '#14172b', boss: true },
+};
+
+const G = { state: 'menu', enemies: [], bullets: [], ebullets: [], parts: [], texts: [], pickups: [], wave: 0, score: 0, toSpawn: 0, spawnT: 0,
+  shake: 0, weapon: null, ammo: 0, cool: 0, spin: 0, swing: null, time: 0, banner: null, clearT: 0 };
+let P;
+
+function newGame() {
+  P = { x: W / 2, y: H / 2, r: 17, hp: 5, max: 5, inv: 0, ang: 0, vx: 0, vy: 0, wob: wobble(10) };
+  Object.assign(G, { enemies: [], bullets: [], ebullets: [], parts: [], texts: [], pickups: [], wave: 0, score: 0, toSpawn: 0, spawnT: 0, shake: 0, swing: null, clearT: 0 });
+  dctx.clearRect(0, 0, W, H);
+  nextWave();
+}
+function wobble(n) { return Array.from({ length: n }, () => rand(0.86, 1.14)); }
+function nextWave() {
+  G.wave++;
+  const boss = G.wave % 5 === 0;
+  G.toSpawn = boss ? 6 + G.wave : 6 + G.wave * 3;
+  G.spawnT = 1.2;
+  G.banner = { text: boss ? `Волна ${G.wave}: БОСС!` : `Волна ${G.wave}`, t: 2.2 };
+  if (boss) G.pendingBoss = true;
+  tone(523, 0.12, 'triangle', 0.1); setTimeout(() => tone(784, 0.18, 'triangle', 0.1), 120);
+}
+function pickType() {
+  const w = G.wave, pool = [['blob', 5]];
+  if (w >= 2) pool.push(['runner', 3]);
+  if (w >= 3) pool.push(['tank', 1.2]);
+  if (w >= 4) pool.push(['splitter', 2]);
+  if (w >= 6) pool.push(['spitter', 1.8]);
+  let t = Math.random() * pool.reduce((a, p) => a + p[1], 0);
+  for (const [k, v] of pool) { if ((t -= v) <= 0) return k; }
+  return 'blob';
+}
+function spawnEnemy(type, x, y) {
+  const T = ETYPES[type];
+  if (x === undefined) {
+    const s = Math.floor(Math.random() * 4);
+    x = s === 0 ? rand(0, W) : s === 1 ? W + 40 : s === 2 ? rand(0, W) : -40;
+    y = s === 0 ? -40 : s === 1 ? rand(0, H) : s === 2 ? H + 40 : rand(0, H);
+  }
+  const hp = T.hp * (1 + 0.13 * (G.wave - 1));
+  G.enemies.push({ type, ...T, x, y, vx: 0, vy: 0, hp, max: hp, flash: 0, slow: 0, wob: wobble(12), ph: Math.random() * TAU, shootT: rand(1.5, 3), sumT: 4 });
+}
+
+// ---------- ввод ----------
+const keys = {}, mouse = { x: 0, y: 0, down: false };
+let mobile = false, joy = null, fireId = null;
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyR' && G.state === 'play') openDraw('manual');
+  if (e.code === 'Space' && G.state === 'play') e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; });
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') {
+    mobile = true;
+    if (e.clientX < W / 2 && !joy) joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
+    else fireId = e.pointerId;
+  } else { mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; }
+});
+cv.addEventListener('pointermove', e => {
+  if (joy && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; }
+  if (e.pointerType !== 'touch') { mouse.x = e.clientX; mouse.y = e.clientY; }
+});
+const up = e => {
+  if (joy && e.pointerId === joy.id) joy = null;
+  if (e.pointerId === fireId) fireId = null;
+  if (e.pointerType !== 'touch') mouse.down = false;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+function nearestEnemy(maxD = 1e9) {
+  let best = null, bd = maxD * maxD;
+  for (const e of G.enemies) { const d = (e.x - P.x) ** 2 + (e.y - P.y) ** 2; if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+
+// ---------- эффекты ----------
+function splat(x, y, r, color, alpha = 0.5) {
+  dctx.save(); dctx.globalAlpha = alpha; dctx.fillStyle = color;
+  dctx.beginPath();
+  const n = 12;
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * TAU, rr = r * rand(0.6, 1.25);
+    i ? dctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : dctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  dctx.fill();
+  for (let i = 0; i < 7; i++) {
+    const a = Math.random() * TAU, d = r * rand(1.1, 2.3);
+    dctx.beginPath(); dctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * rand(0.08, 0.22), 0, TAU); dctx.fill();
+  }
+  dctx.restore();
+}
+function burst(x, y, color, n = 10, sp = 200, size = 3) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, s = rand(0.2, 1) * sp;
+    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.3, 0.7), max: 0.7, c: color, r: rand(size * 0.5, size * 1.4) });
+  }
+}
+function txt(x, y, s, c = '#1d2340', size = 18) { G.texts.push({ x, y, s, c, size, life: 0.9 }); }
+
+// ---------- бой ----------
+function damage(e, d, ang, knock = 40) {
+  e.hp -= d; e.flash = 0.08;
+  const kb = e.boss ? knock * 0.15 : e.type === 'tank' ? knock * 0.4 : knock;
+  e.vx += Math.cos(ang) * kb; e.vy += Math.sin(ang) * kb;
+  txt(e.x + rand(-8, 8), e.y - e.r, Math.round(d), '#c72f2f', d > 80 ? 24 : 17);
+  burst(e.x, e.y, e.color, 4, 140);
+  if (e.hp <= 0) kill(e);
+}
+function kill(e) {
+  const i = G.enemies.indexOf(e); if (i < 0) return;
+  G.enemies.splice(i, 1);
+  G.score += e.pts;
+  splat(e.x, e.y, e.r * 1.1, e.color, 0.45);
+  burst(e.x, e.y, e.color, e.boss ? 60 : 16, e.boss ? 420 : 240, 4);
+  noise(e.boss ? 0.6 : 0.15, e.boss ? 0.4 : 0.15, 800);
+  if (e.split && e.r > 14) for (let k = 0; k < 2; k++) {
+    spawnEnemy('splitter', e.x + rand(-10, 10), e.y + rand(-10, 10));
+    const c = G.enemies.at(-1); c.r = 13; c.hp = c.max = c.max * 0.35; c.speed = 110; c.pts = 8;
+  }
+  if (e.boss) { G.shake = 25; txt(e.x, e.y - 40, 'БОСС ПОВЕРЖЕН!', '#e23d3d', 36); G.pickups.push({ k: 'heart', x: e.x - 30, y: e.y, life: 14 }, { k: 'ink', x: e.x + 30, y: e.y, life: 14 }); }
+  else if (Math.random() < 0.035) G.pickups.push({ k: 'heart', x: e.x, y: e.y, life: 10 });
+  else if (Math.random() < 0.08) G.pickups.push({ k: 'ink', x: e.x, y: e.y, life: 10 });
+}
+function explode(x, y, r, dmg) {
+  splat(x, y, r * 0.45, '#3a2a1a', 0.35);
+  burst(x, y, '#ff9f1c', 30, r * 3, 5); burst(x, y, '#555', 14, r * 2, 6);
+  G.parts.push({ x, y, vx: 0, vy: 0, life: 0.25, max: 0.25, c: 'ring', r });
+  G.shake = Math.max(G.shake, 12);
+  sfx('boom');
+  for (const e of [...G.enemies]) {
+    const d = Math.hypot(e.x - x, e.y - y);
+    if (d < r + e.r) damage(e, dmg * (1 - 0.5 * d / (r + e.r)), Math.atan2(e.y - y, e.x - x), 220);
+  }
+}
+function hurt() {
+  if (P.inv > 0) return;
+  P.hp--; P.inv = 1.3; G.shake = 14;
+  tone(180, 0.3, 'square', 0.12, -100);
+  splat(P.x, P.y, 14, '#c72f2f', 0.3);
+  if (P.hp <= 0) gameOver();
+}
+function gameOver() {
+  G.state = 'over';
+  burst(P.x, P.y, '#1d2340', 50, 380, 5);
+  const rec = G.score > best;
+  if (rec) { best = G.score; try { localStorage.setItem('dtw_best', best); } catch (_) {} }
+  const s = G.score, w = G.wave;
+  setTimeout(() => {
+    $('overTitle').textContent = rec ? 'Новый рекорд!' : 'Кляксы победили';
+    $('overScore').textContent = `Счёт: ${s} · Волна: ${w}`;
+    $('overBest').textContent = `Рекорд: ${best}`;
+    bestTxt();
+    show('over');
+  }, 1000);
+}
+
+function aimAngle() {
+  if (mobile) {
+    const t = nearestEnemy(G.weapon.type === 'melee' ? 260 : 900);
+    if (t) return Math.atan2(t.y - P.y, t.x - P.x);
+    return P.ang;
+  }
+  return Math.atan2(mouse.y - P.y, mouse.x - P.x);
+}
+function fire() {
+  const w = G.weapon, a = P.ang;
+  const mx = P.x + Math.cos(a) * 34, my = P.y + Math.sin(a) * 34;
+  sfx(w.sfx);
+  if (w.type === 'melee') {
+    G.swing = { t: 0.2, max: 0.2, a, arc: w.arc, range: w.range };
+    for (const e of [...G.enemies]) {
+      const d = Math.hypot(e.x - P.x, e.y - P.y);
+      let da = Math.atan2(e.y - P.y, e.x - P.x) - a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (d < w.range + e.r && Math.abs(da) < w.arc / 2 + 0.2) damage(e, w.dmg, Math.atan2(e.y - P.y, e.x - P.x), w.knock);
+    }
+    if (w.id === 'hammer') G.shake = Math.max(G.shake, 6);
+    return;
+  }
+  if (w.type === 'grenade') {
+    let tx, ty;
+    if (mobile) { const t = nearestEnemy(); tx = t ? t.x : P.x + Math.cos(a) * 300; ty = t ? t.y : P.y + Math.sin(a) * 300; }
+    else { tx = mouse.x; ty = mouse.y; }
+    const d = Math.hypot(tx - P.x, ty - P.y), k = Math.min(1, 380 / (d || 1));
+    tx = P.x + (tx - P.x) * k; ty = P.y + (ty - P.y) * k;
+    G.bullets.push({ kind: 'grenade', sx: P.x, sy: P.y, tx, ty, t: 0, dur: Math.max(0.35, Math.hypot(tx - P.x, ty - P.y) / w.speed), x: P.x, y: P.y, h: 0, rot: 0 });
+    return;
+  }
+  if (w.type === 'boomerang') {
+    G.bullets.push({ kind: 'boom', x: mx, y: my, vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed, t: 0, rot: 0, hit: new Map(), dmg: w.dmg });
+    return;
+  }
+  for (let i = 0; i < (w.count || 1); i++) {
+    const aa = a + rand(-w.spread, w.spread), sp = w.speed * (w.pellet ? rand(0.85, 1.1) : 1);
+    G.bullets.push({ kind: w.type, w, x: mx, y: my, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, life: w.life * (w.type === 'flame' ? rand(0.7, 1.1) : 1), max: w.life,
+      dmg: w.dmg, pierce: w.pierce || 0, hit: new Set(), r: w.type === 'flame' ? 6 : w.rocket ? 7 : 4, rot: aa });
+  }
+  if (w.tracer) G.parts.push({ x: mx, y: my, x2: mx + Math.cos(a) * 2000, y2: my + Math.sin(a) * 2000, life: 0.12, max: 0.12, c: 'tracer' });
+  if (w.type === 'bullet' && !w.arrow && !w.stone) burst(mx, my, '#ffb703', 3, 120, 2.5);
+  const recoil = { shotgun: 120, sniper: 160, rocket: 140, revolver: 60 }[w.id];
+  if (recoil) { P.vx -= Math.cos(a) * recoil; P.vy -= Math.sin(a) * recoil; G.shake = Math.max(G.shake, 5); }
+}
+
+function update(dt) {
+  G.time += dt;
+  if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 45);
+  for (let i = G.parts.length - 1; i >= 0; i--) {
+    const p = G.parts[i]; p.life -= dt;
+    if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; }
+    if (p.life <= 0) G.parts.splice(i, 1);
+  }
+  for (let i = G.texts.length - 1; i >= 0; i--) { const t = G.texts[i]; t.life -= dt; t.y -= 35 * dt; if (t.life <= 0) G.texts.splice(i, 1); }
+  if (G.state === 'menu') { menuDemo(dt); return; }
+  if (G.state !== 'play') return;
+
+  // игрок
+  let mx = 0, my = 0;
+  if (keys.KeyW || keys.ArrowUp) my--; if (keys.KeyS || keys.ArrowDown) my++;
+  if (keys.KeyA || keys.ArrowLeft) mx--; if (keys.KeyD || keys.ArrowRight) mx++;
+  if (joy) { const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); if (d > 8) { mx = dx / Math.max(d, 50); my = dy / Math.max(d, 50); } }
+  const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
+  const speed = G.weapon.id === 'minigun' && G.spin > 0.3 ? 150 : 240;
+  P.x += (mx * speed + P.vx) * dt; P.y += (my * speed + P.vy) * dt;
+  P.vx *= 0.85; P.vy *= 0.85;
+  P.x = clamp(P.x, P.r, W - P.r); P.y = clamp(P.y, P.r, H - P.r);
+  P.inv = Math.max(0, P.inv - dt);
+  if (mobile && ml > 0.1 && !nearestEnemy(900)) P.ang = Math.atan2(my, mx);
+  P.ang = aimAngle();
+
+  // стрельба
+  const w = G.weapon;
+  G.cool -= dt;
+  const want = mouse.down || fireId !== null || keys.Space;
+  if (w.spin) G.spin = want ? Math.min(1, G.spin + dt * 1.3) : Math.max(0, G.spin - dt * 2);
+  if (want && G.cool <= 0 && G.ammo > 0) {
+    const rate = w.spin ? w.rate * (0.12 + 0.88 * G.spin) : w.rate;
+    G.cool = 1 / rate; fire(); G.ammo--;
+    if (G.ammo <= 0) { G.banner = { text: 'Чернила кончились!', t: 1.2 }; setTimeout(() => { if (G.state === 'play') openDraw('empty'); }, 700); }
+  }
+  if (G.swing) { G.swing.t -= dt; if (G.swing.t <= 0) G.swing = null; }
+
+  // спавн
+  if (G.toSpawn > 0) {
+    G.spawnT -= dt;
+    if (G.spawnT <= 0) {
+      if (G.pendingBoss) { spawnEnemy('boss'); G.pendingBoss = false; }
+      else spawnEnemy(pickType());
+      G.toSpawn--; G.spawnT = Math.max(0.25, 1.15 - G.wave * 0.07) * rand(0.6, 1.3);
+    }
+  } else if (G.enemies.length === 0) {
+    if (G.clearT === 0) { G.clearT = 2; G.score += G.wave * 25; G.banner = { text: 'Волна пройдена!', t: 1.8 }; G.ammo = Math.min(w.maxAmmo, G.ammo + Math.ceil(w.maxAmmo * 0.25)); tone(660, 0.1, 'triangle', 0.1); }
+    G.clearT -= dt;
+    if (G.clearT <= 0) { G.clearT = 0; nextWave(); }
+  }
+
+  // враги
+  for (const e of [...G.enemies]) {
+    e.ph += dt * 4; e.flash = Math.max(0, e.flash - dt); e.slow = Math.max(0, e.slow - dt);
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
+    let sp = e.speed * (e.slow > 0 ? 0.45 : 1), dir = 1;
+    if (e.shoot && d < 240) dir = d < 190 ? -0.6 : 0;
+    e.x += (dx / d * sp * dir + e.vx) * dt; e.y += (dy / d * sp * dir + e.vy) * dt;
+    e.vx *= 0.88; e.vy *= 0.88;
+    if (e.shoot || e.boss) {
+      e.shootT -= dt;
+      if (e.shootT <= 0) {
+        if (e.boss) {
+          for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + G.time; G.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, life: 5 }); }
+          e.shootT = 2.6;
+        } else {
+          const a = Math.atan2(dy, dx);
+          G.ebullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, life: 4 });
+          e.shootT = rand(1.8, 2.8);
+        }
+        noise(0.08, 0.08, 500);
+      }
+    }
+    if (e.boss) { e.sumT -= dt; if (e.sumT <= 0) { e.sumT = 5; for (let k = 0; k < 3; k++) spawnEnemy('blob', e.x + rand(-60, 60), e.y + rand(-60, 60)); } }
+    if (d < e.r + P.r - 3) hurt();
+    if (G.state !== 'play') return;
+  }
+  // расталкивание
+  for (let i = 0; i < G.enemies.length; i++) for (let j = i + 1; j < G.enemies.length; j++) {
+    const a = G.enemies[i], b = G.enemies[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), m = a.r + b.r;
+    if (d > 0 && d < m) { const k = (m - d) / d * 0.5; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; }
+  }
+
+  // пули игрока
+  for (let i = G.bullets.length - 1; i >= 0; i--) {
+    const b = G.bullets[i];
+    if (b.kind === 'grenade') {
+      b.t += dt; const k = Math.min(1, b.t / b.dur);
+      b.x = b.sx + (b.tx - b.sx) * k; b.y = b.sy + (b.ty - b.sy) * k; b.h = Math.sin(k * Math.PI) * 70; b.rot += dt * 10;
+      if (k >= 1) { G.bullets.splice(i, 1); explode(b.x, b.y, w.explode, w.dmg); }
+      continue;
+    }
+    if (b.kind === 'boom') {
+      b.t += dt; b.rot += dt * 18;
+      if (b.t > 0.45) {
+        const dx = P.x - b.x, dy = P.y - b.y, d = Math.hypot(dx, dy) || 1;
+        b.vx += dx / d * 2600 * dt; b.vy += dy / d * 2600 * dt;
+        const s = Math.hypot(b.vx, b.vy); if (s > 800) { b.vx *= 800 / s; b.vy *= 800 / s; }
+        if (d < 24 && b.t > 0.6) { G.bullets.splice(i, 1); continue; }
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      for (const e of [...G.enemies]) {
+        if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < (e.r + 14) ** 2 && G.time - (b.hit.get(e) || -9) > 0.3) {
+          b.hit.set(e, G.time); damage(e, b.dmg, Math.atan2(b.vy, b.vx), 90);
+        }
+      }
+      if (b.t > 4) G.bullets.splice(i, 1);
+      continue;
+    }
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if (b.kind === 'flame') { b.r += dt * 40; b.vx *= 0.97; b.vy *= 0.97; }
+    if (b.w.rocket && Math.random() < 0.7) G.parts.push({ x: b.x, y: b.y, vx: rand(-20, 20), vy: rand(-20, 20), life: 0.5, max: 0.5, c: '#9a9a9a', r: rand(3, 6) });
+    let dead = b.life <= 0 || b.x < -50 || b.x > W + 50 || b.y < -50 || b.y > H + 50;
+    if (!dead) for (const e of G.enemies) {
+      if (b.hit.has(e)) continue;
+      if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 < (e.r + b.r) ** 2) {
+        b.hit.add(e);
+        if (b.w.explode) { explode(b.x, b.y, b.w.explode, b.dmg); dead = true; break; }
+        if (b.kind === 'water') e.slow = 1.6;
+        damage(e, b.dmg, Math.atan2(b.vy, b.vx), b.w.knock || 35);
+        if (b.pierce-- <= 0) { dead = true; break; }
+      }
+    }
+    if (dead && b.w.explode && b.life <= 0) explode(b.x, b.y, b.w.explode, b.dmg);
+    if (dead) G.bullets.splice(i, 1);
+  }
+  // пули врагов
+  for (let i = G.ebullets.length - 1; i >= 0; i--) {
+    const b = G.ebullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if ((b.x - P.x) ** 2 + (b.y - P.y) ** 2 < (P.r + 6) ** 2) { G.ebullets.splice(i, 1); hurt(); if (G.state !== 'play') return; continue; }
+    if (b.life <= 0) G.ebullets.splice(i, 1);
+  }
+  // подбор
+  for (let i = G.pickups.length - 1; i >= 0; i--) {
+    const p = G.pickups[i]; p.life -= dt;
+    if ((p.x - P.x) ** 2 + (p.y - P.y) ** 2 < (P.r + 16) ** 2) {
+      if (p.k === 'heart') { P.hp = Math.min(P.max, P.hp + 1); txt(p.x, p.y, '+1 жизнь', '#c72f2f', 22); }
+      else { const add = Math.ceil(w.maxAmmo * 0.4); G.ammo = Math.min(w.maxAmmo, G.ammo + add); txt(p.x, p.y, '+чернила', '#2d5bd7', 22); }
+      tone(700, 0.08, 'triangle', 0.12); setTimeout(() => tone(1000, 0.12, 'triangle', 0.12), 80);
+      G.pickups.splice(i, 1); continue;
+    }
+    if (p.life <= 0) G.pickups.splice(i, 1);
+  }
+  if (G.banner) { G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
+}
+
+// фоновые кляксы в меню
+function menuDemo(dt) {
+  if (G.enemies.length < 7) {
+    const types = ['blob', 'runner', 'tank', 'splitter', 'spitter'];
+    const t = types[Math.floor(Math.random() * types.length)], T = ETYPES[t];
+    G.enemies.push({ type: t, ...T, x: rand(0, W), y: rand(0, H), vx: rand(-40, 40), vy: rand(-40, 40), hp: 1, max: 1, flash: 0, slow: 0, wob: wobble(12), ph: Math.random() * TAU });
+  }
+  for (const e of G.enemies) {
+    e.ph += dt * 3; e.x += e.vx * dt; e.y += e.vy * dt;
+    if (e.x < 0 || e.x > W) e.vx *= -1; if (e.y < 0 || e.y > H) e.vy *= -1;
+  }
+}
+
+// ================= ОТРИСОВКА =================
+function blobPath(c, x, y, r, wob, ph) {
+  const n = wob.length;
+  const pt = i => { const a = i / n * TAU, rr = r * (wob[i % n] + Math.sin(ph + i * 1.7) * 0.04); return [x + Math.cos(a) * rr, y + Math.sin(a) * rr]; };
+  c.beginPath();
+  const p0 = pt(0), p1 = pt(1);
+  c.moveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+  for (let i = 1; i <= n; i++) { const a = pt(i), b = pt(i + 1); c.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+  c.closePath();
+}
+function drawEyes(x, y, r, tx, ty, angry) {
+  const a = Math.atan2(ty - y, tx - x), off = r * 0.35, er = Math.max(3.5, r * 0.26);
+  for (const s of [-1, 1]) {
+    const ex = x + s * off, ey = y - r * 0.12;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, er, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex + Math.cos(a) * er * 0.45, ey + Math.sin(a) * er * 0.45, er * 0.5, 0, TAU); ctx.fill();
+    if (angry) {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = Math.max(2, r * 0.1);
+      ctx.beginPath(); ctx.moveTo(ex - er * 1.1 * s * -1, ey - er * 1.5); ctx.lineTo(ex + er * 0.9 * s * -1, ey - er * 0.9); ctx.stroke();
+    }
+  }
+}
+function heart(x, y, s, full) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s / 20, s / 20);
+  ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-14, -4, -8, -16, 0, -8); ctx.bezierCurveTo(8, -16, 14, -4, 0, 6); ctx.closePath();
+  ctx.fillStyle = full ? '#e23d3d' : '#fff'; ctx.fill(); ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.restore();
+}
+function draw() {
+  ctx.save();
+  if (G.shake > 0) ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+  ctx.drawImage(paper, -20, -20, W + 40, H + 40);
+  ctx.drawImage(decal, 0, 0, W, H);
+
+  // подбираемое
+  for (const p of G.pickups) {
+    if (p.life < 2.5 && Math.sin(p.life * 18) < 0) continue;
+    const bob = Math.sin(G.time * 4 + p.x) * 3;
+    if (p.k === 'heart') heart(p.x, p.y + bob, 26, true);
+    else {
+      ctx.fillStyle = '#2d5bd7'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(p.x - 9, p.y - 6 + bob, 18, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillRect(p.x - 5, p.y - 12 + bob, 10, 7); ctx.strokeRect(p.x - 5, p.y - 12 + bob, 10, 7);
+    }
+  }
+  // враги
+  for (const e of G.enemies) {
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.9, e.r * 0.9, e.r * 0.3, 0, 0, TAU); ctx.fill();
+    blobPath(ctx, e.x, e.y, e.r, e.wob, e.ph);
+    ctx.fillStyle = e.flash > 0 ? '#fff' : e.slow > 0 ? '#5aa9e6' : e.color; ctx.fill();
+    ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2.5; ctx.stroke();
+    drawEyes(e.x, e.y, e.r, P ? P.x : W / 2, P ? P.y : H / 2, e.type !== 'blob');
+    if (e.boss) {
+      ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3;
+      ctx.beginPath(); const cy = e.y - e.r * 0.95;
+      ctx.moveTo(e.x - 30, cy); ctx.lineTo(e.x - 34, cy - 30); ctx.lineTo(e.x - 15, cy - 14); ctx.lineTo(e.x, cy - 36); ctx.lineTo(e.x + 15, cy - 14); ctx.lineTo(e.x + 34, cy - 30); ctx.lineTo(e.x + 30, cy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    if (G.state !== 'menu' && e.hp < e.max) {
+      const bw = e.r * 2;
+      ctx.fillStyle = '#fff'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw, 5);
+      ctx.fillStyle = '#e23d3d'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw * Math.max(0, e.hp / e.max), 5);
+      ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 1.5; ctx.strokeRect(e.x - bw / 2, e.y - e.r - 12, bw, 5);
+    }
+  }
+  // пули врагов
+  for (const b of G.ebullets) {
+    ctx.fillStyle = '#5b2a86'; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  // пули игрока
+  for (const b of G.bullets) drawBullet(b);
+  // частицы
+  for (const p of G.parts) {
+    const a = Math.max(0, p.life / p.max);
+    if (p.c === 'ring') { ctx.globalAlpha = a; ctx.strokeStyle = '#ff9f1c'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.2 - a * 0.6), 0, TAU); ctx.stroke(); }
+    else if (p.c === 'tracer') { ctx.globalAlpha = a; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x2, p.y2); ctx.stroke(); }
+    else { ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  // игрок
+  if (P && (G.state === 'play' || G.state === 'paused')) drawPlayer();
+  // тексты
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const t of G.texts) {
+    ctx.globalAlpha = Math.min(1, t.life * 2); ctx.font = `700 ${t.size + 6}px Caveat, cursive`;
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fbf8ef'; ctx.strokeText(t.s, t.x, t.y); ctx.fillStyle = t.c; ctx.fillText(t.s, t.x, t.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  if (P && (G.state === 'play' || G.state === 'paused')) drawHUD();
+}
+function drawBullet(b) {
+  ctx.save(); ctx.translate(b.x, b.y);
+  if (b.kind === 'grenade') {
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(0, 6, 8, 3, 0, 0, TAU); ctx.fill();
+    ctx.translate(0, -b.h); ctx.rotate(b.rot);
+    ctx.fillStyle = '#4b6b3a'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 8, 10, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-3, -14, 6, 5);
+  } else if (b.kind === 'boom') {
+    ctx.rotate(b.rot); ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-14, 8); ctx.lineTo(0, -6); ctx.lineTo(14, 8); ctx.stroke();
+  } else if (b.kind === 'flame') {
+    const k = b.life / b.max;
+    ctx.globalAlpha = Math.max(0, k);
+    ctx.fillStyle = k > 0.6 ? '#ffd23f' : k > 0.3 ? '#ff8c1a' : '#e23d3d';
+    ctx.beginPath(); ctx.arc(0, 0, b.r, 0, TAU); ctx.fill();
+  } else if (b.kind === 'water') {
+    ctx.fillStyle = '#5aa9e6'; ctx.beginPath(); ctx.arc(0, 0, 5, 0, TAU); ctx.fill();
+  } else {
+    ctx.rotate(Math.atan2(b.vy, b.vx));
+    const w = b.w;
+    ctx.strokeStyle = '#1d2340'; ctx.fillStyle = '#1d2340'; ctx.lineCap = 'round';
+    if (w.arrow) {
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(8, 0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -5); ctx.lineTo(4, 5); ctx.fill();
+      ctx.strokeStyle = '#e23d3d'; ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-27, -5); ctx.moveTo(-22, 0); ctx.lineTo(-27, 5); ctx.stroke();
+    } else if (b.kind === 'throw') {
+      if (w.id === 'spear') { ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(10, 0); ctx.stroke(); ctx.fillStyle = '#9aa3b5'; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(8, -6); ctx.lineTo(8, 6); ctx.fill(); }
+      else { ctx.rotate(G.time * 25); ctx.fillStyle = '#9aa3b5'; ctx.fillRect(-2, -10, 4, 14); ctx.fillStyle = '#1d2340'; ctx.fillRect(-3, 4, 6, 7); }
+    } else if (w.stone) {
+      ctx.fillStyle = '#8b8b8b'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, TAU); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+    } else if (w.rocket) {
+      ctx.fillStyle = '#6b7b3a'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(4, -5); ctx.lineTo(-12, -5); ctx.lineTo(-12, 5); ctx.lineTo(4, 5); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#ff9f1c'; ctx.beginPath(); ctx.moveTo(-12, -3); ctx.lineTo(-20 - Math.random() * 6, 0); ctx.lineTo(-12, 3); ctx.fill();
+    } else if (w.pellet) {
+      ctx.beginPath(); ctx.arc(0, 0, 3, 0, TAU); ctx.fill();
+    } else {
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(4, 0); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawPlayer() {
+  const blink = P.inv > 0 && Math.sin(G.time * 30) > 0;
+  ctx.globalAlpha = blink ? 0.4 : 1;
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(P.x, P.y + P.r * 0.9, P.r, P.r * 0.3, 0, 0, TAU); ctx.fill();
+  // оружие = рисунок игрока
+  const w = G.weapon;
+  if (sprite && w) {
+    const L = w.type === 'melee' ? 64 : 56, s = L / Math.max(sprite.width, sprite.height);
+    let a = P.ang;
+    if (G.swing) { const k = 1 - G.swing.t / G.swing.max; a = G.swing.a - G.swing.arc / 2 + G.swing.arc * k; }
+    ctx.save(); ctx.translate(P.x, P.y); ctx.rotate(a);
+    if (Math.cos(a) < 0) ctx.scale(1, -1);
+    const kick = G.cool > 0 && w.type !== 'melee' ? Math.min(4, G.cool * 20) : 0;
+    ctx.drawImage(sprite, P.r * 0.4 - kick, -sprite.height * s / 2, sprite.width * s, sprite.height * s);
+    ctx.restore();
+    if (G.swing) {
+      ctx.strokeStyle = 'rgba(29,35,64,.35)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(P.x, P.y, G.swing.range * 0.8, G.swing.a - G.swing.arc / 2, a); ctx.stroke();
+    }
+  }
+  blobPath(ctx, P.x, P.y, P.r, P.wob, G.time * 2);
+  ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.stroke();
+  const tx = P.x + Math.cos(P.ang) * 100, ty = P.y + Math.sin(P.ang) * 100;
+  drawEyes(P.x, P.y, P.r, tx, ty, false);
+  ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y + 3, 5, 0.3, Math.PI - 0.3); ctx.stroke();
+  ctx.globalAlpha = 1;
+  // прицел
+  if (!mobile && G.state === 'play') {
+    ctx.strokeStyle = '#e23d3d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 11, 0, TAU);
+    ctx.moveTo(mouse.x - 17, mouse.y); ctx.lineTo(mouse.x - 6, mouse.y); ctx.moveTo(mouse.x + 6, mouse.y); ctx.lineTo(mouse.x + 17, mouse.y);
+    ctx.moveTo(mouse.x, mouse.y - 17); ctx.lineTo(mouse.x, mouse.y - 6); ctx.moveTo(mouse.x, mouse.y + 6); ctx.lineTo(mouse.x, mouse.y + 17);
+    ctx.stroke();
+  }
+}
+function drawHUD() {
+  for (let i = 0; i < P.max; i++) heart(84 + i * 30, 30, 26, i < P.hp);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1d2340';
+  ctx.font = '700 34px Caveat, cursive'; ctx.fillText(`Счёт: ${G.score}`, 76, 66);
+  ctx.font = '700 24px Caveat, cursive'; ctx.fillText(`Волна ${G.wave} · Рекорд ${best}`, 76, 94);
+  // оружие и чернила
+  const w = G.weapon, bx = 76, by = H - 52, bw = Math.min(260, W - 110);
+  if (sprite) { const s = 40 / Math.max(sprite.width, sprite.height); ctx.drawImage(sprite, bx, by - 50, sprite.width * s, sprite.height * s); }
+  ctx.font = '700 26px Caveat, cursive'; ctx.fillText(w.name, bx + 50, by - 30);
+  ctx.fillStyle = '#fff'; ctx.fillRect(bx, by, bw, 16);
+  const k = G.ammo / w.maxAmmo;
+  ctx.fillStyle = k < 0.2 ? '#e23d3d' : '#2d5bd7'; ctx.fillRect(bx, by, bw * k, 16);
+  ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2.5; ctx.strokeRect(bx, by, bw, 16);
+  ctx.fillStyle = '#1d2340'; ctx.font = '700 15px Nunito, sans-serif'; ctx.fillText(`Чернила: ${G.ammo}`, bx, by + 30);
+  if (w.spin) { ctx.fillText(G.spin > 0.95 ? 'раскручен!' : 'раскрутка…', bx + 120, by + 30); }
+  // мобильное управление
+  if (mobile) {
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3;
+    if (joy) {
+      ctx.beginPath(); ctx.arc(joy.ox, joy.oy, 50, 0, TAU); ctx.stroke();
+      const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), m = Math.min(d, 50) / (d || 1);
+      ctx.fillStyle = '#1d2340'; ctx.beginPath(); ctx.arc(joy.ox + dx * m, joy.oy + dy * m, 22, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = fireId !== null ? '#e23d3d' : '#fff';
+    ctx.beginPath(); ctx.arc(W - 80, H - 90, 46, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.7; ctx.fillStyle = '#1d2340'; ctx.textAlign = 'center'; ctx.font = '700 26px Caveat, cursive'; ctx.fillText('огонь', W - 80, H - 90);
+    ctx.globalAlpha = 1;
+  }
+  if (G.banner) {
+    ctx.globalAlpha = Math.min(1, G.banner.t * 1.5); ctx.textAlign = 'center';
+    ctx.font = '700 clamp(40px, 8vw, 64px) Caveat, cursive';
+    ctx.font = `700 ${Math.min(68, W / 9)}px Caveat, cursive`;
+    ctx.lineWidth = 8; ctx.strokeStyle = '#fbf8ef'; ctx.strokeText(G.banner.text, W / 2, H * 0.28);
+    ctx.fillStyle = '#e23d3d'; ctx.fillText(G.banner.text, W / 2, H * 0.28);
+    ctx.globalAlpha = 1;
+  }
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
