@@ -753,6 +753,12 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None):
     vo: narration [(shot_index, offset, text)]; shots stretch so every line fits; subtitles drawn."""
     shots = list(shots)
     vol = make_vo(vo) if vo else []
+    fixed, last = [], {}                               # lines in one shot never overlap
+    for si, off, txt, smp in sorted(vol, key=lambda v: (v[0], v[1])):
+        off = max(off, last.get(si, -1.0) + 0.25)
+        last[si] = off + len(smp) / SR
+        fixed.append((si, off, txt, smp))
+    vol = fixed
     for si, off, txt, smp in vol:                      # make room for each line
         need = off + len(smp) / SR + 0.45
         if shots[si][0] < need:
@@ -778,10 +784,13 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None):
         ctx.save(); ctx.set_source_rgb(0, 0, 0); ctx.paint()
         fn(ctx, t - starts[si], d)
         ctx.restore()
+        cur = None                                     # only the newest active line
         for vi, off, txt, smp in vol:
             t0 = starts[vi] + off
             if t0 <= t < t0 + len(smp) / SR + 0.15:
-                subtitle(ctx, txt)
+                cur = txt
+        if cur:
+            subtitle(ctx, cur)
         if proc: proc.stdin.write(surf.get_data())
         if preview and (f % FPS == FPS // 2):
             surf.write_to_png(f'preview_{f // FPS:02d}.png')
