@@ -99,7 +99,7 @@
   "voice": "am_liam",
   "instagram": "https://www.instagram.com/reel/Dgz9-PNv6IG/",
   "youtube": "https://www.youtube.com/shorts/C_w1n5t9w80",
-  "youtube_not_for_kids": "PENDING (quota, retry 2026-12-12 08:07 UTC)"
+  "youtube_not_for_kids": true
  },
  {
   "date": "2026-12-12",
@@ -107,11 +107,16 @@
   "title": "1% · Part 1",
   "voice": "am_liam",
   "instagram": "https://www.instagram.com/reel/Dg1nmwAo-h3/",
-  "youtube": "PENDING (quota resets 08:00 UTC; upload at 08:07)",
-  "youtube_upload": {
-   "file": "https://raw.githubusercontent.com/sadr8882-dev/Cloud-/ccr-06b9e575-riqmsb/docs/media/cartoon-ep06.mp4",
-   "title": "1% · Part 1 🔋👀 #animation #cartoon #shorts",
-   "description": "The power went out. Her camera's night vision was the only way to see it… and the battery was dying. 👀 Part 2 tonight."
-  }
+  "youtube": "https://www.youtube.com/shorts/4HhNTJSZOpI",
+  "youtube_not_for_kids": true
+ },
+ {
+  "date": "2026-12-12",
+  "id": "cartoon-ep07",
+  "title": "1% · Part 2 (THE END)",
+  "voice": "am_liam",
+  "instagram": "https://www.instagram.com/reel/Dg2dP3SgfnO/",
+  "youtube": "https://www.youtube.com/shorts/mPBj61KAwsk",
+  "youtube_not_for_kids": true
  }
 ]
