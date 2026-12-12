@@ -318,9 +318,35 @@ def street(ctx, lamp=True, house_lights=True, own_dark=True):
 
 
 # ---------------------------------------------------------------- the girl
+# Character styles: pass style=CAST['...'] (or your own dict) to girl()/person(). Keys: skin, hair, top,
+# apron (skirt/shorts), leg, shoe, hairstyle ('bob' | 'long' | 'bun' | 'short' | 'spiky' | 'cap' | 'bald'),
+# cap (colour), glasses (bool). Invent new characters per story: new colours + hairstyle + props.
+STYLE_DEFAULT = dict(hairstyle='bob')
+CAST = dict(
+    camgirl=dict(),                                                       # the camcorder girl (12-09..12-12)
+    boy_cap=dict(skin='#e6c8a6', hair='#3b2a1e', top='#2f6db5', apron='#30343b', hairstyle='cap', cap='#d64532'),
+    scientist=dict(skin='#f0dcc4', hair='#d9d9d9', top='#f2f2f2', apron='#4a5568', hairstyle='spiky', glasses=True),
+    grandma=dict(skin='#efd9c3', hair='#e8e8ee', top='#7a4e7e', apron='#5d4a68', hairstyle='bun', glasses=True),
+    athlete=dict(skin='#8d5a3b', hair='#1a1414', top='#e8b419', apron='#1d1d24', hairstyle='short', shoe='#e84a4a'),
+    princess=dict(skin='#f4e2cf', hair='#d4a017', top='#b9467a', apron='#e07aa5', hairstyle='long'),
+    astronaut=dict(skin='#e8d2bc', hair='#f2f2f5', top='#e6e8ee', apron='#c9ccd6', hairstyle='bald', leg='#c9ccd6', shoe='#9aa0ad'),
+)
+
+
+def person(ctx, x, y, s=1.0, style=None, **kw):
+    """any human character: girl() with a style. camera defaults to None."""
+    kw.setdefault('camera', None)
+    return girl(ctx, x, y, s, style=style, **kw)
+
+
 def girl(ctx, x, y, s=1.0, walk=None, eyes='dot', look=(0, 0), mouth='line', blink=False,
-         camera='side', torch=False, tremble=0.0, t=0.0, back=False):
+         camera='side', torch=False, tremble=0.0, t=0.0, back=False, style=None):
     """feet at (x, y). s = scale (1.0 ~ 640 px tall). camera: 'side' | 'up' (filming) | None."""
+    st = dict(STYLE_DEFAULT); st.update(style or {})
+    saved = {k: P[k] for k in ('skin', 'hair', 'top', 'apron', 'leg', 'shoe')}
+    for k in saved:
+        if k in st: P[k] = rgb(st[k]) if isinstance(st[k], str) else st[k]
+    hair = st.get('hairstyle', 'bob')
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
     tr = math.sin(t * 55) * 3 * tremble
     bob = 0.0
@@ -348,10 +374,33 @@ def girl(ctx, x, y, s=1.0, walk=None, eyes='dot', look=(0, 0), mouth='line', bli
         ctx.rectangle(40, -392, 30, 14); fill(ctx, P['top'])
     # head
     hy = -560
-    ellipse(ctx, 0, hy - 8, 104, 100); fill(ctx, P['hair'])                 # back hair
+    if hair in ('bob', 'long'):
+        ellipse(ctx, 0, hy - 8, 104, 100); fill(ctx, P['hair'])             # back hair
+        if hair == 'long':
+            rrect(ctx, -104, hy - 10, 208, 230, 60); fill(ctx, P['hair'])
+    elif hair == 'bun':
+        ellipse(ctx, 0, hy - 110, 42, 40); fill(ctx, P['hair'])
     ellipse(ctx, 0, hy + 10, 86, 80); fill(ctx, P['skin'])
-    ctx.move_to(-98, hy - 4); ctx.curve_to(-90, hy - 120, 90, hy - 120, 98, hy - 4)  # fringe
-    ctx.curve_to(60, hy - 50, -60, hy - 50, -98, hy - 4); fill(ctx, P['hair'])
+    if hair in ('bob', 'long'):
+        ctx.move_to(-98, hy - 4); ctx.curve_to(-90, hy - 120, 90, hy - 120, 98, hy - 4)  # fringe
+        ctx.curve_to(60, hy - 50, -60, hy - 50, -98, hy - 4); fill(ctx, P['hair'])
+    elif hair in ('short', 'bun'):
+        ctx.move_to(-88, hy); ctx.curve_to(-86, hy - 100, 86, hy - 100, 88, hy)
+        ctx.curve_to(40, hy - 40, -40, hy - 40, -88, hy); fill(ctx, P['hair'])
+    elif hair == 'spiky':
+        ctx.move_to(-88, hy)
+        for k in range(9):
+            a = math.pi * (1 - k / 8)
+            ctx.line_to(math.cos(a) * (100 if k % 2 else 70), hy - 20 - math.sin(a) * (110 if k % 2 else 70))
+        ctx.line_to(88, hy); ctx.curve_to(40, hy - 40, -40, hy - 40, -88, hy); fill(ctx, P['hair'])
+    elif hair == 'cap':
+        ctx.move_to(-90, hy - 10); ctx.curve_to(-88, hy - 110, 88, hy - 110, 90, hy - 10); ctx.close_path()
+        fill(ctx, rgb(st.get('cap', '#c0392b')))
+        rrect(ctx, 20, hy - 26, 120, 22, 10); fill(ctx, rgb(st.get('cap', '#c0392b')))
+    if st.get('glasses'):
+        for sx in (-1, 1):
+            ellipse(ctx, sx * 30, hy + 4, 26, 24); stroke(ctx, INK, 5)
+        ctx.move_to(-4, hy + 2); ctx.line_to(4, hy + 2); stroke(ctx, INK, 4)
     if back:                                   # seen from behind: all hair, no face
         ellipse(ctx, 0, hy + 4, 100, 96); fill(ctx, P['hair'])
     elif camera == 'up':                       # filming: camera held in front of the face
@@ -378,6 +427,7 @@ def girl(ctx, x, y, s=1.0, walk=None, eyes='dot', look=(0, 0), mouth='line', bli
         else:
             ctx.move_to(-10, hy + 48); ctx.line_to(10, hy + 48); stroke(ctx, INK, 4)
     ctx.restore()
+    P.update(saved)
     if torch:
         return (x + (104 if camera == 'side' else 0) * s, y + (-374 if camera == 'side' else -527) * s)
 

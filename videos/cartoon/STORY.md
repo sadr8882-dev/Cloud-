@@ -1,19 +1,27 @@
 # ⛔ VOICEOVER EVERY TIME (owner: "каждый раз делай озвучку"): English narration, Kokoro am_liam, with subtitles — pass vo=[(shot, offset, text)] to engine.render. A video without voice is NOT allowed.
 
-# ⛔ MANY LOCATIONS + STRONGER PLOTS (owner, 2026-12-12: "делай видео не только в этой локации, во многих локациях, с лучшим интересным сюжетом")
-- Every part uses AT LEAST 3 different locations. engine.py has: room() (living room), hallway(bulb, far_door)
-  with a fuse box, kitchen(fridge_open, fridge_light), bedroom(wardrobe_open, lamp), bathroom(mirror_fn),
-  street(lamp, house_lights, own_dark). Add new ones to engine.py when a story needs them (basement, attic,
-  elevator, school corridor, forest road, bus stop...).
-- Plot rules: a hook in the first 2 s; a clear question (what is it? what does it want?); a rule the
-  audience learns (e.g. only visible through the camera / at 1% / in the mirror); escalation each shot;
-  Part 1 ends on the strongest cliffhanger; Part 2 pays it off AND turns it around (a twist that makes
-  you re-read Part 1). No reused endings two days in a row.
-- Stronger story seeds: the neighbour across the street films her back every night; a 3:12 a.m. voice
-  message from her own number ("don't open the fridge"); the elevator that stops at a floor the building
-  doesn't have; the mirror shows the room a few seconds late; the school photo where one more kid appears
-  every day; the bus stop where the last bus comes with no driver; a drawing on the fogged bathroom mirror
-  written from the inside; the house's previous owner left tapes labelled with HER name.
+# ⛔ EVERY NEW STORY = NEW WORLD (owner, 2026-12-12, final word):
+"part 1, part 2 можешь оставить, там можешь не менять локацию. Но ... новая история должна быть в новой
+локации с новыми персонажами ... сделай самый интересный жанр. И когда part 1 закончится, заканчивай в
+самом интересном моменте."
+- Part 1 and Part 2 of ONE story may share location and characters.
+- Each NEW story (each day): a NEW location, NEW characters (no camcorder girl again unless the owner asks),
+  and the most gripping genre you can pull off. Never repeat the previous story's genre or setting.
+- Part 1 ENDS AT THE MOST INTERESTING MOMENT: cut right before the answer/the reveal/the catch
+  (mid-scream, the door half open, the timer at 0:01, the face about to turn). Hard cut to the end card.
+- Genre rotation (pick the most exciting one not used recently; log which one you used):
+  horror-mystery (used 12-09..12-12), sci-fi thriller (space station, alien signal), heist (museum,
+  laser grid), survival (stuck in a lift / desert / ocean), time-loop thriller, detective whodunit,
+  monster/kaiju, fantasy quest (cursed castle), zombie/outbreak, escape-room puzzle, haunted school,
+  conspiracy (the neighbour is not human), adventure race against the clock.
+- New locations: add them to engine.py (existing: room, hallway, kitchen, bedroom, bathroom, street).
+  Ideas: space station corridor, museum hall with lasers, elevator, school classroom, forest road at night,
+  desert highway, submarine, castle hall, subway car, rooftop, hospital ward, ship deck in a storm.
+- New characters: girl()/person() take style=... (CAST in engine.py: boy_cap, scientist, grandma,
+  athlete, princess, astronaut; or invent a new dict: skin, hair, top, apron, leg, shoe, hairstyle,
+  cap, glasses). Add creatures/props as new functions. Give each hero a name and a goal.
+- Plot: hook in 2 s, a clear question, a rule the audience learns, escalation every shot, Part 1 cliffhanger
+  at the peak, Part 2 pays off AND twists.
 
 # Cartoon series — story bible (owner's series, Part 1 by the owner)
 
