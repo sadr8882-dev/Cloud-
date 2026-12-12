@@ -136,6 +136,187 @@ def room(ctx, door_open=0.0, door_shake=0.0, lamp=False):
     return FY
 
 
+# ---------------------------------------------------------------- more locations (all: floor line y=1180)
+def _floor(ctx, col='#6e5546', line='#5e4739', FY=1180):
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb(col))
+    for i in range(1, 12):
+        y = FY + i * i * 7 + i * 20
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb(line), 3)
+
+
+def hallway(ctx, bulb=False, far_door=0.0):
+    """long corridor in perspective; doors on both sides, fuse box on the left wall."""
+    vx, vy = 540, 760
+    ctx.rectangle(0, 0, W, H); fill(ctx, rgb('#7d7a8f'))
+    # ceiling and floor wedges
+    ctx.move_to(0, 0); ctx.line_to(W, 0); ctx.line_to(vx + 120, vy - 170); ctx.line_to(vx - 120, vy - 170); ctx.close_path()
+    fill(ctx, rgb('#5f5c70'))
+    ctx.move_to(0, H); ctx.line_to(W, H); ctx.line_to(vx + 120, vy + 170); ctx.line_to(vx - 120, vy + 170); ctx.close_path()
+    fill(ctx, rgb('#6e5546'))
+    for k in range(1, 9):                                   # floor boards
+        u = k / 9
+        ctx.move_to(lerp(0, vx - 120, u), lerp(H, vy + 170, u)); ctx.line_to(lerp(W, vx + 120, u), lerp(H, vy + 170, u))
+        stroke(ctx, rgb('#5e4739'), 3)
+    # side walls (slightly darker)
+    ctx.move_to(0, 0); ctx.line_to(vx - 120, vy - 170); ctx.line_to(vx - 120, vy + 170); ctx.line_to(0, H); ctx.close_path()
+    fill(ctx, rgb('#716e84'))
+    ctx.move_to(W, 0); ctx.line_to(vx + 120, vy - 170); ctx.line_to(vx + 120, vy + 170); ctx.line_to(W, H); ctx.close_path()
+    fill(ctx, rgb('#6a677d'))
+    # far wall with a door
+    ctx.rectangle(vx - 120, vy - 170, 240, 340); fill(ctx, rgb('#7d7a8f'))
+    ctx.rectangle(vx - 50, vy - 110, 100, 280); fill(ctx, P['shadow'])
+    ctx.rectangle(vx - 50, vy - 110, 100 * (1 - 0.8 * far_door), 280); fill(ctx, P['door'])
+    # side doors (trapezoids)
+    for side in (-1, 1):
+        for (u0, u1) in ((0.12, 0.32), (0.55, 0.68)):
+            def pt(u, top):
+                x = lerp(0 if side < 0 else W, vx + side * 120, u)
+                y = lerp(260 if top else 1650, vy - 170 + (0 if top else 340), u) if True else 0
+                return x, lerp(lerp(0, vy - 170, u) + 300 * (1 - u), lerp(H, vy + 170, u), 0.0 if top else 1.0)
+            x0, y0t = pt(u0, True); _, y0b = pt(u0, False); x1, y1t = pt(u1, True); _, y1b = pt(u1, False)
+            ctx.move_to(x0, y0t); ctx.line_to(x1, y1t); ctx.line_to(x1, y1b); ctx.line_to(x0, y0b); ctx.close_path()
+            fill(ctx, P['door'])
+    # fuse box on the left wall
+    ctx.move_to(150, 760); ctx.line_to(280, 790); ctx.line_to(280, 960); ctx.line_to(150, 960); ctx.close_path()
+    fill(ctx, rgb('#9a9aa6'))
+    ctx.move_to(170, 800); ctx.line_to(260, 820); ctx.line_to(260, 930); ctx.line_to(170, 930); ctx.close_path()
+    fill(ctx, rgb('#55556a'))
+    # ceiling bulb
+    ctx.move_to(vx, 0); ctx.line_to(vx, 330); stroke(ctx, INK, 4)
+    ellipse(ctx, vx, 350, 26, 30); fill(ctx, rgb('#fff3c4') if bulb else rgb('#8a8a90'))
+    return 1180
+
+
+def kitchen(ctx, fridge_open=0.0, fridge_light=True):
+    """kitchen: tiled wall, upper cabinets, counter with sink under a window, fridge on the right."""
+    FY = 1180
+    ctx.rectangle(0, 0, W, FY); fill(ctx, rgb('#8b9aa0'))
+    for y in range(560, FY, 60):                           # tiles
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#7c8b91'), 3)
+    for x in range(0, W, 60):
+        ctx.move_to(x, 560); ctx.line_to(x, FY - 260); stroke(ctx, rgb('#7c8b91'), 3)
+    _floor(ctx, '#7f7466', '#6d6357')
+    for i in range(0, 12):                                 # checker floor hint
+        ctx.move_to(W / 2 + (i - 6) * 70, FY); ctx.line_to(W / 2 + (i - 6) * 300, H); stroke(ctx, rgb('#6d6357'), 2)
+    ctx.rectangle(0, 120, 760, 300); fill(ctx, rgb('#5d6b5a'))  # upper cabinets
+    for x in (0, 190, 380, 570):
+        ctx.rectangle(x + 10, 130, 170, 280); stroke(ctx, rgb('#4b5848'), 5)
+        ellipse(ctx, x + 160, 380, 7, 7); fill(ctx, rgb('#c9c3b8'))
+    ctx.rectangle(220, 460, 300, 200); fill(ctx, P['window']); ctx.rectangle(220, 460, 300, 200); stroke(ctx, P['frame'], 10)
+    ellipse(ctx, 440, 520, 20, 20); fill(ctx, P['moon'])
+    ctx.rectangle(0, 920, 780, 30); fill(ctx, rgb('#c9c3b8'))  # counter top
+    ctx.rectangle(0, 950, 780, 230); fill(ctx, rgb('#5d6b5a'))
+    for x in (0, 260, 520):
+        ctx.rectangle(x + 12, 965, 236, 200); stroke(ctx, rgb('#4b5848'), 5)
+    rrect(ctx, 290, 900, 160, 24, 8); fill(ctx, rgb('#9aa3a8'))  # sink + tap
+    ctx.move_to(370, 900); ctx.line_to(370, 850); ctx.line_to(400, 850); stroke(ctx, rgb('#c9c9cf'), 8)
+    # fridge
+    fx, fy, fw, fh = 820, 520, 240, 660
+    rrect(ctx, fx, fy, fw, fh, 18); fill(ctx, rgb('#d9dde0'))
+    if fridge_open > 0:
+        ctx.rectangle(fx + 10, fy + 230, fw - 20, fh - 240); fill(ctx, rgb('#fff6d8') if fridge_light else rgb('#3a3d44'))
+        for y in (fy + 360, fy + 500): ctx.move_to(fx + 10, y); ctx.line_to(fx + fw - 10, y); stroke(ctx, rgb('#c9c3b8'), 5)
+        ow = (fw - 20) * (1 - fridge_open)
+        ctx.rectangle(fx + 10, fy + 230, ow, fh - 240); fill(ctx, rgb('#cfd3d6'))
+    ctx.move_to(fx, fy + 220); ctx.line_to(fx + fw, fy + 220); stroke(ctx, rgb('#aab0b4'), 5)
+    ctx.rectangle(fx + 20, fy + 60, 14, 120); fill(ctx, rgb('#aab0b4'))
+    if fridge_open <= 0:
+        ctx.rectangle(fx + 20, fy + 260, 14, 160); fill(ctx, rgb('#aab0b4'))
+    return FY
+
+
+def bedroom(ctx, wardrobe_open=0.0, lamp=False):
+    """bedroom: bed on the left, nightstand lamp, curtained window, tall wardrobe on the right."""
+    FY = 1180
+    ctx.rectangle(0, 0, W, FY); fill(ctx, rgb('#7f7f9e'))
+    for x in range(0, W, 120):                              # dotted wallpaper
+        for y in range(40, FY, 120):
+            ellipse(ctx, x + (60 if (y // 120) % 2 else 0), y, 8, 8); fill(ctx, rgb('#74749a'))
+    _floor(ctx)
+    ctx.rectangle(330, 150, 300, 360); fill(ctx, P['window'])
+    ellipse(ctx, 560, 230, 24, 24); fill(ctx, P['moon'])
+    for sx, x0 in ((1, 300), (-1, 660)):                    # curtains
+        ctx.move_to(x0, 130); ctx.curve_to(x0 + sx * 90, 300, x0 + sx * 20, 420, x0 + sx * 70, 560)
+        ctx.line_to(x0, 560); ctx.close_path(); fill(ctx, rgb('#5b4a6e'))
+    # bed
+    rrect(ctx, -40, 900, 520, 280, 20); fill(ctx, rgb('#4f5d86'))
+    rrect(ctx, -40, 840, 70, 340, 12); fill(ctx, rgb('#4a3d52'))
+    rrect(ctx, 40, 860, 170, 80, 30); fill(ctx, rgb('#e8e6ee'))
+    rrect(ctx, 150, 930, 330, 160, 30); fill(ctx, rgb('#6a7bb0'))
+    # nightstand + lamp
+    ctx.rectangle(500, 1000, 110, 180); fill(ctx, rgb('#5a4636'))
+    ctx.move_to(530, 1000); ctx.line_to(580, 1000); ctx.line_to(570, 930); ctx.line_to(540, 930); ctx.close_path()
+    fill(ctx, rgb('#ffe7a8') if lamp else rgb('#b8a98a'))
+    # wardrobe
+    wx, wy, ww, wh = 760, 420, 300, 760
+    ctx.rectangle(wx, wy, ww, wh); fill(ctx, rgb('#5a4636'))
+    ctx.rectangle(wx + 150, wy + 20, 140, wh - 40); fill(ctx, P['shadow'])
+    ctx.rectangle(wx + 10, wy + 20, 140, wh - 40); stroke(ctx, rgb('#4a3829'), 6)
+    ow = 140 * (1 - 0.85 * wardrobe_open)
+    ctx.rectangle(wx + 150, wy + 20, ow, wh - 40); fill(ctx, rgb('#634e3c'))
+    ellipse(ctx, wx + 140, wy + 400, 7, 7); fill(ctx, rgb('#c9c3b8'))
+    return FY
+
+
+def bathroom(ctx, mirror_fn=None):
+    """bathroom: tiles, sink with a mirror (mirror_fn(ctx) draws what the mirror shows), tub."""
+    FY = 1180
+    ctx.rectangle(0, 0, W, FY); fill(ctx, rgb('#a7b3b8'))
+    for y in range(0, FY, 70):
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#97a3a8'), 3)
+    for x in range(0, W, 70):
+        ctx.move_to(x, 0); ctx.line_to(x, FY); stroke(ctx, rgb('#97a3a8'), 3)
+    _floor(ctx, '#6f7a80', '#606a70')
+    mx, my, mw, mh = 300, 330, 380, 440
+    rrect(ctx, mx - 16, my - 16, mw + 32, mh + 32, 20); fill(ctx, rgb('#c9c3b8'))
+    ctx.rectangle(mx, my, mw, mh); fill(ctx, rgb('#5d6c78'))
+    if mirror_fn:
+        ctx.save(); ctx.rectangle(mx, my, mw, mh); ctx.clip(); mirror_fn(ctx, mx, my, mw, mh); ctx.restore()
+    ctx.move_to(mx + 40, my + 60); ctx.line_to(mx + 120, my + 20); stroke(ctx, (1, 1, 1), 6, 0.25)
+    rrect(ctx, 330, 900, 320, 80, 20); fill(ctx, rgb('#e8e8ec'))       # sink
+    ctx.rectangle(450, 980, 80, 200); fill(ctx, rgb('#d8d8de'))
+    rrect(ctx, 760, 900, 340, 280, 40); fill(ctx, rgb('#e8e8ec'))       # tub
+    ctx.move_to(740, 120); ctx.line_to(1080, 120); stroke(ctx, rgb('#c9c3b8'), 8)
+    for k in range(6):
+        ctx.move_to(750 + k * 56, 120); ctx.curve_to(770 + k * 56, 400, 740 + k * 56, 700, 760 + k * 56, 980)
+        stroke(ctx, rgb('#c9b6d6'), 40, 0.9)
+    return FY
+
+
+def street(ctx, lamp=True, house_lights=True, own_dark=True):
+    """outside at night: sky, moon, a row of houses (hers in the middle), street lamp, road."""
+    FY = 1180
+    g = cairo.LinearGradient(0, 0, 0, FY)
+    g.add_color_stop_rgb(0, *rgb('#141a33')); g.add_color_stop_rgb(1, *rgb('#2c3557'))
+    ctx.rectangle(0, 0, W, FY); ctx.set_source(g); ctx.fill()
+    ellipse(ctx, 850, 220, 60, 60); fill(ctx, P['moon'])
+    for i, (x, w, h) in enumerate([(-40, 330, 520), (300, 420, 640), (730, 390, 500)]):
+        y = FY - h
+        ctx.rectangle(x, y, w, h); fill(ctx, rgb(['#3b3550', '#463d5e', '#3a3a52'][i]))
+        ctx.move_to(x - 30, y); ctx.line_to(x + w / 2, y - 170); ctx.line_to(x + w + 30, y); ctx.close_path()
+        fill(ctx, rgb('#2a2538'))
+        lit = house_lights and not (i == 1 and own_dark)
+        for wx_ in (x + 50, x + w - 150):
+            for wy_ in (y + 80, y + 300):
+                if wy_ + 120 > FY - 40: continue
+                ctx.rectangle(wx_, wy_, 100, 120); fill(ctx, rgb('#ffd98a') if lit else rgb('#161625'))
+        if i == 1:
+            ctx.rectangle(x + w / 2 - 55, FY - 240, 110, 240); fill(ctx, P['door'])
+    ctx.rectangle(0, FY, W, 120); fill(ctx, rgb('#55566a'))               # sidewalk
+    ctx.rectangle(0, FY + 120, W, H - FY - 120); fill(ctx, rgb('#2c2c38'))  # road
+    for x in range(-40, W, 220):
+        ctx.rectangle(x, FY + 380, 120, 18); fill(ctx, rgb('#c9c3b8'), 0.6)
+    ctx.rectangle(120, 560, 16, FY + 60 - 560); fill(ctx, rgb('#22222c'))   # lamp post
+    ctx.move_to(128, 560); ctx.line_to(220, 560); stroke(ctx, rgb('#22222c'), 12)
+    ellipse(ctx, 220, 580, 34, 18); fill(ctx, rgb('#fff1b8') if lamp else rgb('#55556a'))
+    if lamp:
+        g2 = cairo.RadialGradient(220, 600, 0, 220, 1100, 520)
+        g2.add_color_stop_rgba(0, 1, 0.95, 0.7, 0.25); g2.add_color_stop_rgba(1, 1, 0.95, 0.7, 0)
+        ctx.move_to(200, 590); ctx.line_to(240, 590); ctx.line_to(480, FY + 120); ctx.line_to(-40, FY + 120); ctx.close_path()
+        ctx.set_source(g2); ctx.fill()
+    return FY
+
+
 # ---------------------------------------------------------------- the girl
 def girl(ctx, x, y, s=1.0, walk=None, eyes='dot', look=(0, 0), mouth='line', blink=False,
          camera='side', torch=False, tremble=0.0, t=0.0, back=False):

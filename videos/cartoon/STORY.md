@@ -1,5 +1,20 @@
 # ⛔ VOICEOVER EVERY TIME (owner: "каждый раз делай озвучку"): English narration, Kokoro am_liam, with subtitles — pass vo=[(shot, offset, text)] to engine.render. A video without voice is NOT allowed.
 
+# ⛔ MANY LOCATIONS + STRONGER PLOTS (owner, 2026-12-12: "делай видео не только в этой локации, во многих локациях, с лучшим интересным сюжетом")
+- Every part uses AT LEAST 3 different locations. engine.py has: room() (living room), hallway(bulb, far_door)
+  with a fuse box, kitchen(fridge_open, fridge_light), bedroom(wardrobe_open, lamp), bathroom(mirror_fn),
+  street(lamp, house_lights, own_dark). Add new ones to engine.py when a story needs them (basement, attic,
+  elevator, school corridor, forest road, bus stop...).
+- Plot rules: a hook in the first 2 s; a clear question (what is it? what does it want?); a rule the
+  audience learns (e.g. only visible through the camera / at 1% / in the mirror); escalation each shot;
+  Part 1 ends on the strongest cliffhanger; Part 2 pays it off AND turns it around (a twist that makes
+  you re-read Part 1). No reused endings two days in a row.
+- Stronger story seeds: the neighbour across the street films her back every night; a 3:12 a.m. voice
+  message from her own number ("don't open the fridge"); the elevator that stops at a floor the building
+  doesn't have; the mirror shows the room a few seconds late; the school photo where one more kid appears
+  every day; the bus stop where the last bus comes with no driver; a drawing on the fogged bathroom mirror
+  written from the inside; the house's previous owner left tapes labelled with HER name.
+
 # Cartoon series — story bible (owner's series, Part 1 by the owner)
 
 Owner (2026-12-10): "сделай каждый день по 2 таких видео и выкладывай в ютуб и инстаграм"
@@ -45,7 +60,7 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
 | 12-11 | 1 (morning) | THE DOLL Part 1 (ep04.py): she finds a doll in the last moving box, sits it on the sofa, leaves the camera recording all night; playback: frame by frame the doll walks towards the camera; she looks up, the sofa is empty; on screen the doll turns its head and smiles. | published (IG Dgy5Ta1RvFF, YT xIrlG6YdLUQ) |
 | 12-11 | 2 (evening) | THE DOLL Part 2 (ep05.py): she searches with the torch; the doll is back on the sofa, perfectly still; through the camera its button eyes follow her. She tapes it inside a box and puts the box outside the door. Night, camera recording. Morning playback: the box opens... and it is HER, sleepwalking, who carries the doll back to the sofa and sits it down. Final: she stares at her own hands; on the sofa the doll's stitched smile grows / it winks. THE END · new story tomorrow. | published |
 | 12-12 | 1 (morning) | 1% Part 1 (ep06.py): 3:12 a.m. power cut; camera night vision is the only light; battery 3%: a long-limbed crawler in the corner; 2%: crawling closer; 1%: at the lens; screen goes black, "NO POWER"... something breathes next to her ear (two eyes open in the black). | published |
-| 12-12 | 2 (evening) | 1% Part 2 (ep07.py, plan): total darkness; she gropes to the boxes, finds the charger, plugs in — no power. A lightning flash: the room is empty. The power comes back, lights on, everything normal; she laughs, sets the camera to charge on the box. Its screen turns on by itself: REC — and on the screen the crawler is clinging to her back. THE END · new story tomorrow. | planned |
+| 12-12 | 2 (evening) | 1% Part 2 (ep07.py, plan, MULTI-LOCATION): pitch black living room, she crawls out to the HALLWAY by touch; the fuse box: she flips it, the hallway bulb flickers on; through the window (STREET shot) every house on the street has light, only hers was dark: someone switched off HER power. KITCHEN: she plugs the camera in to charge on the counter, fridge hums; relief. The camera screen turns on by itself: REC, the battery 1%... and on the screen the crawler is clinging to her back. Twist ending in the BEDROOM: she wakes, morning, it was a dream... the charging camera on the nightstand shows a recording made at 3:12 she never made: her, asleep, and the crawler sitting on her bed. THE END · new story tomorrow. | planned |
 
 ## Making an episode
 - `cd videos/cartoon`, copy the latest `epNN.py` to the next number, write new shots with the
