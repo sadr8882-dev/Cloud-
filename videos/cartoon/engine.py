@@ -558,6 +558,8 @@ def girl(ctx, x, y, s=1.0, walk=None, eyes='dot', look=(0, 0), mouth='line', bli
                 ellipse(ctx, sx * 30 + ex * 6, hy + 6 + ey * 6, 8, 8); fill(ctx, INK)
         if mouth == 'o':
             ellipse(ctx, 0, hy + 50, 10, 14); fill(ctx, INK)
+        elif mouth == 'smile':
+            ctx.move_to(-16, hy + 44); ctx.curve_to(-8, hy + 56, 8, hy + 56, 16, hy + 44); stroke(ctx, INK, 4)
         elif mouth == 'frown':
             ctx.move_to(-14, hy + 52); ctx.curve_to(-6, hy + 44, 6, hy + 44, 14, hy + 52); stroke(ctx, INK, 4)
         else:
@@ -960,3 +962,98 @@ CAST.update(
     leo=dict(skin='#f0d7bd', hair='#c76b2a', top='#e07b2a', apron='#e07b2a', leg='#b86420', shoe='#2a2a30', hairstyle='spiky'),
     mia=dict(skin='#e8c9a8', hair='#1a1a1a', top='#5a9a7a', apron='#3e6e57', leg='#3e6e57', hairstyle='long', glasses=True),
 )
+
+
+# ---------------------------------------------------------------- station med bay + alien (story 12-12b)
+def med_bay(ctx, xray_fn=None, t=0.0, alarm=0.0):
+    """white medical module: big x-ray lightbox on the wall (x 160..920, y 300..860), bed, green cross, cabinet."""
+    FY = 1180
+    _panels(ctx, 0, 0, W, FY, '#dfe4ea', '#c4cad3')
+    ctx.rectangle(0, 0, W, 90); fill(ctx, rgb('#aab1bc'))
+    for x in range(60, W, 240):
+        rrect(ctx, x, 30, 140, 30, 12); fill(ctx, rgb('#f4f7ff'))
+    rrect(ctx, 140, 280, 800, 600, 20); fill(ctx, rgb('#2a2e36'))       # lightbox frame
+    ctx.rectangle(160, 300, 760, 560); fill(ctx, rgb('#0a1a33'))
+    if xray_fn:
+        ctx.save(); ctx.rectangle(160, 300, 760, 560); ctx.clip(); xray_fn(ctx, 160, 300, 760, 560, t); ctx.restore()
+    ctx.rectangle(40, 140, 70, 24); fill(ctx, rgb('#3ad17a')); ctx.rectangle(63, 117, 24, 70); fill(ctx, rgb('#3ad17a'))
+    rrect(ctx, 960, 420, 100, 460, 10); fill(ctx, rgb('#c4cad3'))         # cabinet
+    for y in (560, 720):
+        ctx.move_to(960, y); ctx.line_to(1060, y); stroke(ctx, rgb('#9aa1ad'), 4)
+    ctx.rectangle(0, 960, 120, 40); fill(ctx, rgb('#e8eaf0'))             # bed edge (left)
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb('#9aa3ae'))
+    for i in range(1, 10):
+        y = FY + i * i * 8 + i * 18
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#8a929d'), 3)
+    if alarm > 0:
+        ctx.set_source_rgba(0.9, 0.05, 0.05, 0.25 * alarm); ctx.paint()
+    return FY
+
+
+def _halo(ctx, x, y, r, col, a):
+    g = cairo.RadialGradient(x, y, 0, x, y, r)
+    g.add_color_stop_rgba(0, col[0], col[1], col[2], a); g.add_color_stop_rgba(1, col[0], col[1], col[2], 0)
+    ctx.set_source(g); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.fill()
+
+
+def alien_pup(ctx, x, y, s=1.0, t=0.0, blink=False, glow=1.0, look=(0, 0), happy=0.0):
+    """small cute glowing stowaway, bottom-centre at (x, y); s=1 is ~200 px tall."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    breathe = 1 + 0.03 * math.sin(t * 5)
+    _halo(ctx, 0, -100, 190, (0.4, 1, 0.85), 0.35 * glow)
+    for side in (-1, 1):                                          # antennae
+        ctx.move_to(side * 30, -170); ctx.curve_to(side * 40, -230, side * 70, -240, side * 75 + math.sin(t * 4) * 6, -262)
+        stroke(ctx, rgb('#3fbfa0'), 7)
+        ellipse(ctx, side * 75 + math.sin(t * 4) * 6, -262, 13, 13); fill(ctx, rgb('#c8fff0'))
+    ellipse(ctx, 0, -50, 70 * breathe, 50); fill(ctx, rgb('#4fd6b4'))       # body
+    ellipse(ctx, 0, -125, 95 * breathe, 80); fill(ctx, rgb('#5ee6c4'))      # head
+    ellipse(ctx, 0, -40, 34, 22); fill(ctx, rgb('#a6f5e1'))               # belly
+    hb = 1 + 0.25 * max(0, math.sin(t * 9))
+    ellipse(ctx, 0, -48, 9 * hb, 9 * hb); fill(ctx, rgb('#ff7aa8'))         # visible fast heart
+    for side in (-1, 1):
+        ex, ey = side * 38, -130
+        if blink:
+            ctx.move_to(ex - 22, ey); ctx.line_to(ex + 22, ey); stroke(ctx, rgb('#10302a'), 6)
+        else:
+            ellipse(ctx, ex, ey, 26, 32); fill(ctx, rgb('#10141c'))
+            ellipse(ctx, ex + look[0] * 6 - 8, ey + look[1] * 6 - 12, 9, 10); fill(ctx, (1, 1, 1))
+            ellipse(ctx, ex + look[0] * 6 + 8, ey + look[1] * 6 + 8, 4, 4); fill(ctx, (1, 1, 1))
+    if happy > 0:
+        ctx.arc(0, -98, 16, 0.2, math.pi - 0.2); stroke(ctx, rgb('#10302a'), 5)
+    else:
+        ellipse(ctx, 0, -95, 7, 6); fill(ctx, rgb('#10302a'))
+    for side in (-1, 1):                                          # little hands + feet
+        ellipse(ctx, side * 66, -60, 16, 12); fill(ctx, rgb('#3fbfa0'))
+        ellipse(ctx, side * 34, -4, 24, 10); fill(ctx, rgb('#3fbfa0'))
+    ctx.restore()
+
+
+def backpack(ctx, x, y, s=1.0, open_=0.0, wiggle=0.0, t=0.0):
+    """orange backpack standing on the floor, bottom-centre at (x, y). open_ 0..1 opens the top zip."""
+    ctx.save(); ctx.translate(x + math.sin(t * 30) * 6 * wiggle, y); ctx.scale(s, s)
+    rrect(ctx, -130, -300, 260, 300, 50); fill(ctx, rgb('#c45a1c'))
+    rrect(ctx, -95, -150, 190, 120, 24); fill(ctx, rgb('#a84a16'))
+    ctx.move_to(-110, -250); ctx.line_to(110, -250); stroke(ctx, rgb('#3a2a20'), 6)
+    if open_ > 0:
+        ellipse(ctx, 0, -250, 105 * open_, 34 * open_); fill(ctx, rgb('#1a1210'))
+    ctx.move_to(-60, -300); ctx.curve_to(-60, -360, 60, -360, 60, -300); stroke(ctx, rgb('#3a2a20'), 12)
+    ctx.restore()
+
+
+def egg(ctx, x, y, s=1.0, crack=0.0, glow=1.0, t=0.0, ph=0.0):
+    """alien egg, bottom-centre at (x, y). crack 0..1: glowing cracks, then a top piece lifts."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    pulse = 0.6 + 0.4 * math.sin(t * 6 + ph)
+    _halo(ctx, 0, -90, 150, (0.4, 1, 0.85), 0.25 * glow * pulse)
+    ellipse(ctx, 0, -85, 62, 88); fill(ctx, rgb('#b8a6d9'))
+    ellipse(ctx, -18, -110, 14, 22); fill(ctx, (1, 1, 1), 0.35)
+    if crack > 0:
+        ctx.move_to(-55, -120); ctx.line_to(-25, -100); ctx.line_to(-5, -130); ctx.line_to(20, -98); ctx.line_to(55, -125)
+        stroke(ctx, rgb('#9fffe6'), 6, min(1, crack * 2))
+    if crack > 0.6:
+        lift = (crack - 0.6) * 2.5
+        ctx.save(); ctx.translate(10 * lift, -60 * lift); ctx.rotate(0.4 * lift)
+        ellipse(ctx, 0, -150, 48, 30); fill(ctx, rgb('#b8a6d9')); ctx.restore()
+        ellipse(ctx, -14, -125, 10, 12); fill(ctx, rgb('#10141c'))
+        ellipse(ctx, 14, -125, 10, 12); fill(ctx, rgb('#10141c'))
+    ctx.restore()
