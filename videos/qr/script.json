@@ -1,0 +1,11 @@
+[
+  {"id":"intro",   "text":"You scan them everywhere. But where did QR codes actually come from?"},
+  {"id":"factory", "text":"In nineteen ninety-four, a Japanese company called Denso Wave needed a better way to track car parts in its factories."},
+  {"id":"barcode", "text":"Old barcodes could hold only about twenty characters. Engineer Masahiro Hara wanted way more."},
+  {"id":"go",      "text":"His idea came from the board game Go. Black and white stones on a grid."},
+  {"id":"bits",    "text":"A QR code is a grid of tiny squares. Each square is a one or a zero, a secret message made of pixels."},
+  {"id":"finder",  "text":"The three big squares in the corners show your camera where the code is, even if it's upside down."},
+  {"id":"damage",  "text":"It can still be read even when up to thirty percent of it is damaged."},
+  {"id":"free",    "text":"The best part? Denso Wave chose not to charge anyone for using it. That's why QR codes are everywhere."},
+  {"id":"outro",   "text":"Follow for more everyday things, explained simply."}
+]

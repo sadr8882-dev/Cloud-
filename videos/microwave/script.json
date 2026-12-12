@@ -1,0 +1,10 @@
+[
+  {"id":"intro",   "text":"You use it every day. But how does a microwave actually heat your food?"},
+  {"id":"magnetron","text":"Inside, there's a little gadget called a magnetron. It shoots invisible waves. Microwaves."},
+  {"id":"speed",   "text":"These waves flip back and forth about two and a half billion times every second."},
+  {"id":"dance",   "text":"The water in your food tries to follow them, so its tiny molecules spin back and forth like crazy dancers."},
+  {"id":"heat",    "text":"All that wiggling rubs against the neighbors and turns into heat. Wiggle equals warm."},
+  {"id":"walls",   "text":"The metal walls bounce the waves around inside, and the spinning plate helps everything heat evenly."},
+  {"id":"history", "text":"And it was discovered by accident. In the nineteen-forties, engineer Percy Spencer stood next to a radar magnetron, and the chocolate bar in his pocket melted."},
+  {"id":"outro",   "text":"Follow for more everyday things, explained simply."}
+]
