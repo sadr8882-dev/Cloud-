@@ -558,7 +558,7 @@ mom = char("mom", skin=(0.86, 0.62, 0.48), shirt=(0.56, 0.64, 0.52), pants=(0.36
            hair_color=(0.55, 0.3, 0.22), height=1.72, face="smile", shirt_tex="knitted_fleece", pants_tex="caban")
 dad = char("dad", skin=(0.8, 0.56, 0.42), shirt=(0.3, 0.27, 0.25), pants=(0.2, 0.2, 0.23), hair="pack:brown",
            height=1.92, face="smile", shirt_tex="caban", pants_tex="caban")
-dad_hat = hat(dad, "fedora", 1.55, 0.72, rgb=(0.32, 0.29, 0.27))
+dad_hat = hat(dad, "fedora", 1.55, 0.72, rgb=(0.2, 0.18, 0.17))
 mailman = char("mailman", skin=(0.74, 0.52, 0.4), shirt=(0.16, 0.24, 0.42), pants=(0.16, 0.21, 0.36), hair="pack:brown",
                hair_color=(0.5, 0.2, 1.4), height=1.86, face="content", shirt_tex="caban", pants_tex="caban")
 hat(mailman, "flat_cap", 1.2, 0.74, -0.05, rgb=(0.55, 0.65, 0.95), rough=0.45)
@@ -627,9 +627,9 @@ def hands_mid(c):
 
 
 # ================================================================== letters and envelopes
-letter_vil = paper_plane("letter_vil", "letter_vil.png", 0.21)
-letter_pratt = paper_plane("letter_pratt", "letter_pratt.png", 0.21)
-letter_owen = paper_plane("letter_owen", "letter_owen.png", 0.21)
+letter_vil = paper_plane("letter_vil", "letter_vil.png", 0.21, thick=0.002)
+letter_pratt = paper_plane("letter_pratt", "letter_pratt.png", 0.21, thick=0.002)
+letter_owen = paper_plane("letter_owen", "letter_owen.png", 0.21, thick=0.002)
 env_owen = paper_plane("env_owen", "envelope_owen.png", 0.23, thick=0.003)
 env_floor = paper_plane("env_floor", "envelope_owen.png", 0.23, thick=0.003)
 QUEUE_LETTERS = [paper_plane(f"qenv{i}", "envelope_vil.png", 0.2, thick=0.003) for i in range(4)]
@@ -786,6 +786,24 @@ VL.update()
 print("HALL DOOR after hinge", L.world_bbox([hall_door]))
 print("HALL DOOR x", DOOR_X, "y", DOOR_Y0, DOOR_Y1)
 
+# the asset's wall is solid behind its door: cut a real doorway so the door can open onto the dark
+bpy.ops.mesh.primitive_cube_add(size=1, location=(DOOR_X, (DOOR_Y0 + DOOR_Y1) / 2, 1.27))
+_cut = bpy.context.object
+_cut.scale = (0.5, DOOR_Y1 - DOOR_Y0 - 0.02, 2.54)
+VL.update()
+for o in meshes_of(hall_root):
+    if o is hall_door or o.name.startswith("doorframe") or o.name.startswith("floor"):
+        continue
+    mn_, mx_ = L.world_bbox([o])
+    if mx_.x > DOOR_X - 0.2 and mn_.y < DOOR_Y1 and mx_.y > DOOR_Y0:
+        bo = o.modifiers.new("doorway", "BOOLEAN")
+        bo.operation = "DIFFERENCE"
+        bo.solver = "EXACT"
+        bo.object = _cut
+        print("DOORWAY cut", o.name)
+_cut.hide_render = True
+_cut.hide_viewport = True
+
 # cold street light leaking under the door, two shadows of feet on it during the knocking
 bpy.ops.mesh.primitive_plane_add(size=1, location=(DOOR_X + 0.004, (DOOR_Y0 + DOOR_Y1) / 2, 0.009))
 gap = bpy.context.object
@@ -901,7 +919,7 @@ T_HIT = T_FALL + 1.05
 K_END = WORD_END("KNOCKS.", LT(10))
 KNOCKS = [K_END + 0.12, K_END + 0.62, K_END + 0.92]
 T_SLIDE = LT(6) + 1.9                          # envelope slides in on "...slid under Owen's door"
-T_DOOR = SC[12][0] + 0.3                      # the latch gives as the last line starts
+T_DOOR = SC[12][0] + 0.15                     # the latch gives as the last line starts
 print("TIMES open", round(T_OPEN, 2), "fall", round(T_FALL, 2), "knocks", [round(k, 2) for k in KNOCKS], "slide", round(T_SLIDE, 2))
 json.dump({"knocks": KNOCKS, "fall": T_FALL, "hit": T_HIT, "slide": T_SLIDE, "door": T_DOOR, "under_door": LT(6)},
           open(os.path.join(os.path.dirname(os.environ["TL"]), "events.json"), "w"))
@@ -977,10 +995,9 @@ def camera(t):
         u = smooth((t - SC[5][0]) / (SC[6][0] - SC[5][0]))
         d_ = (K_OWEN - K_MOM).normalized()                   # over Owen's shoulder onto Mom's face
         pp = Vector((d_.y, -d_.x))
-        c0 = K_OWEN + d_ * 1.45 - pp * 0.7
-        c1 = K_OWEN + d_ * 1.2 - pp * 0.62
-        hm = head_of(mom)
-        return Vector((c0.x, c0.y, KIT_Z + 1.62)).lerp(Vector((c1.x, c1.y, KIT_Z + 1.58)), u), hm + Vector((0, 0, -0.2)), 30, 0
+        m = (K_OWEN + K_MOM) / 2
+        return Vector((m.x + 0.9, m.y - 2.6, KIT_Z + 1.45)).lerp(Vector((m.x + 0.7, m.y - 2.15, KIT_Z + 1.4)), u), \
+            Vector((m.x - 0.1, m.y, KIT_Z + 1.25)), 32, 0
     if t < SC[7][0]:                                         # 6: night, the envelope slides under the door
         u = smooth((t - SC[6][0]) / (SC[7][0] - SC[6][0]))
         return Vector((DOOR_X - 1.6, DOOR_MID.y - 0.35, 0.22)).lerp(Vector((DOOR_X - 1.15, DOOR_MID.y - 0.25, 0.16)), u), \
@@ -991,8 +1008,8 @@ def camera(t):
         return p_, tg, 30, 0
     if t < SC[9][0]:                                         # 8: the letter
         u = smooth((t - SC[8][0]) / (SC[9][0] - SC[8][0]))
-        p_, tg = pov(owen_pj, letter_owen, ahead=lerp(0.3, 0.38, u))
-        return p_, tg, lerp(30, 36, u), 0
+        p_, tg = pov(owen_pj, letter_owen, ahead=lerp(0.3, 0.36, u))
+        return p_, tg + Vector((0, 0, 0.02)), lerp(25, 28, u), 0
     if t < SC[10][0]:                                        # 9: the family photo, push in on Dad
         fc = frame.matrix_world.translation + Vector((0, 0, 0.31))
         u = smooth((t - SC[9][0]) / (SC[10][0] - SC[9][0]))
@@ -1087,7 +1104,7 @@ def update(scn, *_):
             u = smooth((t - T_OPEN) / 0.7)
             p_stand(reader, t, nod=-0.38 * u + 0.05 if t < LT(1, 1) else lerp(-0.3, 0.08, smooth((t - LT(1, 1)) / 0.6)),
                     arms=HOLD)
-            hold_paper(letter_vil, reader, tilt=lerp(1.4, 1.0, u), up=0.085, fwd=0.06, wob=0.004, t=t)
+            hold_paper(letter_vil, reader, tilt=lerp(1.4, 1.0, u), up=0.15, fwd=0.06, wob=0.004, t=t)
             reader.set_face("worried" if t < LT(1, 1) else "content")
         else:
             p_stand(reader, t)
@@ -1149,7 +1166,7 @@ def update(scn, *_):
         elif t < SC[9][0]:
             hold = env_owen if t < SC[8][0] else letter_owen
             p_stand(owen_pj, t, nod=-0.42, arms=HOLD)
-            hold_paper(hold, owen_pj, tilt=1.0, up=0.085, fwd=0.05, wob=0.01 if t >= SC[8][0] else 0.004, t=t)
+            hold_paper(hold, owen_pj, tilt=1.0, up=0.085 if t < SC[8][0] else 0.19, fwd=0.05, wob=0.01 if t >= SC[8][0] else 0.004, t=t)
             owen_pj.set_face("worried" if t < LT(8, 1) else "scared")
         elif t < SC[10][0]:
             p_stand(owen_pj, t, look_y=-0.6)
@@ -1177,7 +1194,7 @@ def update(scn, *_):
         for ft in FEET:
             ft.hide_render = not (KNOCKS[0] - 0.8 < t < SC[12][0] + 0.5)
         # the latch gives
-        du = smooth((t - T_DOOR) / 2.6)
+        du = smooth((t - T_DOOR) / 1.5)
         door_pivot.rotation_euler.z += -math.radians(16) * du
         outside_light.data.energy = 120.0 * du
         gap.hide_render = gap_light.hide_render = not night
