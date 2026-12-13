@@ -181,3 +181,5 @@ Template: videos/explainer/kola.py (run from that folder). Flat illustrations wi
 yellow outlined labels, "CHAPTER N" badges, depth rulers/diagrams/maps, captions 3-4 words at a time with the
 spoken word in yellow (caption=caption, speed=1.05 in engine.render), calm pad music + whooshes.
 ~60 s, vertical, English narration (am_liam). Facts must be checked; no myths. YouTube category 27 (Education).
+
+## CARTOON QUALITY (owner 2026-12-13): use ENGINE v2 (videos/cartoon/fx2.py) for every cartoon part. See STORY.md bottom.
