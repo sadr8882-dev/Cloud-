@@ -886,11 +886,11 @@ def subtitle(ctx, s):
 
 
 # ---------------------------------------------------------------- render
-def render(shots, sound, out='out.mp4', preview=False, vo=None):
+def render(shots, sound, out='out.mp4', preview=False, vo=None, caption=None, speed=0.98):
     """shots: list of (duration, fn(ctx, t, T)). sound: fn(mixer, starts) adds events.
     vo: narration [(shot_index, offset, text)]; shots stretch so every line fits; subtitles drawn."""
     shots = list(shots)
-    vol = make_vo(vo) if vo else []
+    vol = make_vo(vo, speed) if vo else []
     fixed, last = [], {}                               # lines in one shot never overlap
     for si, off, txt, smp in sorted(vol, key=lambda v: (v[0], v[1])):
         off = max(off, last.get(si, -1.0) + 0.25)
@@ -926,9 +926,10 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None):
         for vi, off, txt, smp in vol:
             t0 = starts[vi] + off
             if t0 <= t < t0 + len(smp) / SR + 0.15:
-                cur = txt
+                cur = (txt, (t - t0) / (len(smp) / SR))
         if cur:
-            subtitle(ctx, cur)
+            if caption: caption(ctx, cur[0], min(1.0, cur[1]))
+            else: subtitle(ctx, cur[0])
         if proc: proc.stdin.write(surf.get_data())
         if preview and (f % FPS == FPS // 2):
             surf.write_to_png(f'preview_{f // FPS:02d}.png')
