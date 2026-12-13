@@ -96,3 +96,11 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
   insurance investigators hired to test the museum. Twist 2 (final): Rex opens his hand — the Blue Moon he
   took is a fake too... the case was empty before they arrived; a third thief is out there. Or: Zoe's laptop
   shows CAM 4 — someone in a white mask waving at the camera with the real diamond. THE END · new story tomorrow.
+
+- 12-13 "THE BLUE MOON" Part 2 (ep11.py) — PUBLISHED with ENGINE v2 (fx2.py). The finale ran early (12:50 UTC) because
+  the owner asked for higher-quality art/animation/FX/sound. Twists: night guard Hale's secret room of stolen originals;
+  Rex & Zoe are hired security auditors; the diamond is fake; masked thief waves on CAM 4.
+  ENGINE v2 (use for ALL new episodes): `from fx2 import *` — person2() shaded characters with lip-sync
+  (talk=voice_level()), hall2/storeroom/street2/car sets, dust/sparks/ring/flash particles, make_post() bloom+grain+grade,
+  foley/siren/shutter/music()/reverb sound; dialogue lines in character voices: VO=(shot, off, text, 'bm_george', speed).
+  Render takes ~10 min; compress the result (ffmpeg -crf 25 -maxrate 5M) before hosting (grain makes raw output 280 MB).

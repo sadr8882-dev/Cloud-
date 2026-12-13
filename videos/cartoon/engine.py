@@ -858,8 +858,11 @@ def make_vo(lines, speed=0.98):
     from kokoro_onnx import Kokoro
     k = Kokoro(f"{KOKORO_DIR}/kokoro-v1.0.onnx", f"{KOKORO_DIR}/voices-v1.0.bin")
     out = []
-    for si, off, txt in lines:
-        smp, sr = k.create(txt, voice=VOICE, speed=speed, lang='en-us')
+    for item in lines:                                  # (shot, offset, text[, voice[, speed]])
+        si, off, txt = item[:3]
+        vc = item[3] if len(item) > 3 and item[3] else VOICE
+        sp_ = item[4] if len(item) > 4 else speed
+        smp, sr = k.create(txt, voice=vc, speed=sp_, lang='en-gb' if vc.startswith('b') else 'en-us')
         if sr != SR:
             idx = np.linspace(0, len(smp) - 1, int(len(smp) * SR / sr))
             smp = np.interp(idx, np.arange(len(smp)), smp)
@@ -886,7 +889,14 @@ def subtitle(ctx, s):
 
 
 # ---------------------------------------------------------------- render
-def render(shots, sound, out='out.mp4', preview=False, vo=None, caption=None, speed=0.98):
+VOICE_LEVEL = 0.0                                  # current narrator loudness 0..1 (for lip-sync), set per frame
+
+
+def voice_level():
+    return VOICE_LEVEL
+
+
+def render(shots, sound, out='out.mp4', preview=False, vo=None, caption=None, speed=0.98, post=None, finish=None):
     """shots: list of (duration, fn(ctx, t, T)). sound: fn(mixer, starts) adds events.
     vo: narration [(shot_index, offset, text)]; shots stretch so every line fits; subtitles drawn."""
     shots = list(shots)
@@ -913,13 +923,21 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None, caption=None, sp
                                  '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
                                  '-pix_fmt', 'yuv420p', 'video.mp4'], stdin=subprocess.PIPE)
     nf = int(round(dur * FPS))
+    global VOICE_LEVEL
+    vmix = np.zeros(int((dur + 2) * SR))               # voice track for lip-sync
+    for vi, off, txt, smp in vol:
+        i0 = int((starts[vi] + off) * SR); vmix[i0:i0 + len(smp)] += smp[:len(vmix) - i0]
+    vpk = np.abs(vmix).max() + 1e-9
     si = 0
     for f in range(nf):
         t = f / FPS
         while si + 1 < len(shots) and t >= starts[si + 1]:
             si += 1
         d, fn = shots[si]
+        if preview and (f % FPS != FPS // 2): continue            # previews: only the stills we save
         ctx.save(); ctx.set_source_rgb(0, 0, 0); ctx.paint()
+        i0 = int(t * SR); seg_ = vmix[i0:i0 + 1100]
+        VOICE_LEVEL = float(min(1.0, (np.sqrt(np.mean(seg_ ** 2)) / vpk) * 3.2)) if len(seg_) else 0.0
         fn(ctx, t - starts[si], d)
         ctx.restore()
         cur = None                                     # only the newest active line
@@ -930,13 +948,22 @@ def render(shots, sound, out='out.mp4', preview=False, vo=None, caption=None, sp
         if cur:
             if caption: caption(ctx, cur[0], min(1.0, cur[1]))
             else: subtitle(ctx, cur[0])
-        if proc: proc.stdin.write(surf.get_data())
+        if post:
+            data = post(surf, t, si, t - starts[si])
+        else:
+            data = surf.get_data()
+        if proc: proc.stdin.write(data)
         if preview and (f % FPS == FPS // 2):
-            surf.write_to_png(f'preview_{f // FPS:02d}.png')
+            if post:
+                from PIL import Image
+                Image.frombuffer('RGBA', (W, H), bytes(data), 'raw', 'BGRA', 0, 1).convert('RGB').save(f'preview_{f // FPS:02d}.png')
+            else:
+                surf.write_to_png(f'preview_{f // FPS:02d}.png')
     if proc:
         proc.stdin.close(); proc.wait()
     mx = Mixer(dur)
     sound(mx, starts)
+    if finish: finish(mx)                              # e.g. reverb on the effects bus
     if vol:                                            # duck effects under the narrator, then add the voice
         o = mx.out
         o /= (np.abs(o).max() + 1e-9)
