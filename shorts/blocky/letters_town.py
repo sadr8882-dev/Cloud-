@@ -589,6 +589,13 @@ VILLAGERS = [char(f"vil{i}", face="content", **sp) for i, sp in enumerate(VILL_S
 reader = VILLAGERS[4]                                      # the man reading his letter in shot 1
 
 CAST = [owen, owen_pj, mom, dad, mailman, pratt] + VILLAGERS
+# Owen's night close-ups (letter in his hands): random-walk SSS through the rig's overlapping
+# hand shells draws dark triangle lines on the skin. No SSS on the pyjama Owen only.
+for _m in bpy.data.materials:
+    if _m.name.startswith("owen_pj") and _m.use_nodes:
+        for _n in _m.node_tree.nodes:
+            if _n.type == "BSDF_PRINCIPLED":
+                _n.inputs["Subsurface Weight"].default_value = 0.0
 for _c in CAST:                                            # floor rays must never land on a character's head
     for _o in [_c.root] + list(_c.root.children_recursive):
         _o["noground"] = 1
