@@ -653,6 +653,8 @@ letter_pratt = paper_plane("letter_pratt", "letter_pratt.png", 0.21, thick=0.002
 letter_owen = paper_plane("letter_owen", "letter_owen.png", 0.21, thick=0.002)
 env_owen = paper_plane("env_owen", "envelope_owen.png", 0.23, thick=0.003)
 env_floor = paper_plane("env_floor", "envelope_owen.png", 0.23, thick=0.003)
+for _p in (letter_owen, env_owen, env_floor):   # night close-ups: random-walk SSS drew the grid's triangles on the paper
+    _p.active_material.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.0
 QUEUE_LETTERS = [paper_plane(f"qenv{i}", "envelope_vil.png", 0.2, thick=0.003) for i in range(4)]
 PAPERS = [letter_vil, letter_pratt, letter_owen, env_owen, env_floor] + QUEUE_LETTERS
 for o in PAPERS:

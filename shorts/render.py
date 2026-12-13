@@ -34,6 +34,7 @@ FONT = next(p for p in [
     "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
 ] if os.path.exists(p))
 CAP_Y = 1180      # top of the caption band
+CAP_Y_LOW = 1290  # used inside timeline["cap_low"] spans (e.g. a letter close-up whose text sits behind the band)
 XF = 0.35         # crossfade between scenes, seconds
 
 
@@ -398,7 +399,8 @@ class Renderer:
         for a, b, c in self.tl["caps"]:
             if a <= t < b:
                 cap = self.caption(c, 1.12 if t - a < 0.07 else 1.0)
-                fr.paste(cap, (0, CAP_Y), cap)
+                y = CAP_Y_LOW if any(lo <= t < hi for lo, hi in self.tl.get("cap_low", [])) else CAP_Y
+                fr.paste(cap, (0, y), cap)
                 break
         return fr
 
