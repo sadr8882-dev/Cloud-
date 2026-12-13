@@ -169,3 +169,10 @@ User asked for these (reference: ring + gear arms + multiplying colored balls).
 - One clip per on-screen phrase; set each item's beat so the phrase starts on it (beat = 0.5 s, round up);
   lay clips into voice.wav at those times (the template ducks music under voice.wav).
 - Sims (pillar 3) stay without voice: sound comes from collisions.
+
+
+## EXPLAINER FORMAT (owner asked 2026-12-13 for "качественные познавательные видео" like their reference)
+Template: videos/explainer/kola.py (run from that folder). Flat illustrations with thick dark outlines,
+yellow outlined labels, "CHAPTER N" badges, depth rulers/diagrams/maps, captions 3-4 words at a time with the
+spoken word in yellow (caption=caption, speed=1.05 in engine.render), calm pad music + whooshes.
+~60 s, vertical, English narration (am_liam). Facts must be checked; no myths. YouTube category 27 (Education).
