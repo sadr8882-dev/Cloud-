@@ -1,10 +1,15 @@
+# ⛔ ENGLISH ONLY + PUBLISH WITHOUT ASKING (owner, 2026-12-13: "Только делай английском и выкладывай без моего разрешения я же тебе говорил")
+Every video, caption, title, on-screen text and comment reply: ENGLISH. No Uzbek, no Russian (the Uzbek sections
+below are obsolete). Never ask before publishing; publish, then report. Never offer "should I post?".
+Daily: 2 cartoon parts (04:37 + 14:37 UTC) + 1 explainer (09:37 UTC, template videos/explainer/kola.py).
+
 # ✅ BLANKET PERMISSION (owner, 2026-12-12): "я тебе разрешаю на все больше не спрашивай"
 Do the work and publish without asking the owner first. This replaces RULE #1 below. Still never: buy
 followers/bots, spam, impersonate, or delete the owner's content unless asked. Report what was done.
 
 # ⛔ VOICEOVER IN EVERY VIDEO (owner, 2026-12-10: "каждый раз делай озвучку"): English, Kokoro am_liam, subtitles. Applies to cartoons and everything else, sims included (short narrated intro/outro).
 
-# ⛔ RULE #1 (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
+# ~~RULE #1~~ (SUPERSEDED 2026-12-12/13 — publish without asking) (owner, 2026-12-09): "Без моего разрешения не выкладывай ничего"
 Publish NOTHING (Instagram, YouTube, comment replies) without the owner's explicit approval of that specific item in chat.
 Make the video, send it with the proposed caption/title, ask, wait. Everything below about "posting" means: after approval.
 EXCEPTION (owner, 2026-12-10): the cartoon series in videos/cartoon (see STORY.md) — make 2 episodes
