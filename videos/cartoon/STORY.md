@@ -83,3 +83,16 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
 - 2026-12-10 evening: Part 3 «Don't turn around» — finale published, voiced. IG https://www.instagram.com/reel/DgxZLpBTyQv/ · YT https://www.youtube.com/shorts/6RHsbfqEJfg. Owner's story is finished; from 2026-12-11 morning: a NEW two-part story every day.
 
 - 12-12b Part 2 (ep09.py): HEARTBEAT 4 finale — PUBLISHED. IG https://www.instagram.com/reel/Dg2i9eZvzHM/ · YT https://www.youtube.com/shorts/1ffhTanDjnc (not-for-kids flag pending quota). New location: med bay. Next story (12-13): NEW genre/world/cast — not sci-fi, not horror.
+
+- 12-13 "THE BLUE MOON" — genre: HEIST thriller. NEW world: city museum at night + hacker van. NEW cast: Rex (old
+  safecracker, black cap), Zoe (hacker, purple hair, glasses).
+  Part 1 (ep10.py): Zoe loops the cameras for 60 s; Rex crosses the laser floor, lifts the glass, takes the
+  Blue Moon at 0:10... Zoe: "someone else is in the building" — a tall shadow with a flashlight right behind
+  Rex at 0:01. CUT.
+  Part 2 (ep11.py, tonight): the shadow is the museum's night guard, Mr. Hale — he's been stealing the real art
+  for years and hanging fakes (new location: guard's secret storage room full of "originals"). He wants the
+  diamond too. Zoe replays her camera loop: it recorded Hale, not Rex. Lasers/locks: Rex trips a laser on
+  purpose, every door locks with Hale inside the storeroom. Police arrive. Twist 1: Rex and Zoe are
+  insurance investigators hired to test the museum. Twist 2 (final): Rex opens his hand — the Blue Moon he
+  took is a fake too... the case was empty before they arrived; a third thief is out there. Or: Zoe's laptop
+  shows CAM 4 — someone in a white mask waving at the camera with the real diamond. THE END · new story tomorrow.

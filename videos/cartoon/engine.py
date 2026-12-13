@@ -1057,3 +1057,112 @@ def egg(ctx, x, y, s=1.0, crack=0.0, glow=1.0, t=0.0, ph=0.0):
         ellipse(ctx, -14, -125, 10, 12); fill(ctx, rgb('#10141c'))
         ellipse(ctx, 14, -125, 10, 12); fill(ctx, rgb('#10141c'))
     ctx.restore()
+
+
+# ---------------------------------------------------------------- museum heist (story 12-13)
+def museum_facade(ctx, t=0.0, lit=0.2):
+    """night: city museum front with columns, steps, a banner 'THE BLUE MOON'. moon top right."""
+    ctx.set_source_rgb(*rgb('#0d1630')); ctx.paint()
+    stars(ctx, 0, 0, W, 600, seed=21, n=70)
+    ellipse(ctx, 870, 230, 70, 70); fill(ctx, rgb('#f2efd9'))
+    ctx.move_to(90, 640); ctx.line_to(540, 420); ctx.line_to(990, 640); ctx.close_path(); fill(ctx, rgb('#c9c3b4'))
+    ctx.rectangle(90, 640, 900, 60); fill(ctx, rgb('#b5ae9e'))
+    ctx.rectangle(110, 700, 860, 470); fill(ctx, rgb('#a59e8f'))
+    for k in range(6):
+        x = 150 + k * 156
+        ctx.rectangle(x, 700, 64, 470); fill(ctx, rgb('#d8d2c3'))
+        ctx.rectangle(x - 10, 700, 84, 26); fill(ctx, rgb('#c9c3b4'))
+    rrect(ctx, 470, 880, 140, 290, 12); fill(ctx, rgb('#2a2620'))
+    ctx.rectangle(330, 760, 420, 90); fill(ctx, rgb('#1f3d8a'))
+    text(ctx, 'THE BLUE MOON', 540, 818, 44, rgb('#e8eefc'))
+    for i in range(4):
+        ctx.rectangle(60 - i * 20, 1170 + i * 40, 960 + i * 40, 40); fill(ctx, rgb(['#8e887a', '#85806f', '#7c7766', '#73705f'][i]))
+    ctx.rectangle(0, 1330, W, H - 1330); fill(ctx, rgb('#1d2333'))
+    ctx.set_source_rgba(0.02, 0.03, 0.1, 0.55 - lit * 0.3); ctx.paint()
+
+
+def van_interior(ctx, laptop_fn=None, t=0.0):
+    """dark van: wall of gear, a laptop on a desk (screen 250..830 x 640..1000), red work light."""
+    ctx.set_source_rgb(*rgb('#1a1c22')); ctx.paint()
+    for x in range(0, W, 160):
+        ctx.move_to(x, 0); ctx.line_to(x, 1180); stroke(ctx, rgb('#23262e'), 8)
+    for k in range(5):
+        rrect(ctx, 80 + k * 190, 250, 150, 110, 12); fill(ctx, rgb('#2c3038'))
+        for j in range(3):
+            ellipse(ctx, 110 + k * 190 + j * 40, 330, 8, 8); fill(ctx, rgb(['#3ad17a', '#e8b419', '#e84a4a'][(j + k) % 3]), 0.4 + 0.6 * (int(t * 3 + j + k) % 2))
+    rrect(ctx, 230, 620, 620, 400, 18); fill(ctx, rgb('#2a2e36'))
+    ctx.rectangle(250, 640, 580, 360); fill(ctx, rgb('#061016'))
+    if laptop_fn:
+        ctx.save(); ctx.rectangle(250, 640, 580, 360); ctx.clip(); laptop_fn(ctx, 250, 640, 580, 360, t); ctx.restore()
+    ctx.move_to(180, 1020); ctx.line_to(900, 1020); ctx.line_to(960, 1080); ctx.line_to(120, 1080); ctx.close_path(); fill(ctx, rgb('#3a3e48'))
+    ctx.rectangle(0, 1080, W, H - 1080); fill(ctx, rgb('#14161b'))
+    ctx.set_source_rgba(0.9, 0.1, 0.1, 0.10); ctx.paint()
+
+
+def museum_hall(ctx, lasers=1.0, t=0.0, lights=0.0):
+    """grand gallery: framed paintings, marble floor, a pedestal spot at x=540. lasers 0..1 alpha."""
+    FY = 1180
+    ctx.rectangle(0, 0, W, FY); fill(ctx, rgb('#5a2e3a'))
+    for x in range(0, W, 270):
+        ctx.rectangle(x, 0, 24, FY); fill(ctx, rgb('#4d2632'))
+    ctx.rectangle(0, 860, W, 30); fill(ctx, rgb('#c9a24a'))
+    for (x, y, w, h, c) in [(60, 330, 220, 280, '#3b6b8f'), (800, 300, 230, 320, '#8f6b3b')]:
+        ctx.rectangle(x - 18, y - 18, w + 36, h + 36); fill(ctx, rgb('#c9a24a'))
+        ctx.rectangle(x, y, w, h); fill(ctx, rgb(c))
+        ellipse(ctx, x + w / 2, y + h * 0.45, w * 0.25, h * 0.2); fill(ctx, (1, 1, 1), 0.25)
+    ctx.rectangle(0, FY, W, H - FY); fill(ctx, rgb('#d9d4cb'))
+    for i in range(1, 10):
+        y = FY + i * i * 8 + i * 18
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, rgb('#c4beb3'), 3)
+    for x in range(-600, W + 600, 160):
+        ctx.move_to(W / 2 + (x - W / 2) * 0.35, FY); ctx.line_to(x, H); stroke(ctx, rgb('#c4beb3'), 3)
+    if lights < 1:
+        ctx.set_source_rgba(0.02, 0.02, 0.08, 0.62 * (1 - lights)); ctx.paint()
+    if lasers > 0:
+        for k in range(7):
+            y0 = 1230 + k * 95; drift = math.sin(t * 1.5 + k) * 40
+            ctx.move_to(0, y0 + drift); ctx.line_to(W, y0 - 120 + (k % 2) * 240 - drift)
+            stroke(ctx, (1, 0.12, 0.15), 10, 0.25 * lasers); ctx.move_to(0, y0 + drift)
+            ctx.line_to(W, y0 - 120 + (k % 2) * 240 - drift); stroke(ctx, (1, 0.35, 0.35), 3, 0.95 * lasers)
+    return FY
+
+
+def diamond(ctx, x, y, s=1.0, t=0.0):
+    """big blue gem centred at (x, y); s=1 ~ 120 px wide."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    _halo(ctx, 0, 0, 140, (0.4, 0.7, 1), 0.35 + 0.1 * math.sin(t * 3))
+    ctx.move_to(-60, -20); ctx.line_to(-30, -50); ctx.line_to(30, -50); ctx.line_to(60, -20); ctx.line_to(0, 60); ctx.close_path()
+    fill(ctx, rgb('#3f8cff'))
+    ctx.move_to(-60, -20); ctx.line_to(60, -20); stroke(ctx, rgb('#bcd8ff'), 3)
+    for a, b in [((-30, -50), (-15, -20)), ((30, -50), (15, -20)), ((-15, -20), (0, 60)), ((15, -20), (0, 60))]:
+        ctx.move_to(*a); ctx.line_to(*b); stroke(ctx, rgb('#bcd8ff'), 3)
+    sp = 0.5 + 0.5 * math.sin(t * 5)
+    ctx.move_to(-20, -40); ctx.line_to(-20 + 18 * sp, -40); stroke(ctx, (1, 1, 1), 4)
+    ctx.restore()
+
+
+def pedestal(ctx, x, y, glass_lift=0.0, gem=True, t=0.0, s=1.0):
+    """marble pedestal, top at y-460*s, glass case above it; glass_lift 0..1 raises the case."""
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    ctx.rectangle(-110, -460, 220, 460); fill(ctx, rgb('#ece7dd'))
+    ctx.rectangle(-130, -480, 260, 30); fill(ctx, rgb('#d9d4cb'))
+    ctx.rectangle(-130, -20, 260, 20); fill(ctx, rgb('#d9d4cb'))
+    if gem: diamond(ctx, 0, -560, 1.0, t)
+    gy = -740 - 260 * glass_lift
+    ctx.rectangle(-100, gy, 200, 260); fill(ctx, (0.8, 0.9, 1), 0.18); ctx.rectangle(-100, gy, 200, 260); stroke(ctx, (0.85, 0.95, 1), 4, 0.8)
+    ctx.move_to(-70, gy + 30); ctx.line_to(-40, gy + 120); stroke(ctx, (1, 1, 1), 4, 0.6)
+    ctx.restore()
+
+
+def countdown(ctx, secs, warn=20):
+    """timer badge top-centre: LOOP 0:SS."""
+    col = (1, 0.3, 0.3) if secs <= warn else (0.3, 1, 0.5)
+    rrect(ctx, 340, 150, 400, 120, 24); fill(ctx, (0, 0, 0), 0.7)
+    sec = max(0, int(secs))
+    text(ctx, f'{sec // 60}:{sec % 60:02d}', 540, 240, 84, col)
+
+
+CAST.update(
+    rex=dict(skin='#d9b89a', hair='#9a9a9a', top='#22242a', apron='#22242a', leg='#1a1b20', shoe='#111114', hairstyle='cap', cap='#1a1b20'),
+    zoe=dict(skin='#f0d0b4', hair='#8a4ad9', top='#2f8f6a', apron='#2a2d36', leg='#2a2d36', shoe='#e8eaf0', hairstyle='short', glasses=True),
+)
