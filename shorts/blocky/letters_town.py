@@ -308,6 +308,17 @@ nt.links.new(cols[1], mix.inputs[1])
 nt.links.new(cols[0], mix.inputs[2])
 nt.links.new(mix.outputs[0], bb.inputs["Base Color"])
 bb.inputs["Roughness"].default_value = 0.85
+for fn in ("nor", "rough"):                       # same surface relief as the valley meadow, so the two read as one field
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(os.path.join(PH, "grass_ground", fn + ".jpg"), check_existing=True)
+    t.image.colorspace_settings.name = "Non-Color"
+    nt.links.new(mp.outputs[0], t.inputs[0])
+    if fn == "nor":
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(t.outputs[0], nm.inputs["Color"])
+        nt.links.new(nm.outputs[0], bb.inputs["Normal"])
+    else:
+        nt.links.new(t.outputs[0], bb.inputs["Roughness"])
 banks.data.materials.append(bm_)
 
 bpy.ops.mesh.primitive_plane_add(size=1, location=(RIV.x, RIV.y, -0.35))
@@ -578,10 +589,13 @@ VILLAGERS = [char(f"vil{i}", face="content", **sp) for i, sp in enumerate(VILL_S
 reader = VILLAGERS[4]                                      # the man reading his letter in shot 1
 
 CAST = [owen, owen_pj, mom, dad, mailman, pratt] + VILLAGERS
+for _c in CAST:                                            # floor rays must never land on a character's head
+    for _o in [_c.root] + list(_c.root.children_recursive):
+        _o["noground"] = 1
 
 
-def place(c, xy, face_to=None, rotz=None, z=None):
-    zz = ground(xy[0], xy[1]) if z is None else z
+def place(c, xy, face_to=None, rotz=None, z=None, top=200.0):
+    zz = ground(xy[0], xy[1], top=top) if z is None else z
     c.root.location = (xy[0], xy[1], zz)
     if face_to is not None:
         d = Vector(face_to).xy - Vector(xy).xy
@@ -979,7 +993,8 @@ def camera(t):
     if t < LT(2, 1):                                         # 2: Mrs Pratt on the bank, the old bridge behind her
         u = smooth((t - SC[2][0]) / (LT(2, 1) - SC[2][0]))
         h = Vector((PRATT.x, PRATT.y, ground(PRATT.x, PRATT.y)))
-        return h + vlerp((-2.6, -3.6, 1.7), (-1.9, -2.7, 1.55), u), h + Vector((0.8, 0.9, 1.25)), 32, 0
+        tg = (h + Vector((0, 0, 1.2))).lerp(Vector((RIV.x, RIV.y, 1.9)), 0.42)
+        return h + vlerp((-2.6, -3.6, 1.7), (-2.0, -2.9, 1.6), u), tg, 28, 0
     if t < SC[3][0]:                                         # 2b: Friday - the bridge falls into the river
         u = smooth((t - LT(2, 1)) / (SC[3][0] - LT(2, 1)))
         return vlerp((RIV.x - 6, RIV.y - 24, 1.6), (RIV.x - 5, RIV.y - 22, 1.4), u), Vector((RIV.x + 1.0, RIV.y, 1.2)), 35, 0
@@ -990,7 +1005,7 @@ def camera(t):
     if t < SC[5][0]:                                         # 4: Owen by his empty mailbox
         u = smooth((t - SC[4][0]) / (SC[5][0] - SC[4][0]))
         h = head_of(owen)
-        return h + vlerp((-1.6, -4.2, 0.4), (-0.7, -2.3, 0.15), u), h + Vector((0.25, 0, -0.35)), 32, 0
+        return h + vlerp((-1.1, -2.55, 0.25), (-0.6, -1.95, 0.12), u), h + Vector((0.2, 0, -0.38)), lerp(26, 30, u), 0
     if t < SC[6][0]:                                         # 5: kitchen, mom and Owen
         u = smooth((t - SC[5][0]) / (SC[6][0] - SC[5][0]))
         d_ = (K_OWEN - K_MOM).normalized()                   # over Owen's shoulder onto Mom's face
@@ -1020,7 +1035,7 @@ def camera(t):
             Vector((DOOR_X - 0.1, DOOR_MID.y + 0.05, 0.95)), 26, 0
     if t < SC[12][0]:                                        # 11: through the peephole - Dad in the rain
         u = smooth((t - SC[11][0]) / (SC[12][0] - SC[11][0]))
-        p = Vector((HX_, HY_ - 0.22, PORCH_Z + 1.6))
+        p = Vector((HX_, HY_ - 0.5, PORCH_Z + 1.6))
         return p, p + Vector((0, -2.0, -0.12)), 0, 1
     u = smooth((t - SC[12][0]) / (DUR - SC[12][0]))         # 12: Owen backs away, the door opens a crack
     return Vector((DOOR_X - 2.9, DOOR_MID.y - 1.45, 1.25)).lerp(Vector((DOOR_X - 3.05, DOOR_MID.y - 1.5, 1.2)), u), \
@@ -1045,10 +1060,13 @@ moon = bpy.context.object
 moon.data.color = (0.62, 0.72, 1.0)
 moon.data.energy = 0.0
 moon.data.angle = math.radians(1.0)
-bpy.ops.object.light_add(type="POINT", location=(DOOR_X - 0.06, DOOR_MID.y, 0.025))
+bpy.ops.object.light_add(type="AREA", location=(DOOR_X - 0.03, DOOR_MID.y, 0.03))
 under_l = bpy.context.object
+under_l.data.shape = "RECTANGLE"
+under_l.data.size, under_l.data.size_y = 0.04, DOOR_Y1 - DOOR_Y0 - 0.12
 under_l.data.color = (0.55, 0.68, 1.0)
-under_l.data.shadow_soft_size = 0.02
+under_l.data.spread = math.radians(120)
+under_l.rotation_euler = (0, math.radians(-90), 0)
 under_l.data.energy = 0.0
 bpy.ops.object.light_add(type="AREA", location=(HALL.x, HALL.y, 2.85))
 hall_fill = bpy.context.object
@@ -1073,7 +1091,7 @@ def day_night(t):
     porch.data.energy = 140.0 if night else 0.0
     moon.data.energy = float(os.environ.get("MOON", "0.35")) if night else 0.0
     hall_fill.data.energy = float(os.environ.get("HFILL", "40")) if night else 0.0
-    under_l.data.energy = float(os.environ.get("UNDER", "4")) if night else 0.0
+    under_l.data.energy = float(os.environ.get("UNDER", "3")) if night else 0.0
     street_l.data.energy = 400.0 if night else 0.0
     hall_lamp.data.energy = float(os.environ.get("HLAMP", "120")) if night else 0.0
     frame_l.data.energy = 9.0 if SC[9][0] - 0.1 <= t < SC[10][0] else 0.0
@@ -1093,11 +1111,11 @@ def update(scn, *_):
     if t < SC[2][0]:
         k = clamp(t / SC[1][0])
         mp_ = Vector((66.0, 35.6)).lerp(Vector((73.0, 35.6)), k)
-        place(mailman, mp_, rotz=math.radians(90))
+        place(mailman, mp_, rotz=math.radians(90), top=ST_Z + 1.2)
         p_walk(mailman, t * 6.2, amp=0.45)
         for i, v in enumerate(VILLAGERS[:3]):
             xy = Vector((72 + 6 * i, 31.5 - 1.5 * i)) + Vector((1.1, 0)) * t * (1 if i % 2 else -1)
-            place(v, xy, rotz=math.radians(-90 if i % 2 else 90))
+            place(v, xy, rotz=math.radians(-90 if i % 2 else 90), top=ST_Z + 1.2)
             p_walk(v, t * 6.0 + i, amp=0.4)
         place(reader, READER, rotz=0.0)
         if t >= SC[1][0] - 0.2:
@@ -1119,14 +1137,14 @@ def update(scn, *_):
             p_stand(pratt, t, nod=lerp(-0.2, 0.12, u), arms=dict(LeftArm=(ARMS_DOWN, 0, 1.4 * u), RightArm=(ARMS_DOWN, 0, -1.4 * u)))
             pratt.set_face("shock")
     elif t < SC[4][0]:                                       # the queue
-        place(mailman, (PX + 0.25, PY - 0.75), face_to=(PX - 2, PY - 1.8))
+        place(mailman, (PX + 0.25, PY - 0.75), face_to=(PX - 2, PY - 1.8), top=ST_Z + 1.2)
         p_stand(mailman, t, arms=dict(RightArm=(ARMS_DOWN, 0, -1.0 - 0.3 * math.sin(t * 2.5))))
         mailman.set_face("content")
         for i, v in enumerate(VILLAGERS):
             q = QUEUE[i]
             step = 0.5 * smooth((t - SC[3][0] - 0.8 - 0.25 * i) / 0.8)          # the line shuffles forward
             xy = q + Vector((step, 0))
-            place(v, xy, face_to=(PX + 1.0, PY - 1.2))
+            place(v, xy, face_to=(PX + 1.0, PY - 1.2), top=ST_Z + 1.2)
             if 0.02 < step / 0.5 < 0.98:
                 p_walk(v, t * 7 + i, amp=0.3)
             else:
@@ -1143,7 +1161,7 @@ def update(scn, *_):
         for i, v in enumerate(VILLAGERS[1:3]):                      # neighbours walk past behind him, reading theirs
             x0 = HX_ - 6.5 - 4.0 * i
             xy = Vector((x0 + 1.15 * (t - SC[4][0]), HY_ - 3.35))
-            place(v, xy, rotz=math.radians(90))
+            place(v, xy, rotz=math.radians(90), top=ST_Z + 1.2)
             p_walk(v, t * 5.5 + i, amp=0.35, nod=-0.25, arms=HOLD)
             hold_paper(QUEUE_LETTERS[1 + i], v, tilt=1.25, up=0.02, fwd=0.05)
             v.set_face("smile")
@@ -1240,7 +1258,7 @@ def update(scn, *_):
                 if 0 < t - k < 0.25 and SC[10][0] <= t < SC[11][0]:
                     sh += Vector((0, 0, 0.012 * (1 - (t - k) / 0.25)))
             look(pos + sh, tgt, lens)
-    scene.view_settings.exposure = EXPO - 9.0 * smooth((t - (DUR - 0.7)) / 0.6)
+    scene.view_settings.exposure = EXPO + math.log2(max(1.0 - clamp((t - (DUR - 0.6)) / 0.6), 1e-3))
     scene.view_settings.exposure += float(os.environ.get("NEXP", "1.0")) if night and not (SC[11][0] <= t < SC[12][0]) else 0.0
 
 
