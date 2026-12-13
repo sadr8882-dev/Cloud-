@@ -190,7 +190,7 @@ def ground(x, y, skip=(), top=200.0):
     if _dg is None:
         _dg = bpy.context.evaluated_depsgraph_get()
     o = Vector((x, y, top))
-    for _ in range(6):
+    for _ in range(64):                       # a character's own hair, hat and body parts are skipped one by one
         h, l, n, i, ob, m = scene.ray_cast(_dg, o, Vector((0, 0, -1)))
         if not h:
             return 0.0
@@ -819,29 +819,28 @@ _cut.hide_render = True
 _cut.hide_viewport = True
 
 # cold street light leaking under the door, two shadows of feet on it during the knocking
-bpy.ops.mesh.primitive_plane_add(size=1, location=(DOOR_X + 0.004, (DOOR_Y0 + DOOR_Y1) / 2, 0.009))
+bpy.ops.mesh.primitive_plane_add(size=1, location=(DOOR_X - 0.062, (DOOR_Y0 + DOOR_Y1) / 2, 0.004))   # thin glowing line on the floor at the door's foot
 gap = bpy.context.object
 gap.name = "door_gap"
 gap.scale = (0.004, DOOR_Y1 - DOOR_Y0 - 0.06, 1)
-gap.rotation_euler = (0, math.radians(90), 0)
 gm = L.pbr("gap_light", (0, 0, 0), 1.0)
 gb = gm.node_tree.nodes["Principled BSDF"]
 gb.inputs["Emission Color"].default_value = (0.55, 0.68, 1.0, 1)
-gb.inputs["Emission Strength"].default_value = 30.0
+gb.inputs["Emission Strength"].default_value = 2.0
 gap.data.materials.append(gm)
-gap.scale = (0.018, DOOR_Y1 - DOOR_Y0 - 0.06, 1)
-bpy.ops.object.light_add(type="AREA", location=(DOOR_X - 0.05, (DOOR_Y0 + DOOR_Y1) / 2, 0.02))
+gap.scale = (0.016, DOOR_Y1 - DOOR_Y0 - 0.06, 1)
+bpy.ops.object.light_add(type="AREA", location=(DOOR_X - 0.054, (DOOR_Y0 + DOOR_Y1) / 2, 0.012))
 gap_light = bpy.context.object
 gap_light.data.shape = "RECTANGLE"
 gap_light.data.size, gap_light.data.size_y = 0.02, DOOR_Y1 - DOOR_Y0
-gap_light.data.energy = 6.0
+gap_light.data.energy = 1.5
 gap_light.data.color = (0.55, 0.68, 1.0)
-gap_light.rotation_euler = (0, math.radians(-90), 0)
+gap_light.rotation_euler = (0, math.radians(90), 0)       # shine into the hall (-X)
 FEET = []
 for k, dy in enumerate((-0.17, 0.17)):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(DOOR_X + 0.012, (DOOR_Y0 + DOOR_Y1) / 2 + dy, 0.01))
-    ft = bpy.context.object
-    ft.scale = (0.01, 0.16, 0.03)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(DOOR_X - 0.062, (DOOR_Y0 + DOOR_Y1) / 2 + dy, 0.012))
+    ft = bpy.context.object                       # two dark breaks in the line of light: someone is standing outside
+    ft.scale = (0.02, 0.13, 0.02)
     ft.data.materials.append(L.pbr("feet", (0, 0, 0), 1.0))
     FEET.append(ft)
 # behind the door: cold night light that spills in when it opens
@@ -1038,7 +1037,7 @@ def camera(t):
         p = Vector((HX_, HY_ - 0.5, PORCH_Z + 1.6))
         return p, p + Vector((0, -2.0, -0.12)), 0, 1
     u = smooth((t - SC[12][0]) / (DUR - SC[12][0]))         # 12: Owen backs away, the door opens a crack
-    return Vector((DOOR_X - 2.9, DOOR_MID.y - 1.45, 1.25)).lerp(Vector((DOOR_X - 3.05, DOOR_MID.y - 1.5, 1.2)), u), \
+    return Vector((DOOR_X - 2.9, DOOR_MID.y - 1.45, 1.25)).lerp(Vector((DOOR_X - 2.7, DOOR_MID.y - 1.35, 1.2)), u), \
         Vector((DOOR_X - 0.2, DOOR_MID.y + 0.05, 1.0)), 24, 0
 
 
@@ -1060,13 +1059,13 @@ moon = bpy.context.object
 moon.data.color = (0.62, 0.72, 1.0)
 moon.data.energy = 0.0
 moon.data.angle = math.radians(1.0)
-bpy.ops.object.light_add(type="AREA", location=(DOOR_X - 0.03, DOOR_MID.y, 0.03))
+bpy.ops.object.light_add(type="AREA", location=(DOOR_X - 0.054, DOOR_MID.y, 0.014))
 under_l = bpy.context.object
 under_l.data.shape = "RECTANGLE"
 under_l.data.size, under_l.data.size_y = 0.04, DOOR_Y1 - DOOR_Y0 - 0.12
 under_l.data.color = (0.55, 0.68, 1.0)
 under_l.data.spread = math.radians(120)
-under_l.rotation_euler = (0, math.radians(-90), 0)
+under_l.rotation_euler = (0, math.radians(90), 0)          # area lights shine down local -Z: +90 about Y points it into the hall
 under_l.data.energy = 0.0
 bpy.ops.object.light_add(type="AREA", location=(HALL.x, HALL.y, 2.85))
 hall_fill = bpy.context.object
@@ -1091,7 +1090,7 @@ def day_night(t):
     porch.data.energy = 140.0 if night else 0.0
     moon.data.energy = float(os.environ.get("MOON", "0.35")) if night else 0.0
     hall_fill.data.energy = float(os.environ.get("HFILL", "40")) if night else 0.0
-    under_l.data.energy = float(os.environ.get("UNDER", "3")) if night else 0.0
+    under_l.data.energy = float(os.environ.get("UNDER", "1.2")) if night else 0.0
     street_l.data.energy = 400.0 if night else 0.0
     hall_lamp.data.energy = float(os.environ.get("HLAMP", "120")) if night else 0.0
     frame_l.data.energy = 9.0 if SC[9][0] - 0.1 <= t < SC[10][0] else 0.0
@@ -1195,7 +1194,8 @@ def update(scn, *_):
         elif t >= SC[12][0]:
             u = smooth((t - SC[12][0]) / 2.0)
             p_walk(owen_pj, t * 5.0, amp=0.25 * (1 - u * 0.5))
-            owen_pj.root.location.x -= 0.55 * u
+            owen_pj.root.location.x -= 0.4 * u           # backs away, off the camera's line (never into the lens)
+            owen_pj.root.location.y += 0.3 * u
             owen_pj.set_face("scared")
         if t >= T_DOOR - 0.2:
             place(dad, (DOOR_X + 0.75, DOOR_MID.y + 0.15), face_to=(DOOR_X - 2, DOOR_MID.y), z=0.0)
