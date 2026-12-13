@@ -1,0 +1,40 @@
+{
+ "title": "In This Town, the Mail Brings Letters Nobody Has Written Yet",
+ "part": 1,
+ "music": "dark",
+ "voice": {"id": "bIHbv24MWmeRgasZH58o", "stability": 0.42, "similarity_boost": 0.8, "style": 0.35},
+ "voices": {
+  "mom": {"id": "pFZP5JQG7iQjIQuC4Bku", "stability": 0.4, "similarity_boost": 0.8, "style": 0.45},
+  "dad": {"id": "nPczCjzI2devNBz1zQrb", "stability": 0.38, "similarity_boost": 0.8, "style": 0.5}
+ },
+ "scenes": [
+  {"shot": "aerial of a mountain town at morning; the mailman walks the main street with his bag",
+   "lines": ["In this mountain town, the mailman delivers letters nobody has written yet."]},
+  {"shot": "close-up: a hand opens an envelope; the letter is in the reader's own handwriting, dated next year",
+   "lines": ["They come in your own handwriting, dated next year.", "And they are never wrong."]},
+  {"shot": "old lady Mrs. Pratt holds her letter by a river; the wooden bridge behind her is broken in half",
+   "lines": ["Mrs. Pratt's letter said: don't cross the bridge on Friday.", "On Friday, the bridge fell into the river."]},
+  {"shot": "the whole town queues at the post office in the morning",
+   "lines": ["So every morning, the whole town lines up at the post office."]},
+  {"shot": "Owen stands alone by an empty mailbox",
+   "lines": ["Except Owen. Owen is eleven, and he has never gotten a single letter."]},
+  {"shot": "kitchen: mom smiles and ruffles his hair",
+   "lines": [{"voice": "mom", "text": "That's a good thing, sweetie. It means nothing bad is coming for you."}]},
+  {"shot": "night, rain; hallway; an envelope slides under the front door",
+   "lines": ["Then, last night, at midnight, an envelope slid under Owen's door."]},
+  {"shot": "Owen picks it up; close-up of the envelope with his name",
+   "lines": ["His name. His handwriting. Dated today."]},
+  {"shot": "close-up of the letter text",
+   "lines": ["One line.", "Don't open the door tonight. It's not Dad."]},
+  {"shot": "family photo on the wall: Owen, mom and dad; push in on dad",
+   "lines": ["Owen's dad has been missing for three years."]},
+  {"shot": "the front door; three knocks shake it; shadow of feet under the door",
+   "lines": ["Then came three knocks. Exactly how Dad used to knock."]},
+  {"shot": "peephole view: a soaked man in a hat, face hidden; the doorknob slowly turns",
+   "lines": [{"voice": "dad", "text": "Owen? Buddy, it's me. Open up. It's so cold out here."}]},
+  {"shot": "Owen backs away from the door; cut to black",
+   "lines": ["Part two is coming."]}
+ ],
+ "part2_outline": "Owen does not open. In the morning the town's letters stop: everyone's envelope is blank. Owen finds the post office has no sorting room, only a staircase down to a room where his dad writes everyone's letters by hand, years ahead. The thing at the door was what took Dad's place on the outside. Twist: the last letter on Dad's desk is addressed to Owen, dated thirty years from now, in Owen's adult handwriting: 'Your turn.'",
+ "ambience": "rain_night"
+}

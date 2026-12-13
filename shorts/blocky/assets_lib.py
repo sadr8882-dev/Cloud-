@@ -47,6 +47,20 @@ UID = dict(
     grass_clumps="415b18b369ea495da1e572cef1030100",  # scanned green grass clumps (CC-BY)
     withe_fence="4ce8036662944c239cd9be02d0b93f2d",   # Withe Fence (CC-BY)
     fishing="0f7adae523634a0c81fe43f65786ae45",       # 5 Props - Fishing Set (CC-BY)   # "Old Roblox Items" classic block hair pack (CC-BY), glb in source/
+    # episode 4 (letters from the future)
+    solo_town="71abc503443e4983bfc2ec8ee9f8dc5c",      # Solo Town Preview (CC-BY, LadyLionStudios)
+    serving_room="a36db9b3d15a44b1a9c7f1675efd9a06",   # The Serving Room, scanned old kitchen (CC-BY)
+    vic_hall="d5f90e639077468cb7c900b64c6982f4",       # Haunted Victorian Hallway (CC-BY)
+    old_bridge="293190e5169947c1a374a9ec850264d3",     # Old bridge (CC-BY)
+    envelopes="303f54d7a6e84aad9af3f341c2fa4ad7",      # Papers & Envelopes (CC-BY)
+    doors_pack="8c4ec9cba82746b78c7206748bc9c540",     # Front Doors Pack (CC-BY)
+    mailbox_home="132c790ac74c42a0bb1a5fc7e3d43d7e",   # Home mailbox (CC-BY)
+    mailbox_old="e4fc2f46453a40509628ee0a21e9023f",    # Old mailbox (CC-BY)
+    photo_frame="33bedcb0e2064a3a97c19658e254af74",    # Photo frame (CC-BY)
+    flat_cap="70a949de921345c183204528adc5c4b7",       # leather peaked cap (CC-BY)
+    fedora="c48fb179431a4ee4a8f3836ae17d5bae",         # Hat, game ready PBR (CC-BY)
+    beanie="c9a7a7dcebf14666ad9505d0ceee3221",         # Beanie (CC-BY)
+    satchel="8c03afd455304b8bae71c44b7005e694",        # Satchel (CC-BY)
 )
 
 

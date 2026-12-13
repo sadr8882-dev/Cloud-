@@ -76,11 +76,19 @@ def prep(W):
         music = dark_score(tt, dur)
     sfx = np.zeros_like(voice)
     sfx_list = story.get("sfx") or (json.load(open(f"{W}/sfx.json")) if os.path.exists(f"{W}/sfx.json") else [])
-    amb_mute = []
-    if isinstance(sfx_list, dict):           # {"events": [[t, kind], ...], "amb_mute": [[t0, t1], ...]}
-        amb_mute, sfx_list = sfx_list.get("amb_mute", []), sfx_list["events"]
+    amb_mute, beds = [], []
+    if isinstance(sfx_list, dict):           # {"events": [[t, kind], ...], "amb_mute": [[t0, t1], ...], "beds": [...]}
+        amb_mute, beds, sfx_list = sfx_list.get("amb_mute", []), sfx_list.get("beds", []), sfx_list["events"]
+    rec = np.zeros_like(voice)               # recorded (CC0) sound effects, already at their final gain
     for ev in sfx_list:
         t0, kind = ev[0], ev[1]
+        if kind == "file":                   # [t, "file", gain, path, start, dur, rate, lowpass_hz]
+            a = file_clip(*ev[3:]) * ev[2]
+            s0 = int(t0 * SR)
+            if 0 <= s0 < len(rec):
+                m = min(len(a), len(rec) - s0)
+                rec[s0:s0 + m] += a[:m]
+            continue
         a = SFX[kind]() * (ev[2] if len(ev) > 2 else 1.0)
         s0 = int(t0 * SR)
         if 0 <= s0 < len(sfx):
@@ -94,7 +102,18 @@ def prep(W):
         amb = sea_bed(tt)
         for a0, a1 in amb_mute:            # e.g. underwater shots: the surf drops away
             amb *= 1 - np.clip((tt - a0) / 0.25, 0, 1) * np.clip((a1 - tt) / 0.25, 0, 1)
-    mix = (voice + music * duck + sfx * 0.22 + amb * duck * 0.10) * fade
+    bed = np.zeros_like(voice)
+    for b in beds:                           # [path, t0, t1, gain, start, lowpass_hz, fade]
+        path, b0, b1, g = b[:4]
+        st_, lp, fd = (b[4] if len(b) > 4 else 0.0), (b[5] if len(b) > 5 else 0), (b[6] if len(b) > 6 else 0.6)
+        a = file_clip(path, st_, b1 - b0 + 0.1, 1.0, lp)
+        s0 = int(b0 * SR)
+        m = min(len(a), len(bed) - s0)
+        x = np.arange(m) / SR
+        env = np.clip(x / fd, 0, 1) * np.clip((b1 - b0 - x) / fd, 0, 1)
+        bed[s0:s0 + m] += a[:m] * env * g
+    duck2 = 1 - 0.35 * np.clip(level * 20, 0, 1)
+    mix = (voice + music * duck + sfx * 0.22 + amb * duck * 0.10 + rec + bed * duck2) * fade
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.89
     (mix[:n] * 32767).astype(np.int16).tofile(f"{W}/mix.raw")
 
@@ -180,6 +199,31 @@ def playful_score(tt, dur):
             put(np.sin(2 * np.pi * (110 * np.exp(-x * 25) + 45) * x) * np.exp(-x * 20) * 0.5, t0)
         put(rng.normal(0, 1, len(x)) * np.exp(-x * 60) * 0.05, t0 + beat / 2)
     return out * 0.13
+
+
+_FCACHE = {}
+
+
+def file_clip(path, start=0.0, dur=None, rate=1.0, lowpass=0):
+    """A slice of a recorded sound: optional resample (pitch/speed) and low-pass (muffled, behind a door)."""
+    key = (path, rate, lowpass)
+    if key not in _FCACHE:
+        af = []
+        if rate != 1.0:
+            af.append(f"asetrate={int(SR * rate)},aresample={SR}")
+        if lowpass:
+            af += [f"lowpass=f={lowpass}", f"lowpass=f={lowpass}"]
+        cmd = [FF, "-v", "error", "-i", path] + (["-af", ",".join(af)] if af else []) + ["-f", "s16le", "-ac", "1", "-ar", str(SR), "-"]
+        _FCACHE[key] = np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
+    a = _FCACHE[key]
+    s0 = int(start / rate * SR)
+    a = a[s0: s0 + int(dur * SR)] if dur else a[s0:]
+    if len(a) > 400:                          # no clicks at the cut points
+        r = min(len(a) // 4, int(0.012 * SR))
+        a = a.copy()
+        a[:r] *= np.linspace(0, 1, r)
+        a[-r:] *= np.linspace(1, 0, r)
+    return a
 
 
 def _sfx_bell():
