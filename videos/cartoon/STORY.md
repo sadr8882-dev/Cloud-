@@ -104,3 +104,14 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
   (talk=voice_level()), hall2/storeroom/street2/car sets, dust/sparks/ring/flash particles, make_post() bloom+grain+grade,
   foley/siren/shutter/music()/reverb sound; dialogue lines in character voices: VO=(shot, off, text, 'bm_george', speed).
   Render takes ~10 min; compress the result (ffmpeg -crf 25 -maxrate 5M) before hosting (grain makes raw output 280 MB).
+
+- 12-14 "FLOOR 13" — genre: ELEVATOR SURVIVAL / urban-legend thriller. NEW world: office tower at night (floor-9 corridor +
+  elevator + panel close-ups + ceiling hatch). NEW cast: Dani (pizza courier, long auburn hair, orange jacket), voice af_bella.
+  Part 1 (ep12.py): last delivery on floor 9 (prank order), she rides down — display counts 8…2 then CLIMBS; phone with no
+  signal gets "don't get out / don't look up"; display hits 12 → 13 (button that never existed, glows red); lights die, knocking
+  from above; she looks up — ceiling hatch slides open, two white eyes appear. CUT. "TO BE CONTINUED… part 2 tonight".
+  Part 2 (ep13.py, tonight): the elevator stops on 13, doors open on a dark floor full of people frozen in office poses; the
+  thing from the hatch drops in — rule: it can only move when you look away (blink/flashlight). Dani uses the phone camera
+  flash + the pizza box to block the doors, keeps eye contact until the cleaner's morning shift arrives. Twist: the pizza order
+  was placed from the 13th floor — by someone who wanted to be rescued; the final shot: the elevator panel shows 13 again,
+  and a new order arrives on her phone. THE END · new story tomorrow.

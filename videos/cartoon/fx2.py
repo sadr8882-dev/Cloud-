@@ -106,6 +106,8 @@ def person2(ctx, x, y, s=1.0, st=None, t=0.0, face=1, walk=None, look=(0, 0), br
         ellipse(ctx, side * 82, 6, 14, 21); vol(ctx, skin, 4)
     if S['hairstyle'] == 'short':
         ellipse(ctx, 0, -6, 88, 92); fill(ctx, hair)
+    elif S['hairstyle'] in ('long', 'bun'):
+        rrect(ctx, -98, -76, 196, 150 if S['hairstyle'] == 'long' else 120, 70); vol(ctx, hair, 5)
     ellipse(ctx, 0, 0, 82, 88); vol(ctx, skin, 5, lt=0.14, dk=0.20)
     for side in (-1, 1):
         ellipse(ctx, side * 50, 34, 19, 11); fill(ctx, (1, 0.42, 0.42), 0.22)
@@ -173,6 +175,14 @@ def person2(ctx, x, y, s=1.0, st=None, t=0.0, face=1, walk=None, look=(0, 0), br
         ctx.line_to(90, -10); ctx.curve_to(50, -48, -50, -48, -90, -10); ctx.close_path(); vol(ctx, hair, 5)
         for k in range(3):
             ctx.move_to(-40 + k * 40, -82); ctx.line_to(-30 + k * 40, -58); stroke(ctx, tint(hair, 0.4), 4, 0.6)
+    elif hs in ('long', 'bun'):
+        if hs == 'bun':
+            ellipse(ctx, 0, -112, 34, 30); vol(ctx, hair, 4)
+        ctx.move_to(-92, -8); ctx.curve_to(-96, -122, 96, -122, 92, -8); ctx.curve_to(52, -54, -10, -48, -92, -8); vol(ctx, hair, 5)
+    elif hs == 'bald':
+        for side in (-1, 1):
+            ellipse(ctx, side * 80, -6, 13, 28); vol(ctx, hair, 3)
+        ellipse(ctx, -18, -74, 26, 9); fill(ctx, (1, 1, 1), 0.22)
     elif hs == 'hat':
         cc = C(S['cap'])
         for side in (-1, 1):
@@ -501,3 +511,128 @@ def reverb(mx, wet=0.2, rt=1.1):
     w = fftconvolve(mx.out, ir)[:len(mx.out)]
     w *= (np.sqrt(np.mean(mx.out ** 2)) + 1e-9) / (np.sqrt(np.mean(w ** 2)) + 1e-9) * wet
     mx.out = mx.out + w
+
+
+# ---------------------------------------------------------------- elevator set (story 12-14 "FLOOR 13")
+def elevator_back(ctx, t=0.0, light=1.0, red=0.0, flood=0.0):
+    """inside an elevator, camera at the doors looking at the back wall. floor line y=1500."""
+    FY = 1500
+    g = cairo.LinearGradient(0, 0, 0, FY); g.add_color_stop_rgb(0, *col('#9aa0aa')); g.add_color_stop_rgb(1, *col('#5d636e'))
+    ctx.rectangle(0, 0, W, FY); ctx.set_source(g); ctx.fill()
+    for x in range(0, W, 180):
+        ctx.rectangle(x, 150, 6, FY - 150); fill(ctx, (0, 0, 0), 0.25); ctx.rectangle(x + 6, 150, 3, FY - 150); fill(ctx, (1, 1, 1), 0.10)
+    g = cairo.LinearGradient(0, 0, 0, 150); g.add_color_stop_rgb(0, *col('#23262d')); g.add_color_stop_rgb(1, *col('#3a3e47'))
+    ctx.rectangle(0, 0, W, 150); ctx.set_source(g); ctx.fill()
+    rrect(ctx, 200, 40, 680, 70, 14); fill(ctx, mix(col('#2a2c30'), (1, 0.97, 0.88), light))
+    ctx.rectangle(60, 1020, W - 120, 26); vol(ctx, col('#c9ced8'), 4)
+    for bx in (140, 900):
+        ctx.rectangle(bx, 1040, 22, 40); fill(ctx, col('#7a8090'))
+    ctx.rectangle(0, 1380, W, FY - 1380); fill(ctx, col('#3d424b')); ctx.rectangle(0, 1380, W, 6); fill(ctx, (1, 1, 1), 0.18)
+    ctx.move_to(0, 0); ctx.line_to(90, 150); ctx.line_to(90, FY); ctx.line_to(0, FY + 80); ctx.close_path(); fill(ctx, (0, 0, 0), 0.50)
+    ctx.move_to(W, 0); ctx.line_to(W - 90, 150); ctx.line_to(W - 90, FY); ctx.line_to(W, FY + 80); ctx.close_path(); fill(ctx, (0, 0, 0), 0.50)
+    g = cairo.LinearGradient(0, FY, 0, H); g.add_color_stop_rgb(0, *col('#30333b')); g.add_color_stop_rgb(1, *col('#101116'))
+    ctx.rectangle(0, FY, W, H - FY); ctx.set_source(g); ctx.fill()
+    for i in range(1, 9):
+        y = FY + i * i * 7 + i * 14
+        ctx.move_to(0, y); ctx.line_to(W, y); stroke(ctx, (0, 0, 0), 3, 0.3)
+    for xx in range(-500, W + 500, 150):
+        ctx.move_to(W / 2 + (xx - W / 2) * 0.4, FY); ctx.line_to(xx, H); stroke(ctx, (0, 0, 0), 3, 0.25)
+    glow(ctx, 540, 120, 560, (1, 0.96, 0.85), 0.35 * light); glow(ctx, 540, FY + 120, 420, (1, 0.96, 0.85), 0.13 * light)
+    if light < 1:
+        ctx.set_source_rgba(0, 0, 0.03, (1 - light) * 0.86); ctx.paint()
+    if red > 0:
+        ctx.save(); ctx.set_operator(cairo.OPERATOR_ADD); ctx.set_source_rgba(0.9, 0.04, 0.04, red * (0.22 + 0.1 * math.sin(t * 5))); ctx.paint(); ctx.restore()
+        glow(ctx, 540, 80, 460, (1, 0.1, 0.1), 0.5 * red * (0.6 + 0.4 * math.sin(t * 5)))
+    if flood > 0:
+        figure(ctx, 540, FY, 0.95, alpha=min(1, flood * 1.2), eyes=1.0, t=t)
+        ctx.save(); ctx.set_operator(cairo.OPERATOR_ADD)
+        g = cairo.RadialGradient(540, H + 120, 40, 540, H + 120, 1500); g.add_color_stop_rgba(0, 1, 0.96, 0.85, 0.70 * flood); g.add_color_stop_rgba(1, 1, 0.96, 0.85, 0.0)
+        ctx.set_source(g); ctx.paint()
+        ctx.move_to(230, H); ctx.line_to(850, H); ctx.line_to(740, FY); ctx.line_to(340, FY); ctx.close_path(); ctx.set_source_rgba(1, 0.96, 0.85, 0.35 * flood); ctx.fill()
+        ctx.restore()
+
+
+def digits(ctx, s, x, y, size, c, a=1.0):
+    glow(ctx, x, y - size * 0.35, size * 1.3, c, 0.45 * a)
+    text(ctx, s, x, y, size, c, a=a)
+
+
+def panel(ctx, t, floor='9', show13=0.0, red=0.0, shake=0.0):
+    """close-up of the elevator panel: floor display and a 2x7 button grid (no 13 ... until it appears)."""
+    ctx.set_source_rgb(*col('#101218')); ctx.paint()
+    rrect(ctx, 170, 230, 740, 1340, 44); vol(ctx, col('#a8aebb'), 6, lt=0.12, dk=0.3)
+    rrect(ctx, 230, 300, 620, 300, 24); fill(ctx, col('#160a06')); rrect(ctx, 230, 300, 620, 300, 24); stroke(ctx, (0, 0, 0), 6)
+    dc = mix((1, 0.55, 0.12), (1, 0.12, 0.1), red)
+    digits(ctx, floor, 540, 540, 230, dc)
+    cells = list(range(1, 13)) + [None, 14]
+    for i, n in enumerate(cells):
+        c_, r_ = i % 2, i // 2
+        bx = 400 + c_ * 280; by = 1440 - r_ * 124 - 0
+        if n is None:
+            if show13 > 0:
+                glow(ctx, bx, by, 130, (1, 0.1, 0.1), 0.8 * show13 * (0.7 + 0.3 * math.sin(t * 9)))
+                ellipse(ctx, bx, by, 46, 46); fs_ = (1, 0.15, 0.15)
+                ctx.set_source_rgba(*fs_, show13); ctx.fill_preserve(); ctx.set_source_rgba(0.2, 0, 0, show13); ctx.set_line_width(6); ctx.stroke()
+                text(ctx, '13', bx, by + 15, 42, (1, 1, 1), a=show13)
+            else:
+                ellipse(ctx, bx, by, 46, 46); fill(ctx, (0, 0, 0), 0.25)
+            continue
+        ellipse(ctx, bx, by, 46, 46); vol(ctx, col('#d9dde6'), 5)
+        text(ctx, str(n), bx, by + 15, 42, col('#23262d'))
+        if n == int(floor if floor.isdigit() else 0):
+            glow(ctx, bx, by, 90, (1, 0.7, 0.3), 0.5)
+
+
+def phone(ctx, x, y, s, t, lines, buzz=0.0, a=1.0):
+    ctx.save(); ctx.translate(x + math.sin(t * 90) * 6 * buzz, y + math.cos(t * 77) * 4 * buzz); ctx.scale(s, s)
+    glow(ctx, 0, 0, 560, (0.4, 0.7, 1), 0.28 * a)
+    rrect(ctx, -230, -420, 460, 840, 54); vol(ctx, col('#1b1d24'), 6)
+    rrect(ctx, -208, -396, 416, 792, 38); fill(ctx, (0.04, 0.06, 0.1), a)
+    text(ctx, 'NO SIGNAL', -190, -352, 24, (1, 0.35, 0.3), align='left', a=a)
+    text(ctx, 'Unknown', 0, -300, 38, (1, 1, 1), a=a)
+    rrect(ctx, -180, -150, 360, 70 + 62 * len(lines), 30); fill(ctx, (0.22, 0.27, 0.38), a)
+    for i, ln in enumerate(lines):
+        text(ctx, ln, 0, -85 + i * 62, 46, (1, 0.9, 0.9), a=a)
+    ctx.restore()
+
+
+def tag(ctx, s, x, y, a=1.0, size=34):
+    if a <= 0: return
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); ctx.set_font_size(size)
+    tw = ctx.text_extents(s)[2]
+    rrect(ctx, x - tw / 2 - 18, y - size * 0.95, tw + 36, size * 1.45, 12); ctx.set_source_rgba(0.98, 0.82, 0.25, a); ctx.fill_preserve()
+    ctx.set_source_rgba(0.08, 0.08, 0.12, a); ctx.set_line_width(4); ctx.stroke()
+    text(ctx, s, x, y, size, (0.1, 0.1, 0.15), a=a)
+
+
+def pizza(ctx, x, y, s=1.0):
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
+    rrect(ctx, -92, -26, 184, 44, 8); vol(ctx, col('#d9a066'), 4)
+    rrect(ctx, -92, -40, 184, 20, 6); vol(ctx, col('#e8b878'), 4)
+    ellipse(ctx, 0, -30, 26, 8); fill(ctx, (0.85, 0.2, 0.2), 0.8)
+    ctx.restore()
+
+
+def ding(mx, t, amp=0.25):
+    tt = mx.tt(1.2); mx.put(t, (np.sin(2 * np.pi * 880 * tt) + 0.6 * np.sin(2 * np.pi * 1318.5 * tt)) * np.exp(-tt * 4.5), amp)
+
+
+def powerdown(mx, t, amp=0.5):
+    tt = mx.tt(1.3); f = 400 * np.exp(-tt * 3.0) + 30; ph = np.cumsum(f) / SR * 2 * np.pi
+    mx.put(t, np.sin(ph) * np.exp(-tt * 2.4) + _hp(mx.rng.standard_normal(len(tt)), 20) * np.exp(-tt * 9) * 0.5, amp)
+
+
+def buzz(mx, t, amp=0.25):
+    tt = mx.tt(0.5); gate = (np.sin(2 * np.pi * 12 * tt) > -0.3).astype(float)
+    mx.put(t, (np.sin(2 * np.pi * 160 * tt) + 0.5 * np.sin(2 * np.pi * 320 * tt)) * gate * np.exp(-tt * 1.5), amp)
+
+
+def knock_metal(mx, t, amp=0.7):
+    tt = mx.tt(0.9); sig = np.sin(2 * np.pi * 95 * tt) * np.exp(-tt * 12) * 1.3 + _lp(mx.rng.standard_normal(len(tt)), 6) * np.exp(-tt * 60) * 1.5
+    for f, r, a in ((410, 9, .3), (860, 12, .22), (1320, 14, .15)): sig += np.sin(2 * np.pi * f * tt) * np.exp(-tt * r) * a
+    mx.put(t, sig, amp)
+
+
+def elevator_hum(mx, t0, d, amp=0.06):
+    tt = mx.tt(d); env = np.minimum(1, tt / 0.6) * np.minimum(1, (d - tt) / 0.6)
+    mx.put(t0, (np.sin(2 * np.pi * 52 * tt) + 0.5 * np.sin(2 * np.pi * 104 * tt) + _lp(mx.rng.standard_normal(len(tt)), 60) * 1.5) * env, amp)
