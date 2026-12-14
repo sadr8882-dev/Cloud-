@@ -1,4 +1,4 @@
-# Episode 5 — upload text (to upload right after the final check)
+# Episode 5 — upload text (uploaded 2026-12-14: https://youtube.com/shorts/-qT95y6ZI6M)
 
 **Title:** At this desert motel, nobody ever checks out… #shorts
 
