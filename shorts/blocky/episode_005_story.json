@@ -1,0 +1,109 @@
+{
+ "title": "At This Desert Motel, Nobody Ever Checks Out",
+ "part": 1,
+ "music": "dark",
+ "voice": {
+  "id": "bIHbv24MWmeRgasZH58o",
+  "stability": 0.42,
+  "similarity_boost": 0.8,
+  "style": 0.35
+ },
+ "voices": {
+  "owner": {
+   "id": "XrExE9yKIg1WjnnlVkGX",
+   "stability": 0.35,
+   "similarity_boost": 0.8,
+   "style": 0.55
+  },
+  "dad": {
+   "id": "iP95p4xoKVk53GoZ742B",
+   "stability": 0.4,
+   "similarity_boost": 0.8,
+   "style": 0.4
+  }
+ },
+ "scenes": [
+  {
+   "shot": "dusk, empty desert highway; a pink neon motel sign buzzes: VACANCY",
+   "lines": [
+    "At this desert motel, the sign says Vacancy forever."
+   ]
+  },
+  {
+   "shot": "a dusty family car pulls into the gravel lot; Mia (12, red cap, denim jacket) looks out the back window",
+   "lines": [
+    "Mia's family only stopped because the car overheated."
+   ]
+  },
+  {
+   "shot": "office: the owner, a smiling old woman with a beehive hairdo, slides a key with a plastic tag across the counter",
+   "lines": [
+    {
+     "voice": "owner",
+     "text": "Room seven, darling. Checkout is whenever the bus comes."
+    }
+   ]
+  },
+  {
+   "shot": "night, the pool glows turquoise; guests sit around it in deck chairs, all facing the road, all smiling the same smile",
+   "lines": [
+    "The other guests sat by the pool all night.",
+    "Same clothes. Same smile. Facing the road."
+   ]
+  },
+  {
+   "shot": "Mia's POV through the room's blinds: a man by the pool turns his head slowly toward her window",
+   "lines": [
+    "Nobody blinked."
+   ]
+  },
+  {
+   "shot": "morning; the office wall is covered with old polaroids of guests holding room keys; Mia finds one dated 1984",
+   "lines": [
+    "In the office, Mia found photos of every guest.",
+    "The oldest one was from 1984. The man in it was still sitting by the pool."
+   ]
+  },
+  {
+   "shot": "Dad at the counter holds out the key; the owner smiles and doesn't take it",
+   "lines": [
+    {
+     "voice": "dad",
+     "text": "We'd like to check out, please."
+    },
+    {
+     "voice": "owner",
+     "text": "Of course. Just wait for the morning bus."
+    }
+   ]
+  },
+  {
+   "shot": "Mia looks out at the bus stop: a rusted sign, sand over the bench; the schedule is faded",
+   "lines": [
+    "The bus stop was covered in sand.",
+    "The last bus had come forty years ago."
+   ]
+  },
+  {
+   "shot": "the parking lot: their car is gone; only tire tracks leading into the desert",
+   "lines": [
+    "And their car was gone."
+   ]
+  },
+  {
+   "shot": "close-up: a new polaroid pinned to the wall: Mia's family, holding the key to room seven, all smiling the same smile",
+   "lines": [
+    "On the wall, there was a new photo.",
+    "Mia didn't remember smiling."
+   ]
+  },
+  {
+   "shot": "black",
+   "lines": [
+    "Part two is coming."
+   ]
+  }
+ ],
+ "part2_outline": "Mia notices her parents start to smile like the others by the second night. She follows the tire tracks and finds the desert full of cars buried in sand, and the bus itself, its driver still waiting for one more passenger who never bought a ticket: the owner. Twist: the owner was the first guest, and the only way out is for someone to take her place behind the counter.",
+ "ambience": "desert_night"
+}
