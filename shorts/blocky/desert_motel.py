@@ -382,12 +382,13 @@ GUEST_X = [POOL.x - 7.0 + 2.0 * i for i in range(N_GUESTS)]
 LOUNGE_Y = POOL.y - 5.9                     # lounger centre (head end toward the pool)
 _lmn, _lmx = L.world_bbox(LOUNGER)
 _lc = Vector(((_lmn.x + _lmx.x) / 2, (_lmn.y + _lmx.y) / 2, _lmn.z))
+LROT = math.radians(float(os.environ.get("LROT", "0")))   # backrest toward the pool, behind the guests
 LOUNGERS = []
 for i, gx in enumerate(GUEST_X):
     for src in LOUNGER:
         c_ = bpy.data.objects.new(f"lounger{i}", src.data)
         scene.collection.objects.link(c_)
-        c_.matrix_world = Matrix.Translation((gx, LOUNGE_Y, 0.02)) @ Matrix.Translation(-_lc) @ src.matrix_world
+        c_.matrix_world = Matrix.Translation((gx, LOUNGE_Y, 0.02)) @ Matrix.Rotation(LROT, 4, "Z") @ Matrix.Translation(-_lc) @ src.matrix_world
         c_["noground"] = 1
         LOUNGERS.append(c_)
 LOUNGE_TOP = _lmx.z - _lmn.z
@@ -644,8 +645,9 @@ owner = char("owner", skin=(0.92, 0.75, 0.66), shirt=(0.92, 0.58, 0.68), pants=(
              hair_color=(0.5, 0.0, 1.9), height=1.62, face="smile", shirt_tex="knitted_fleece", pants_tex="caban")
 owner_gl = hat(owner, "cat_glasses", GLW, GLZ, GLY, rot=(0, 0, math.radians(float(os.environ.get("GLROT", "0")))))
 
+SUIT = tuple(float(v) for v in os.environ.get("SUIT", "0.2,0.12,0.07").split(","))   # dark chocolate suit
 GUEST_SPECS = [      # 1984 first: the man in the cowboy hat and the brown suit
-    dict(skin=(0.82, 0.6, 0.46), shirt=(0.45, 0.31, 0.2), pants=(0.4, 0.28, 0.18), hair=None, shirt_tex="caban", pants_tex="caban", height=1.86, year="1984"),
+    dict(skin=(0.82, 0.6, 0.46), shirt=SUIT, pants=SUIT, hair=None, shirt_tex="caban", pants_tex="caban", height=1.86, year="1984"),
     dict(skin=(0.6, 0.42, 0.3), shirt=(0.88, 0.42, 0.5), pants=(0.25, 0.25, 0.3), hair="pack:blond_long", hair_color=(0.5, 0.2, 0.55), shirt_tex="cotton_jersey", height=1.68, year="1989"),
     dict(skin=(0.95, 0.78, 0.66), shirt=(0.3, 0.55, 0.62), pants=(0.85, 0.82, 0.72), hair="pack:blond", shirt_tex="jersey_melange", height=1.78, year="1993"),
     dict(skin=(0.72, 0.5, 0.36), shirt=(0.62, 0.6, 0.25), pants=(0.3, 0.27, 0.24), hair="pack:bacon", hair_color=(0.5, 0.7, 0.5), shirt_tex="knitted_fleece", height=1.82, year="1998"),
@@ -1051,7 +1053,7 @@ R7_GLASS = [o for o in MOTEL_MESH if "otelWindows" in o.name and abs(L.world_bbo
 print("R7 glass", [o.name for o in R7_GLASS])
 LOUNGE_SLOT = [5, 0, 1, 2, 3, 4, 6, 7]            # man84 takes the lounger right in front of room 7's window
 GUEST_SEAT = [Vector((GUEST_X[LOUNGE_SLOT[i]], LOUNGE_Y + 0.25)) for i in range(N_GUESTS)]
-SEAT_TOP = float(os.environ.get("SEATTOP", "0.36"))
+SEAT_TOP = float(os.environ.get("SEATTOP", "0.52"))
 CAR_SEAT = float(os.environ.get("CARSEAT", "0.5"))
 MIA_WALL = Vector((OFF.x - 1.18, WALL_Y + 1.25))
 BUS_MIA = Vector((BUS.x + 0.4, BUS.y + 4.2))
@@ -1118,7 +1120,7 @@ def camera(t):
     if t < SC[6][0]:                                         # 5c: ...still sitting by the pool, morning
         u = smooth((t - T_MAN) / (SC[6][0] - T_MAN))
         h = head_of(man84)
-        return h + vlerp((0.7, -3.0, 0.1), (0.4, -1.9, 0.02), u), h + Vector((0, 0, -0.25)), 34
+        return h + vlerp((1.0, -4.4, 0.25), (0.6, -3.1, 0.12), u), h + Vector((0, 0, -0.3)), lerp(44, 52, u)
     if t < T_OWNER2:                                         # 6: dad holds out the key
         u = smooth((t - SC[6][0]) / (T_OWNER2 - SC[6][0]))
         return Vector((OFF.x + 3.35, OFF.y - 0.75, 1.62)).lerp(Vector((OFF.x + 3.15, OFF.y - 0.6, 1.58)), u), \
