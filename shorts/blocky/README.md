@@ -10,7 +10,7 @@ Everything is original: our own characters and town, no game logos, names or ass
 - **Recurring narrator: yes.** Every episode uses the same narrator voice: ElevenLabs `bIHbv24MWmeRgasZH58o`, settings `{"stability":0.42,"similarity_boost":0.8,"style":0.35}` (first used in episode 3).
   Only the narrator stays the same. The location, creature, cast, outfits and props are new in every video.
 - **Episode 2 (gravity on Tuesdays) keeps its script as it is.** It is not rewritten in the horror style.
-- **Composio (2026-12-14):** the owner allowed Composio calls without asking first (paid tool runs, lookups, generation, settings). Uploading a video still needs the owner's "yes" for that video (CLAUDE.md rule 6).
+- **Composio (2026-12-14):** the owner allowed Composio calls without asking first (paid tool runs, lookups, generation, settings). Uploading also needs no "yes" any more (owner, 2026-12-14): upload public, not made for kids, right after the double check, then send the link.
 
 ## Pipeline (episode 2 as the example: `gravity_town.py`)
 1. **Story.** 12-16 short sentences, 35-50 s.

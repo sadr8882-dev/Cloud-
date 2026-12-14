@@ -12,7 +12,7 @@ Channel: YouTube Shorts in English (Composio `youtube` connection).
    - The opening varies: "In this town...", "In this world...", "In this city...", "On this island...", "In this school...", etc. Do not start every video with "In this town".
    - **Every video needs a new location and new characters** (new world, setting, cast, outfits, props). Never reuse the previous video's town or cast.
 5. **Check everything at least twice before sending** anything to the owner: frames, camera clipping, missing or popping objects, timing against the voice, captions, audio levels, black frames.
-6. **Never upload without the owner's explicit "yes" for that specific video.** After a yes, upload it public and set it as not made for kids.
+6. **Upload without asking (owner's decision, 2026-12-14).** Once a video has passed the double check (rule 5), upload it public and set it as not made for kids, then send the owner the link. No "yes" is needed any more.
 7. **Every day, send the owner 10 new video ideas.** The owner picks one, and that one gets made.
 
 Pipeline code: `shorts/` (see `shorts/blocky/README.md`, `shorts/PLAYBOOK.md`).
