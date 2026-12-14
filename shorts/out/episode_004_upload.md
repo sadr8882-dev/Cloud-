@@ -1,4 +1,4 @@
-# Episode 4 — upload text (draft, NOT uploaded)
+# Episode 4 — upload text (uploaded 2026-12-14: https://youtube.com/shorts/76U0HBsixik)
 
 **Title:** In this town, the mail brings letters nobody has written yet… #shorts
 
