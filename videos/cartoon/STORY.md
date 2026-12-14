@@ -117,3 +117,5 @@ Reference: owner's Part 1, https://youtube.com/shorts/9WyYy79TY-Y (53 s, flat 2D
   and a new order arrives on her phone. THE END · new story tomorrow.
 
 - 12-14 "FLOOR 13" Part 1 (ep12.py) — PUBLISHED (engine v2). IG https://www.instagram.com/reel/Dg7BzSwiIYF/ · YT https://www.youtube.com/shorts/sOoUSFokE5Q (not-for-kids verified). Part 2 tonight = ep13.py (see outline above).
+
+- 12-14 "FLOOR 13" Part 2 (ep13.py) — PUBLISHED (engine v2). IG https://www.instagram.com/reel/Dg7tSpxtvwL/ · YT https://www.youtube.com/shorts/oiV7wSjhIUg (not-for-kids flag pending: quota exceeded; send_later 12-15 08:12 UTC). New sets added to fx2.py: office13(), lobby(), CLEANER2. Story finished; from 12-15 morning: NEW story, new genre (used: horror-mystery, sci-fi, heist, elevator thriller), new world, new cast.
