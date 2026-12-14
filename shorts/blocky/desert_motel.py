@@ -319,7 +319,7 @@ def prop(key, name, size, axis, loc, rotz=0.0, **kw):
 
 # pool between the lot and the road, chairs around it facing the highway
 POOL = Vector((float(os.environ.get("PLX", "30.5")), float(os.environ.get("PLY", "-12.3"))))
-pool = prop("swim_pool", "pool", 0, 2, (POOL.x, POOL.y, 0.0), drop=None)
+pool = prop("swim_pool", "pool", 0, 2, (POOL.x, POOL.y, -1.46), drop=None)
 WAGON_PARK = Vector((float(os.environ.get("WPX", "14.24")), float(os.environ.get("WPY", "-9.4"))))
 wagon = prop("wagon", "wagon", 4.6, 0, (WAGON_PARK.x, WAGON_PARK.y, 0.0), rotz=math.radians(90))
 BUS = Vector((float(os.environ.get("BSX", "-34.0")), ROAD_Y + ROAD_W / 2 + 1.9))
@@ -401,6 +401,16 @@ pool_l.rotation_euler = (math.pi, 0, 0)
 pool_l.data.color = (0.25, 0.85, 1.0)
 pool_l.data.energy = 0.0
 POOL_SURF = [o for o in meshes_of(pool)]
+_pmn, _pmx = L.world_bbox(POOL_SURF)
+bpy.ops.mesh.primitive_plane_add(size=1, location=(POOL.x + 1.2, POOL.y, 0.004))
+pool_glow = bpy.context.object
+pool_glow.name = "pool_glow"
+pool_glow.scale = (7.4, 5.4, 1)
+pool_glow_m = emit_mat("pool_glow", (0.08, 0.62, 0.78), 0.0)
+POOL_E = pool_glow_m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
+pool_glow.data.materials.append(pool_glow_m)
+pool_glow["noground"] = 1
+print("POOL bbox", tuple(round(v, 2) for v in _pmn), tuple(round(v, 2) for v in _pmx))
 
 # ---- the office (reception interior, kept away from the lot and hidden outside its shots)
 OFF = Vector((-150.0, 120.0, 0.0))
@@ -455,16 +465,21 @@ WALL_Y = OFF.y - 3.0                               # the polaroid wall (south wa
 # ---- room 7's window blind (Mia's view onto the pool at night)
 _k7 = 3
 R7_WIN = Vector((-0.40 + 0.955 + CABIN_DX * _k7, -3.48, 1.55))
-blind = prop("blind", "blind", 1.0, 2, (0, 0, 0))
-_bmn, _bmx = L.world_bbox(meshes_of(blind))
-blind.scale = blind.scale * (1.15 / max(1e-6, _bmx.z - _bmn.z))
-blind.rotation_euler = (0, 0, 0)
+# two halves of the blind with a gap at eye height: Mia peeks between the slats
+GAP_LO, GAP_HI = 1.47, 1.6
+BLIND_Y = R7_WIN.y - 0.42
+BLINDS = []
+for half in ("lo", "hi"):
+    b_ = prop("blind", f"blind_{half}", 1.0, 2, (0, 0, 0))
+    _bmn, _bmx = L.world_bbox(meshes_of(b_))
+    b_.scale = b_.scale * (1.15 / max(1e-6, _bmx.z - _bmn.z))
+    VL.update()
+    _bmn, _bmx = L.world_bbox(meshes_of(b_))
+    zt = (GAP_LO - _bmx.z) if half == "lo" else (GAP_HI - _bmn.z)
+    b_.location += Vector((R7_WIN.x - (_bmn.x + _bmx.x) / 2, BLIND_Y - (_bmn.y + _bmx.y) / 2, zt))
+    BLINDS.append(b_)
 VL.update()
-_bmn, _bmx = L.world_bbox(meshes_of(blind))
-blind.location += Vector((R7_WIN.x - (_bmn.x + _bmx.x) / 2, R7_WIN.y + 0.12 - (_bmn.y + _bmx.y) / 2, 1.0 - _bmn.z))
-VL.update()
-_bmn, _bmx = L.world_bbox(meshes_of(blind))
-print("BLIND", tuple(round(v, 2) for v in _bmn), tuple(round(v, 2) for v in _bmx))
+BLIND_MESH = [o for b_ in BLINDS for o in meshes_of(b_)]
 
 # ---- the bus stop: sand drifted over the bench, a sun-bleached timetable
 sand_m = ph_mat("drift_sand", "gravelly_sand", 1.6, tint=(0.5, 1.05, 1.0))
@@ -489,7 +504,7 @@ os.makedirs(TEX, exist_ok=True)
 SCHED = os.path.join(TEX, "schedule.png")
 if os.path.exists(SCHED):
     _sp = bpy.data.images.load(SCHED)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(BUS.x + 0.9, BUS.y + 0.745, 1.45))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(BUS.x - 0.55, BUS.y + 0.745, 1.45))
     sched = bpy.context.object
     sched.name = "schedule"
     sched.scale = (0.5, 0.5 * _sp.size[1] / _sp.size[0], 1)
@@ -729,7 +744,7 @@ def fwd_of(c):
 
 
 # ---- the key to room seven (a ready key model; its blank tag gets a painted 7)
-_kyr, key_new = asset_root("room_key", "room_key", 0.16, 1)
+_kyr, key_new = asset_root("room_key", "room_key", 0.22, 1)
 KEY = _kyr
 for o in meshes_of(KEY):
     o["noground"] = 1
@@ -800,7 +815,7 @@ def set_sun(az_deg, el_deg, energy, rgb):
 
 LOOKS = {   # sky strengths, sun (azimuth from +Y clockwise, elevation, energy, colour)
     "dusk": dict(day=0.0, night=0.0, dusk=float(os.environ.get("DUSKS", "0.5")), sun=(250, 3, 3.0, (1.0, 0.5, 0.25))),
-    "night": dict(day=0.0, night=float(os.environ.get("NIGHTS", "0.12")), dusk=0.0, sun=(200, 40, 0.0, (0.6, 0.7, 1.0))),
+    "night": dict(day=0.0, night=float(os.environ.get("NIGHTS", "0.12")), dusk=0.0, sun=(170, 32, float(os.environ.get("MOONE", "0.35")), (0.55, 0.68, 1.0))),
     "morning": dict(day=float(os.environ.get("DAYS", "1.0")), night=0.0, dusk=0.0, sun=(110, 24, 4.0, (1.0, 0.9, 0.76))),
     "inside": dict(day=0.25, night=0.0, dusk=0.0, sun=(110, 24, 0.0, (1, 1, 1))),
 }
@@ -993,7 +1008,7 @@ for side in (-0.55, 0.55):
     bpy.ops.object.light_add(type="SPOT", location=(0, 0, -50))
     hl = bpy.context.object
     hl.data.spot_size = math.radians(60)
-    hl.data.spot_blend = 0.6
+    hl.data.spot_blend = 0.9
     hl.data.color = (1.0, 0.88, 0.7)
     hl.data.energy = 0.0
     hl.data.shadow_soft_size = 0.05
@@ -1043,6 +1058,12 @@ BUS_MIA = Vector((BUS.x + 0.4, BUS.y + 4.2))
 STALL = Vector((WAGON_PARK.x, WAGON_PARK.y))
 for i in range(N_CABINS * 2):                     # porch lamps over every door (night)
     pass
+bpy.ops.object.light_add(type="AREA", location=(R7_WIN.x, R7_WIN.y - 1.2, 1.9))
+win_l = bpy.context.object                         # warm room light spilling out of room 7 onto the man
+win_l.data.size = 1.0
+win_l.data.color = (1.0, 0.75, 0.5)
+win_l.data.energy = 0.0
+win_l.rotation_euler = (Vector((GUEST_X[5], LOUNGE_Y, 1.0)) - win_l.location).to_track_quat("-Z", "Y").to_euler()
 PORCH = []
 for i in range(N_CABINS * 2):
     dp = door_pos(i + 1)
@@ -1072,12 +1093,12 @@ def camera(t):
     if t < SC[3][0]:                                         # 2: office, over Mia's shoulder onto the owner + the key
         u = smooth((t - SC[2][0]) / (SC[3][0] - SC[2][0]))
         h = head_of(owner)
-        return Vector((OFF.x - 1.35, OFF.y - 1.35, 1.42)).lerp(Vector((OFF.x - 0.95, OFF.y - 1.05, 1.36)), u), \
+        return Vector((OFF.x - 1.05, OFF.y - 1.75, 1.62)).lerp(Vector((OFF.x - 0.75, OFF.y - 1.45, 1.56)), u), \
             h.lerp(Vector((OFF.x + 1.4, OFF.y + 0.05, DESK_TOP)), 0.3), 30
     if t < LT(3, 1):                                         # 3: night, the guests around the glowing pool
         u = smooth((t - SC[3][0]) / (LT(3, 1) - SC[3][0]))
-        return vlerp((POOL.x - 13.0, LOUNGE_Y - 10.5, 2.4), (POOL.x - 10.0, LOUNGE_Y - 8.6, 1.9), u), \
-            Vector((POOL.x, LOUNGE_Y + 1.0, 1.0)), 26
+        return vlerp((POOL.x - 9.5, LOUNGE_Y - 7.8, 2.0), (POOL.x - 7.5, LOUNGE_Y - 6.4, 1.7), u), \
+            Vector((POOL.x + 0.5, LOUNGE_Y + 1.2, 0.9)), 26
     if t < SC[4][0]:                                         # 3b: dolly along the same smiles
         u = smooth((t - LT(3, 1)) / (SC[4][0] - LT(3, 1)))
         x = lerp(GUEST_X[0] - 0.5, GUEST_X[4] + 0.5, u)
@@ -1085,11 +1106,11 @@ def camera(t):
     if t < SC[5][0]:                                         # 4: Mia's view through the blind; the man turns his head
         u = smooth((t - SC[4][0]) / (SC[5][0] - SC[4][0]))
         h = head_of(man84)
-        return Vector((R7_WIN.x - 0.05, -3.05, 1.52)), h.lerp(Vector((h.x, h.y, h.z - 0.1)), u), lerp(34, 40, u)
+        return Vector((R7_WIN.x - 0.05, R7_WIN.y - 0.12, 1.535)), h.lerp(Vector((h.x, h.y, h.z - 0.15)), u), lerp(62, 78, u)
     if t < T_1984:                                           # 5: morning office, the wall of guests
         u = smooth((t - SC[5][0]) / (T_1984 - SC[5][0]))
         wc = Vector((WALL_X0 + 0.34, WALL_Y, 1.5))
-        return Vector((MIA_WALL.x + 0.95, MIA_WALL.y + 1.25, 1.72)).lerp(Vector((MIA_WALL.x + 0.8, MIA_WALL.y + 0.95, 1.66)), u), wc, 26
+        return Vector((MIA_WALL.x + 0.8, MIA_WALL.y + 1.15, 1.7)).lerp(Vector((MIA_WALL.x + 0.6, MIA_WALL.y + 0.8, 1.64)), u), wc, 30
     if t < T_MAN:                                            # 5b: push in on 1984
         u = smooth((t - T_1984) / (T_MAN - T_1984))
         pc = pol_pos("guest0")
@@ -1100,8 +1121,8 @@ def camera(t):
         return h + vlerp((0.7, -3.0, 0.1), (0.4, -1.9, 0.02), u), h + Vector((0, 0, -0.25)), 34
     if t < T_OWNER2:                                         # 6: dad holds out the key
         u = smooth((t - SC[6][0]) / (T_OWNER2 - SC[6][0]))
-        return Vector((OFF.x + 1.05, OFF.y - 2.35, 1.5)).lerp(Vector((OFF.x + 1.1, OFF.y - 2.1, 1.45)), u), \
-            Vector((OFF.x + 1.3, OFF.y + 0.1, 1.2)), 21
+        return Vector((OFF.x + 3.35, OFF.y - 0.75, 1.62)).lerp(Vector((OFF.x + 3.15, OFF.y - 0.6, 1.58)), u), \
+            Vector((OFF.x + 0.45, OFF.y + 0.45, 1.2)), 28
     if t < SC[7][0]:                                         # 6b: the owner smiles, doesn't take it
         u = smooth((t - T_OWNER2) / (SC[7][0] - T_OWNER2))
         h = head_of(owner)
@@ -1132,7 +1153,7 @@ def camera(t):
 
 LEAN = float(os.environ.get("LEAN", "0.0"))
 FAM_MIA_DX = float(os.environ.get("FAMDX", "0.0"))
-SCHED_POS = Vector((BUS.x + 0.9, BUS.y + 0.76, 1.45))
+SCHED_POS = Vector((BUS.x - 0.55, BUS.y + 0.76, 1.45))
 
 
 # ================================================================== looks per section
@@ -1157,6 +1178,8 @@ def apply_look(sec, t):
     off_l.data.energy = 220.0 if sec == "office_dusk" else (90.0 if sec == "office_day" else 0.0)
     off_win.data.energy = 900.0 if sec == "office_day" else (120.0 if sec == "office_dusk" else 0.0)
     pool_l.data.energy = float(os.environ.get("POOLE", "900")) if night else 0.0
+    POOL_E.default_value = float(os.environ.get("POOLGLOW", "0.3")) if night else 0.0
+    pool_glow.hide_render = not night
     for pl_ in PORCH:
         pl_.data.energy = 30.0 if night else (6.0 if sec == "dusk" else 0.0)
     buzz = 1.0
@@ -1169,9 +1192,9 @@ def apply_look(sec, t):
     VAC_E.default_value = 18.0 * buzz
     vac_light.data.energy = (80.0 if sec in ("dusk", "night") else 0.0) * buzz
     for hl, _s in HEADS:
-        hl.data.energy = 140.0 if sec == "dusk" else 0.0
+        hl.data.energy = 45.0 if sec == "dusk" else 0.0
     STEAM_D.default_value = 0.0
-    ev = {"dusk": float(os.environ.get("DUSKEV", "0.6")), "office_dusk": 0.0, "night": float(os.environ.get("NIGHTEV", "0.9")),
+    ev = {"dusk": float(os.environ.get("DUSKEV", "0.6")), "office_dusk": 0.0, "night": float(os.environ.get("NIGHTEV", "1.3")),
           "office_day": 0.0, "morning": 0.0}[sec]
     return ev
 
@@ -1186,8 +1209,16 @@ def update(scn, *_):
         c.root.scale = BASE_SCALE[c]
     KEY.location = (0, 0, -60)
     gone = t >= SC[8][0]
+    pov = SC[4][0] <= t < SC[5][0]
     for o in R7_GLASS:
-        o.hide_render = SC[4][0] <= t < SC[5][0]
+        o.hide_render = pov
+    for o in BLIND_MESH:
+        o.hide_render = not pov
+    cam.data.dof.use_dof = pov
+    win_l.data.energy = 220.0 if pov else 0.0
+    if pov:
+        cam.data.dof.focus_distance = (head_of(man84) - cam.location).length if man84.root.location.z > -10 else 15.0
+        cam.data.dof.aperture_fstop = 2.0
     for o in TRACKS:
         o.hide_render = not gone
     place_wagon(t, gone=gone)
@@ -1210,7 +1241,7 @@ def update(scn, *_):
                 k = (t * 0.9 + ph) % 1.0
                 o.location = Vector((p.x, p.y, 0.95 + 1.3 * k)) + fw * (1.7 - 0.5 * k) + Vector((-fw.y, fw.x, 0)) * dx
                 o.scale = (0.35 + 1.1 * k,) * 3
-            STEAM_D.default_value = float(os.environ.get("STEAMD", "0.35")) * heat
+            STEAM_D.default_value = float(os.environ.get("STEAMD", "0.0")) * heat
     elif t < SC[3][0]:                                       # office at dusk: the key
         place(owner, OWNER_SPOT, face_to=GUEST_SPOT, z=0.0)
         place(dad, GUEST_SPOT, face_to=OWNER_SPOT, z=0.0)
@@ -1235,7 +1266,9 @@ def update(scn, *_):
                 turn = math.pi * 0.92 * smooth((t - T_TURN) / 0.95)
             p_sit(g, t, look_y=turn, knee=0.0, lean=LEAN)
             g.set_face("creepy")
-    elif t < T_MAN or SC[9][0] <= t < SC[10][0]:            # the polaroid wall (morning)
+    elif SC[9][0] <= t < SC[10][0]:                         # the new photo: nobody in the room
+        pass
+    elif t < T_MAN:                                          # the polaroid wall (morning)
         place(mia, MIA_WALL, face_to=(MIA_WALL.x, WALL_Y), z=0.0)
         p_stand(mia, t, nod=-0.05)
         mia.set_face("worried")
@@ -1283,7 +1316,7 @@ def update(scn, *_):
         look(pos, tgt, lens)
     fade_in = clamp(t / 0.35)
     fade_out = 1.0 - clamp((t - (DUR - 0.7)) / 0.7)
-    scene.view_settings.exposure = EXPO + ev + math.log2(max(fade_in * fade_out, 1e-3))
+    scene.view_settings.exposure = EXPO + ev + math.log2(max(fade_in * fade_out, 1e-3)) + (0.15 if pov else 0.0)
 
 
 bpy.app.handlers.frame_change_pre.append(update)
@@ -1319,20 +1352,28 @@ if os.environ.get("PHOTO"):
         camp = Vector((dp.x, dp.y - 3.6))
         for c, dx in group:
             place(c, base + Vector((dx, 0.12 * abs(dx))), face_to=camp + Vector((dx * 0.5, 0)), z=0.0)
-            p_stand(c, 0.4, nod=0.04, arms=OFFER if c in (mia,) or (nm != "family") else None)
+            p_stand(c, 0.4, nod=0.04, arms=HOLD if (c is mia or nm != "family") else None)
             c.set_face("creepy")
         holder = mia if nm == "family" else group[0][0]
         VL.update()
-        KEY.location = hand(holder) + Vector((0, -0.04, -0.07))
-        KEY.rotation_euler = (math.radians(85), 0, 0)
+        VL.update()
+        a_ = holder.arm.matrix_world
+        hm = (a_ @ holder.bones["LeftHand" if "LeftHand" in holder.bones else "LeftArm"].tail + a_ @ holder.bones["RightHand" if "RightHand" in holder.bones else "RightArm"].tail) / 2
+        KEY.location = hm + Vector((0, -0.09, 0.02))
+        KEY.rotation_euler = (math.radians(80), 0, 0)
         # camera flash
         bpy.ops.object.light_add(type="AREA", location=(camp.x + 0.15, camp.y, 1.45))
         fl = bpy.context.object
         fl.data.size = 0.25
         fl.data.energy = 260.0
         fl.rotation_euler = (math.radians(90), 0, 0)
-        look(Vector((camp.x, camp.y, 1.38)), Vector((base.x, base.y, 1.05 if nm == "family" else 1.1)), 30 if nm == "family" else 38)
-        scene.view_settings.exposure = 0.6 if nm == "family" else 0.3
+        if nm == "family":
+            look(Vector((camp.x, camp.y + 0.6, 1.3)), Vector((base.x, base.y, 1.12)), 30)
+            scene.view_settings.exposure = 0.0
+        else:
+            hz = head_of(group[0][0]).z
+            look(Vector((camp.x, camp.y + 0.55, hz - 0.05)), Vector((base.x, base.y, hz - 0.33)), 46)
+            scene.view_settings.exposure = -0.7 if i % 2 == 0 else -0.2
         r.filepath = os.path.join(TEX, f"ph_{nm}.png")
         bpy.ops.render.render(write_still=True)
         bpy.data.objects.remove(fl, do_unlink=True)
@@ -1355,6 +1396,7 @@ if os.environ.get("SCOUT"):
 
 sit_on_terrain()
 scene.frame_start, scene.frame_end = f0, f1
+scene.frame_step = int(os.environ.get("STEP", "1"))
 if os.environ.get("NO_RENDER") == "1":
     pass
 elif os.environ.get("STILLS"):
