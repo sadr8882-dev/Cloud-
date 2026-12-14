@@ -105,5 +105,12 @@
   }
  ],
  "part2_outline": "Mia notices her parents start to smile like the others by the second night. She follows the tire tracks and finds the desert full of cars buried in sand, and the bus itself, its driver still waiting for one more passenger who never bought a ticket: the owner. Twist: the owner was the first guest, and the only way out is for someone to take her place behind the counter.",
- "ambience": "desert_night"
+ "ambience": "desert_night",
+ "cap_y": [
+  [
+   38.64403628117914,
+   42.073741496598636,
+   880
+  ]
+ ]
 }

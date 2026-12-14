@@ -135,6 +135,9 @@ def prep(W):
             caps.append([x, x + dd, c.upper()])
             x += dd
     tl = dict(dur=dur, frames=int(dur * FPS), scenes=scenes, caps=caps, lines=lines)
+    for k in ("cap_low", "cap_y"):                 # caption placement overrides from story.json
+        if k in story:
+            tl[k] = story[k]
     json.dump(tl, open(f"{W}/timeline.json", "w"), indent=1)
     print(f"duration {dur:.2f}s, {tl['frames']} frames")
     return tl
@@ -400,6 +403,9 @@ class Renderer:
             if a <= t < b:
                 cap = self.caption(c, 1.12 if t - a < 0.07 else 1.0)
                 y = CAP_Y_LOW if any(lo <= t < hi for lo, hi in self.tl.get("cap_low", [])) else CAP_Y
+                for lo, hi, yy in self.tl.get("cap_y", []):   # [from, to, y]: move the band off important text
+                    if lo <= t < hi:
+                        y = yy
                 fr.paste(cap, (0, y), cap)
                 break
         return fr
