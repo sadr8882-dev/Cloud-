@@ -636,3 +636,87 @@ def knock_metal(mx, t, amp=0.7):
 def elevator_hum(mx, t0, d, amp=0.06):
     tt = mx.tt(d); env = np.minimum(1, tt / 0.6) * np.minimum(1, (d - tt) / 0.6)
     mx.put(t0, (np.sin(2 * np.pi * 52 * tt) + 0.5 * np.sin(2 * np.pi * 104 * tt) + _lp(mx.rng.standard_normal(len(tt)), 60) * 1.5) * env, amp)
+
+
+# ---------------------------------------------------------------- story 12-14 part 2 sets
+CLEANER2 = dict(DEFAULT2, hair='#c9c9c9', hairstyle='bun', top='#3f8fa8', top2='#f4fbff', pants='#3a3a4a', shoe='#2b2b33',
+                glasses=True, skin='#d9a77f', iris='#3a2a1a')
+
+
+def office13(ctx, t=0.0, exit_glow=1.0, people=True):
+    """the floor that does not exist: dark open-plan office in one-point perspective, frozen silhouettes, red EXIT sign."""
+    vx, vy = 540, 820
+    ctx.rectangle(0, 0, W, H); ctx.set_source_rgb(*col('#14161e')); ctx.paint()
+    g = cairo.LinearGradient(0, 0, 0, vy); g.add_color_stop_rgb(0, *col('#0b0c12')); g.add_color_stop_rgb(1, *col('#242836'))
+    ctx.move_to(0, 0); ctx.line_to(W, 0); ctx.line_to(vx + 220, vy - 120); ctx.line_to(vx - 220, vy - 120); ctx.close_path(); ctx.set_source(g); ctx.fill()
+    g = cairo.LinearGradient(0, H, 0, vy); g.add_color_stop_rgb(0, *col('#0d0e14')); g.add_color_stop_rgb(1, *col('#2c3040'))
+    ctx.move_to(0, H); ctx.line_to(W, H); ctx.line_to(vx + 220, vy + 120); ctx.line_to(vx - 220, vy + 120); ctx.close_path(); ctx.set_source(g); ctx.fill()
+    for k in range(1, 12):                                       # floor tiles
+        u = k / 12; y = lerp(H, vy + 120, u ** 0.8)
+        ctx.move_to(lerp(0, vx - 220, u ** 0.8), y); ctx.line_to(lerp(W, vx + 220, u ** 0.8), y)
+    for k in range(-6, 7):
+        ctx.move_to(vx + k * 40, vy + 120); ctx.line_to(vx + k * 190, H)
+    ctx.set_source_rgba(1, 1, 1, 0.05); ctx.set_line_width(2); ctx.stroke()
+    for side in (-1, 1):                                         # side walls + windows
+        ctx.move_to(540 + side * 540, 0); ctx.line_to(540 + side * 220, vy - 120); ctx.line_to(540 + side * 220, vy + 120); ctx.line_to(540 + side * 540, H); ctx.close_path()
+        ctx.set_source_rgba(0.04, 0.05, 0.09, 0.9); ctx.fill()
+    ctx.rectangle(vx - 220, vy - 120, 440, 240); ctx.set_source_rgb(*col('#0a0b10')); ctx.fill()
+    # desks: dark slabs with monitors, shrinking toward the vanishing point
+    for k in range(5):
+        u = 1 - k / 5.5; sc = 0.25 + 0.75 * u ** 1.6; y = lerp(vy + 130, 1560, u ** 1.6)
+        for side in (-1, 1):
+            x = vx + side * lerp(260, 640, u ** 1.2)
+            ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc)
+            rrect(ctx, -200, -40, 400, 60, 8); ctx.set_source_rgb(*col('#262a38')); ctx.fill_preserve(); ctx.set_source_rgb(*INK) if 'INK' in globals() else ctx.set_source_rgb(0.05, 0.05, 0.09); ctx.set_line_width(5); ctx.stroke()
+            rrect(ctx, -80, -190, 160, 120, 10); ctx.set_source_rgb(*col('#1a2230')); ctx.fill_preserve(); ctx.set_source_rgba(0.45, 0.75, 1, 0.45 * (0.6 + 0.4 * math.sin(t * 2 + k + side))); ctx.set_line_width(5); ctx.stroke()
+            ctx.restore()
+    if people:                                                    # frozen silhouettes with glinting eyes, all facing the elevator
+        pts = [(-300, 1380, 0.52), (300, 1380, 0.52), (-190, 1170, 0.36), (200, 1170, 0.36), (-120, 1040, 0.25), (130, 1040, 0.25),
+               (-70, 960, 0.17), (80, 960, 0.17), (0, 900, 0.14)]
+        for (dx, y, s_) in pts:
+            x = vx + dx
+            ctx.save(); ctx.translate(x, y); ctx.scale(s_, s_)
+            ctx.move_to(-55, 0); ctx.curve_to(-70, -300, -70, -460, -40, -520); ctx.curve_to(-30, -640, 30, -640, 40, -520); ctx.curve_to(70, -460, 70, -300, 55, 0); ctx.close_path()
+            ctx.set_source_rgba(0.02, 0.02, 0.05, 0.98); ctx.fill_preserve(); ctx.set_source_rgba(0.55, 0.68, 1, 0.5); ctx.set_line_width(6); ctx.stroke()
+            for sx in (-1, 1): ellipse(ctx, sx * 14, -560, 9, 7); ctx.set_source_rgba(0.92, 0.95, 1, 0.9); ctx.fill()
+            ctx.restore()
+    for k in range(4):                                           # dead ceiling lights, one flickering
+        u = (k + 1) / 5; y = lerp(0, vy - 130, u ** 0.9)
+        on = 1.0 if (k == 2 and math.sin(t * 17) > 0.2) else 0.0
+        w_ = 280 * (1 - u) + 40
+        ctx.rectangle(vx - w_ / 2, y, w_, 14 * (1 - u) + 4); ctx.set_source_rgba(0.9, 0.95, 1, 0.1 + 0.6 * on); ctx.fill()
+    ctx.rectangle(vx - 80, vy - 150, 160, 52); ctx.set_source_rgb(*col('#2a0a0a')); ctx.fill()
+    text(ctx, 'EXIT', vx, vy - 108, 40, (1, 0.18, 0.15), a=0.6 + 0.4 * exit_glow)
+    glow(ctx, vx, vy - 125, 360, (1, 0.1, 0.1), 0.5 * exit_glow)
+
+
+def lobby(ctx, t=0.0, doors_open=0.0):
+    """bright morning lobby: glass wall with sun, reception desk, plant, elevator doors on the left (doors_open 0..1)."""
+    g = cairo.LinearGradient(0, 0, 0, 1380); g.add_color_stop_rgb(0, *col('#dfe9f0')); g.add_color_stop_rgb(1, *col('#c4d3de'))
+    ctx.rectangle(0, 0, W, 1380); ctx.set_source(g); ctx.fill()
+    for k in range(5):                                           # glass wall + mullions + sky
+        x = 540 + k * 110
+        ctx.rectangle(x, 160, 100, 1060); ctx.set_source_rgba(0.75, 0.9, 1, 0.55); ctx.fill_preserve(); ctx.set_source_rgba(0.35, 0.45, 0.55, 1); ctx.set_line_width(7); ctx.stroke()
+    glow(ctx, 880, 220, 620, (1, 0.93, 0.7), 0.5)
+    ctx.rectangle(0, 1380, W, H - 1380); g = cairo.LinearGradient(0, 1380, 0, H); g.add_color_stop_rgb(0, *col('#b9a98e')); g.add_color_stop_rgb(1, *col('#8a7a5e')); ctx.set_source(g); ctx.fill()
+    for k in range(-4, 12):
+        ctx.move_to(540 + (k - 3.5) * 60, 1380); ctx.line_to(540 + (k - 3.5) * 220, H)
+    for k in range(1, 6): ctx.move_to(0, 1380 + k * k * 12); ctx.line_to(W, 1380 + k * k * 12)
+    ctx.set_source_rgba(0, 0, 0, 0.15); ctx.set_line_width(3); ctx.stroke()
+    ctx.rectangle(60, 160, 420, 1220); ctx.set_source_rgb(*col('#5a5f6a')); ctx.fill_preserve(); ctx.set_source_rgba(0.05, 0.05, 0.09, 1); ctx.set_line_width(8); ctx.stroke()
+    w_ = 190 * (1 - doors_open)
+    ctx.rectangle(110, 230, 320, 1100); ctx.set_source_rgb(*col('#0a0a10' if doors_open > 0.01 else '#8a909c')); ctx.fill()
+    for sd in (0, 1):
+        x0 = 110 if sd == 0 else 430 - w_
+        ctx.rectangle(x0, 230, w_ if sd == 0 else w_, 1100); ctx.set_source_rgb(*col('#9aa1ae')); ctx.fill_preserve(); ctx.set_source_rgba(0.05, 0.05, 0.09, 1); ctx.set_line_width(6); ctx.stroke()
+    if doors_open > 0.02:
+        for sx in (-1, 1): ellipse(ctx, 270 + sx * 34, 760, 11, 8); ctx.set_source_rgba(0.95, 0.97, 1, doors_open); ctx.fill()
+    rrect(ctx, 150, 140, 240, 76, 14); ctx.set_source_rgb(*col('#101218')); ctx.fill()
+    text(ctx, '12', 270, 198, 54, (1, 0.55, 0.15))
+    rrect(ctx, 560, 1180, 460, 220, 18); ctx.set_source_rgb(*col('#7a5a3a')); ctx.fill_preserve(); ctx.set_source_rgb(0.1, 0.07, 0.05); ctx.set_line_width(6); ctx.stroke()   # desk
+    rrect(ctx, 585, 1150, 410, 44, 10); ctx.set_source_rgb(*col('#a9784a')); ctx.fill_preserve(); ctx.set_source_rgb(0.1, 0.07, 0.05); ctx.set_line_width(5); ctx.stroke()
+    ellipse(ctx, 1000, 1290, 52, 20); ctx.set_source_rgb(*col('#6a4a2a')); ctx.fill()
+    for k in range(7):                                           # plant
+        a_ = -2.4 + k * 0.5; ctx.move_to(1000, 1270); ctx.curve_to(1000 + math.cos(a_) * 60, 1220 + math.sin(a_) * 50, 1000 + math.cos(a_) * 90, 1150 + math.sin(a_) * 90, 1000 + math.cos(a_) * 120, 1130 + math.sin(a_) * 130)
+        ctx.set_source_rgb(*col('#2f7a3f')); ctx.set_line_width(14); ctx.stroke()
+    dust(ctx, t, 560, 200, 1040, 1200, n=30, a=0.5, seed=7)
