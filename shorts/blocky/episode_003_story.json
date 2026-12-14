@@ -1,0 +1,101 @@
+{
+ "title": "On This Island, the Lighthouse Counts Everyone",
+ "part": 1,
+ "music": "dark",
+ "voice": {
+  "id": "bIHbv24MWmeRgasZH58o",
+  "stability": 0.42,
+  "similarity_boost": 0.8,
+  "style": 0.35
+ },
+ "voices": {
+  "mom": {
+   "id": "EXAVITQu4vr4xnSDxMaL",
+   "stability": 0.35,
+   "similarity_boost": 0.8,
+   "style": 0.5
+  }
+ },
+ "scenes": [
+  {
+   "shot": "aerial island at dusk, lighthouse beam sweeps over the village",
+   "lines": [
+    "On this island, the lighthouse counts everyone. Every single night."
+   ]
+  },
+  {
+   "shot": "beam slides over roofs, windows light up one by one, bell swings",
+   "lines": [
+    "At nine o'clock, the light swings over every house, every window, every bed.",
+    "And the bell rings once for every person it finds."
+   ]
+  },
+  {
+   "shot": "villagers standing at their windows in the beam",
+   "lines": [
+    "Two hundred and twelve rings. Every night. Exactly."
+   ]
+  },
+  {
+   "shot": "Finn in a yellow raincoat outside the last house before the cliffs",
+   "lines": [
+    "My name is Finn. I'm twelve. I live in the last house before the cliffs."
+   ]
+  },
+  {
+   "shot": "camera dives under the water: drowned roofs of the old harbour",
+   "lines": [
+    "If the bell rings one short, the island sinks. One whole meter.",
+    "That's why the old harbour is underwater now."
+   ]
+  },
+  {
+   "shot": "the lighthouse door with no handle, seaweed, fog",
+   "lines": [
+    "So nobody hides. Nobody leaves. And nobody goes up the lighthouse. The door has no handle."
+   ]
+  },
+  {
+   "shot": "Finn, Mom and Dad at their window, counting as the beam comes",
+   "lines": [
+    "Last night, I counted with my mom and dad. Like always.",
+    "Two hundred and ten. Two hundred and eleven. Two hundred and twelve."
+   ]
+  },
+  {
+   "shot": "silence, then the bell swings one more time",
+   "lines": [
+    "And then... the bell rang again."
+   ]
+  },
+  {
+   "shot": "the beam stops dead on Finn's house; villagers come out and stare",
+   "lines": [
+    "Two hundred and thirteen. The light stopped. Right on our house."
+   ]
+  },
+  {
+   "shot": "a boy stands next to Finn in the window: same face, same raincoat, soaking wet",
+   "lines": [
+    "Right on the boy standing next to me. He had my face. My raincoat. And he was dripping wet."
+   ]
+  },
+  {
+   "shot": "Mom grips Finn's hand, close-up, whisper",
+   "lines": [
+    {
+     "voice": "mom",
+     "text": "Finn... you were born a twin. The sea took your brother the night you were born."
+    }
+   ]
+  },
+  {
+   "shot": "the twin slowly turns his head to Finn and smiles; cut to black, PART 2",
+   "lines": [
+    "Part two is coming."
+   ]
+  }
+ ],
+ "part2_outline": "The twin says the lighthouse never miscounts: the island has been one person short for twelve years and has been sinking slowly ever since. Finn climbs the handleless door (it opens for whoever the light counted twice), finds the keeper is his grandma, and learns one of the twins must stay in the sea for the island to float. Twist: Finn wakes up wet in the window and the dry boy beside him is waving goodbye.",
+ "ambience": "sea"
+}
