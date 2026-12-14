@@ -1,3 +1,7 @@
+# 📜 EXPLAINERS = HISTORICAL + EDUCATIONAL, ALWAYS (owner, 2026-12-14: "Сделай исторический и познавательный контент каждый раз запомни это")
+Every daily explainer is a real, verifiable HISTORICAL story (event, person, invention, discovery, disaster, mystery, ancient
+civilization) with years on screen and a "why it mattered" ending. Verify every fact and date; no myths. Never repeat a topic (TOPICS.md).
+
 # ⛔ ENGLISH ONLY + PUBLISH WITHOUT ASKING (owner, 2026-12-13: "Только делай английском и выкладывай без моего разрешения я же тебе говорил")
 Every video, caption, title, on-screen text and comment reply: ENGLISH. No Uzbek, no Russian (the Uzbek sections
 below are obsolete). Never ask before publishing; publish, then report. Never offer "should I post?".
