@@ -1,0 +1,11 @@
+[
+ {"id":"hook","text":"Your touchscreen can't feel your finger. It feels your electricity."},
+ {"id":"grid","text":"Under the glass is an invisible grid of transparent wires. Rows and columns."},
+ {"id":"field","text":"Every crossing holds a tiny electric field, checked hundreds of times a second."},
+ {"id":"finger","text":"Your finger conducts. Touch the glass, and it steals a little of that charge."},
+ {"id":"locate","text":"The chip finds the crossing that lost charge. That's exactly where you touched."},
+ {"id":"multi","text":"Each crossing is read on its own, so ten fingers work at once."},
+ {"id":"data","text":"That's why a glove does nothing, but a conductive stylus works perfectly."},
+ {"id":"hist","text":"In 1965, an engineer at a British radar lab built the first one, for air traffic control."},
+ {"id":"end","text":"Touchscreen. If you enjoyed this, support the project. Even one dollar helps. The link is in my bio. Follow for more everyday things, explained."}
+]

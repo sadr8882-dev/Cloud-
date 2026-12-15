@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>How a microwave works — one wave becomes everything</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#0b0b0b;overflow:hidden}svg{display:block}</style></head>
+<body><svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script src="voice.js"></script>
+<script>
+// Concept: "One wave becomes everything." 120 BPM (beat 0.5 s, bar 2 s). 38.5 bars = 77 s, loops.
+// Every style is a pure function of t inside window.seek(t). Voice lines sit on the bar grid (voice.js).
+const W = 1920, H = 1080, TOTAL = 82, CX = 960, CY = 540;
+window.TOTAL = TOTAL;
+const C = { bk: '#0b0b0b', wh: '#f1efe9', or: '#ff5b1f', bl: '#3d7bff', gr: '#8b867f' };
+const svg = document.getElementById('s');
+// Vertical 9:16 mode (index.html?v): the 16:9 scene fits the width, big subtitles sit under it.
+const VERT = location.search.includes('v'), VW = 1080, VH = 1920, VS = VW / 1920, VY = Math.round((VH - 1080 * VS) / 2) - 60;
+if (VERT) { svg.setAttribute('width', VW); svg.setAttribute('height', VH); svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`); }
+const VO = window.VO || [];
+
+// ---------- easing ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E10 = 1 - Math.pow(2, -10);
+const expOut = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (1 - Math.pow(2, -10 * p)) / E10;
+const expIn = (p) => p <= 0 ? 0 : p >= 1 ? 1 : (Math.pow(2, 10 * p - 10) - Math.pow(2, -10)) / E10;
+const expIO = (p) => p <= 0 ? 0 : p >= 1 ? 1 : p < 0.5 ? expIn(p * 2) / 2 : 0.5 + expOut(p * 2 - 1) / 2;
+function spring(dt, w = 22, z = 0.82) {
+  if (dt <= 0) return 0;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + (z * w / wd) * Math.sin(wd * dt));
+}
+const win = (u, a, b, w1 = 18, w2 = 18) => clamp(spring(u - a, w1) - spring(u - b, w2)); // in at a, out at b
+const vel = (f, t) => { const d = 1 / 240; return (f(t) - f(t - d)) / d; };
+const VK = 0.0065;
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function mix(a, b, p) {
+  const P = (c) => c[0] === '#' ? [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).map(Number);
+  const A = P(a), B = P(b);
+  return 'rgb(' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(p)))).join(',') + ')';
+}
+
+// ---------- svg helpers ----------
+let defs = [], fid = 0;
+function blur(sx, sy) {
+  sx = Math.min(30, Math.abs(sx)); sy = Math.min(30, Math.abs(sy));
+  if (sx < 0.4 && sy < 0.4) return '';
+  const id = 'b' + (fid++);
+  defs.push(`<filter id="${id}" filterUnits="userSpaceOnUse" x="-600" y="-600" width="3120" height="2280"><feGaussianBlur stdDeviation="${sx.toFixed(1)} ${sy.toFixed(1)}"/></filter>`);
+  return ` filter="url(#${id})"`;
+}
+function clipR(x, y, w, h) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+function clipD(d, inv = false) { const id = 'c' + (fid++); defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="${inv ? 'M-100 -100H2100V1200H-100Z' : ''}${d}"/></clipPath>`); return ` clip-path="url(#${id})"`; }
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const f1 = (v) => v.toFixed(1);
+function T(str, x, y, size, o = {}) {
+  const { fill = C.wh, anchor = 'middle', weight = 800, ls = -0.035, f = '' } = o;
+  return `<text x="${f1(x)}" y="${f1(y)}" font-family="Inter" font-size="${f1(Math.max(size, 0.1))}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${(ls * size).toFixed(2)}" style="font-variant-numeric:tabular-nums"${f}>${esc(str)}</text>`;
+}
+const rect = (x, y, w, h, o = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}" ${o}/>`;
+const line = (x1, y1, x2, y2, col = C.wh, w = 4, o = '') => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${col}" stroke-width="${w}" ${o}/>`;
+const circ = (x, y, r, o = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(Math.max(0, r))}" ${o}/>`;
+const pathD = (pts, close = true) => pts.length ? 'M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + (close ? 'Z' : '') : '';
+const poly = (pts, col = C.wh, w = 4) => `<path d="${pathD(pts, false)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const mctx = document.createElement('canvas').getContext('2d');
+function mw(str, size, weight = 800, ls = -0.035) { mctx.font = `${weight} ${size}px Inter`; mctx.letterSpacing = (ls * size) + 'px'; return mctx.measureText(str).width; }
+const fit = (str, maxW, maxS) => Math.min(maxS, maxS * maxW / mw(str, maxS));
+function label(str, x, y, u0, u, o = {}) { // small gray annotation that slides in on its beat
+  if (u < u0) return '';
+  const fx = (uu) => 30 * (1 - expOut((uu - u0) / 0.25));
+  return T(str, x + fx(u), y, o.size || 32, { fill: o.fill || C.gr, weight: 500, ls: 0, anchor: o.anchor || 'middle', f: blur(vel(fx, u) * VK, 0) });
+}
+
+// ---------- kinetic-type conveyor: one phrase per step, everything travels on the horizontal axis ----------
+function mkStrip(items, maxW, maxS, cx = CX, exit = null) {
+  const S = items.map((i) => fit(i[1], maxW, maxS)), Wd = items.map((i, k) => mw(i[1], S[k])), X = [0];
+  const G = 1040 + Math.abs(cx - CX);
+  for (let k = 1; k < items.length; k++) X[k] = X[k - 1] + Wd[k - 1] / 2 + (G - Math.min(Wd[k - 1], Wd[k]) / 2) + Wd[k] / 2;
+  return { items, S, Wd, X, cx, exit, G };
+}
+function stripOff(st, u) {
+  const { items, Wd, X, G } = st;
+  let s = -(G + Wd[0] / 2) * (1 - expOut((u - items[0][0] * 0.5) / 0.32));
+  for (let k = 1; k < items.length; k++) s += (X[k] - X[k - 1]) * expOut((u - items[k][0] * 0.5) / 0.32);
+  if (st.exit != null) s += (G + Wd[Wd.length - 1] / 2 + 300) * expIn((u - st.exit * 0.5) / 0.25);
+  return s;
+}
+function drawStrip(st, u, y, fillDef = C.wh) {
+  if (u < st.items[0][0] * 0.5 - 0.02) return '';
+  if (st.exit != null && u > st.exit * 0.5 + 0.3) return '';
+  const S = stripOff(st, u), bx = blur(vel((uu) => stripOff(st, uu), u) * VK, 0);
+  let o = '';
+  st.items.forEach((it, k) => {
+    const x = st.cx + st.X[k] - S;
+    if (Math.abs(x - st.cx) > 2500) return;
+    o += T(it[1], x, y, st.S[k], { fill: it[2] || fillDef, f: bx });
+  });
+  return o;
+}
+function stripWidth(st, u) { let w = st.Wd[0]; for (let k = 1; k < st.items.length; k++) w += (st.Wd[k] - st.Wd[k - 1]) * spring(u - st.items[k][0] * 0.5, 20); return w; }
+
+// ---------- subtitles (voice lines, timed by character share) ----------
+function chunks(text, max = 42) {
+  const words = text.split(' '), out = []; let cur = '';
+  for (const w of words) {
+    if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; }
+    else cur = (cur + ' ' + w).trim();
+    if (/[.,?!]$/.test(w) && cur.length > 18) { out.push(cur); cur = ''; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function vsubs(t) {
+  if (t > TOTAL - 0.3) return '';
+  const y0 = VY + 1080 * VS + 150;
+  for (const [st, dur, text] of VO) {
+    if (t < st || t > st + dur + 0.15) continue;
+    const ch = chunks(text, 30), tot = ch.reduce((a, c) => a + c.length, 0);
+    let acc = st;
+    for (const c of ch) { const d = dur * c.length / tot; if (t < acc + d || c === ch[ch.length - 1]) return T(c, VW / 2, y0, 50, { fill: '#e8e5df', weight: 700, ls: -0.01 }); acc += d; }
+  }
+  return '';
+}
+function subs(t) {
+  if (t > TOTAL - 0.3) return '';
+  for (const [st, dur, text] of VO) {
+    if (t < st || t > st + dur + 0.15) continue;
+    const ch = chunks(text), tot = ch.reduce((a, c) => a + c.length, 0);
+    let acc = st;
+    for (const c of ch) { const d = dur * c.length / tot; if (t < acc + d || c === ch[ch.length - 1]) return T(c, CX, 1010, 38, { fill: t > 60 && t < 73.3 ? C.bk : '#d6d2cb', weight: 500, ls: -0.005 }); acc += d; }
+  }
+  return '';
+}
+
+// ---------- shapes ----------
+const MOL = { R: 80, r: 48, d: 108, ang: 52.25 * Math.PI / 180 };
+function molecule(cx, cy, sc, th, col, o = {}) {
+  const { merge = 0, hg = 1, ringSw = 0, oCol = col, hCol = col, signs = 0 } = o;
+  let s = '';
+  const R = MOL.R * sc, r = MOL.r * sc * (1 - merge) * hg, d = MOL.d * sc * (1 - merge) * hg;
+  const hs = [];
+  if (r > 0.3) for (const k of [-1, 1]) {
+    const a = th + k * MOL.ang, hx = cx + Math.sin(a) * d, hy = cy + Math.cos(a) * d;
+    hs.push([hx, hy]);
+    s += circ(hx, hy, r, `fill="${hCol}" stroke="${C.bk}" stroke-width="${f1(4 * sc + 1)}"`);
+  }
+  if (ringSw > 0) return s + circ(cx, cy, R - ringSw / 2, `fill="none" stroke="${oCol}" stroke-width="${f1(ringSw)}"`);
+  const size = lerp(2 * R, 80, merge), rx = lerp(R, 6, merge);
+  s += rect(cx - size / 2, cy - size / 2, size, size, `rx="${f1(rx)}" fill="${oCol}" stroke="${C.bk}" stroke-width="${f1(lerp(5 * sc + 2, 0, merge))}"`);
+  if (signs > 0.01) {
+    s += T('−', cx, cy + 0.36 * 120 * sc * signs, 120 * sc * signs, { fill: C.bk, weight: 700 });
+    for (const [hx, hy] of hs) s += T('+', hx, hy + 0.36 * 76 * sc * signs, 76 * sc * signs, { fill: C.bk, weight: 700 });
+  }
+  return s;
+}
+function magnetron(cx, cy, r, o = {}) {
+  const { ring = 1, cav = 1, cath = 1, cathCol = C.wh, rot = 0, col = C.wh, bg = C.bk } = o;
+  let s = '';
+  if (ring > 0) s += circ(cx, cy, r, `fill="none" stroke="${col}" stroke-width="${f1(lerp(4, r * 0.42, ring))}"`);
+  for (let i = 0; i < 8; i++) {
+    const k = clamp(cav * 1.6 - i * 0.08);
+    if (k <= 0) continue;
+    const a = rot + i * Math.PI / 4, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    s += line(cx + Math.cos(a) * r * 0.75, cy + Math.sin(a) * r * 0.75, x, y, bg, f1(r * 0.07 * k));
+    s += circ(x, y, r * 0.15 * k, `fill="${bg}"`);
+  }
+  if (cath > 0) s += circ(cx, cy, r * 0.27 * cath, `fill="${cathCol}"`);
+  return s;
+}
+function wavePts(x0, x1, y, A, lam, ph, n = 160, env = null) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); const e = env ? env(x) : 1; pts.push([x, y + A * e * Math.sin(2 * Math.PI * (x - x0) / lam - ph)]); }
+  return pts;
+}
+
+// ---------- 3D box ----------
+const F = 2400, BX = 470, BY = 205, DOOR = [-459, 309, -174, 174];
+function mk(ph, ps, piv) {
+  const cp = Math.cos(ph), sp = Math.sin(ph), cs = Math.cos(ps), ss = Math.sin(ps);
+  const R = ([x, y, z], p = piv) => { z -= p; const x1 = x * cp + z * sp, z1 = -x * sp + z * cp; return [x1, y * cs - z1 * ss, y * ss + z1 * cs + p]; };
+  const P = (p) => { const q = R(p), s = F / (F + q[2]); return [CX + q[0] * s, CY + q[1] * s]; };
+  const facing = (n, c) => { const nn = R(n, 0), cc = R(c); return nn[0] * cc[0] + nn[1] * cc[1] + nn[2] * (cc[2] + F) < 0; };
+  return { P, facing };
+}
+const face3 = (V, pts, attrs) => `<path d="${pathD(pts.map(V.P))}" ${attrs}/>`;
+function disc3(cx, y, cz, r, n = 28) { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push([cx + Math.cos(t) * r, y, cz + Math.sin(t) * r]); } return a; }
+function boxFaces(x0, x1, y0, y1, z0, z1) {
+  return [
+    { n: [0, 0, -1], p: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], id: 'front' },
+    { n: [0, 0, 1], p: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], id: 'back' },
+    { n: [-1, 0, 0], p: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], id: 'left' },
+    { n: [1, 0, 0], p: [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], id: 'right' },
+    { n: [0, -1, 0], p: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], id: 'top' },
+    { n: [0, 1, 0], p: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], id: 'bottom' }];
+}
+const ctr = (p) => p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length, a[2] + q[2] / p.length], [0, 0, 0]);
+const RAYS = (D) => [[225, -205, D * 0.35], [-60, 205, D * 0.62], [-470, -10, D * 0.3], [-170, -205, D * 0.75], [470, 70, D * 0.45], [120, 205, D * 0.9], [-330, 205, D * 0.15], [-470, -120, D * 0.55], [300, -205, D * 0.2], [470, 150, D * 0.8]];
+function drawBox(t, st) {
+  const { e = 1, D = 0, ph = 0, ps = 0, al = 0, mh = 0, ray = [0, 0], waveA = 0, hot = [], cold = [], plate = 0, plateA = 0, disp = 1 } = st;
+  let o = '';
+  const V = mk(ph, ps, D / 2);
+  const cb = [-376, 376, -166, 166];
+  const OX0 = lerp(cb[0], -BX, e), OX1 = lerp(cb[1], BX, e), OY0 = lerp(cb[2], -BY, e), OY1 = lerp(cb[3], BY, e);
+  const dr = [lerp(cb[0], DOOR[0], e), lerp(cb[1], DOOR[1], e), lerp(cb[2], DOOR[2], e), lerp(cb[3], DOOR[3], e)];
+  const faces = boxFaces(OX0, OX1, OY0, OY1, 0, Math.max(D, 0.001));
+  if (al > 0.01 && D > 2) {
+    for (const f of faces) if (f.id !== 'front' && !V.facing(f.n, ctr(f.p))) o += face3(V, f.p, `fill="#121212" stroke="${C.gr}" stroke-width="2"`);
+    if (plate > 0.01) {
+      o += face3(V, disc3(-75, BY, D / 2, 200 * plate, 48), `fill="none" stroke="${C.wh}" stroke-width="3"`);
+      const fx = -75 + Math.cos(plateA) * 120 * plate, fz = D / 2 + Math.sin(plateA) * 120 * plate, fs = 46 * plate;
+      const sq = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const c = Math.cos(plateA), s = Math.sin(plateA); return [fx + (a * c - b * s) * fs, BY - 2, fz + (a * s + b * c) * fs]; });
+      o += face3(V, sq, `fill="${C.wh}"`);
+    }
+    for (let k = 0; k < 11; k++) {
+      const hotK = k % 2 === 0, sc = hotK ? hot[k / 2] || 0 : cold[(k - 1) / 2] || 0;
+      if (sc < 0.01) continue;
+      const x = -BX + (k + 1) * 940 / 12;
+      o += face3(V, disc3(x, BY - 1, D / 2, (hotK ? 34 : 24) * sc), `fill="${hotK ? C.or : C.bl}" fill-opacity="0.92"`);
+    }
+    if (waveA > 0.5) {
+      const pts = [];
+      for (let i = 0; i <= 120; i++) { const x = -BX + 940 * i / 120; pts.push(V.P([x, -waveA * Math.sin(6 * Math.PI * i / 120) * Math.cos(2 * Math.PI * t), D / 2])); }
+      o += poly(pts, C.wh, 3);
+    }
+    if (ray[1] > ray[0]) {
+      const R = RAYS(D), pts = [];
+      const a = clamp(ray[0], 0, R.length - 1), b = clamp(ray[1], 0, R.length - 1);
+      const at = (s) => { const i = Math.min(Math.floor(s), R.length - 2), f = s - i; return R[i].map((v, j) => lerp(v, R[i + 1][j], f)); };
+      pts.push(at(a));
+      for (let i = Math.ceil(a); i < b; i++) if (i > a) pts.push(R[i]);
+      pts.push(at(b));
+      o += poly(pts.map(V.P), C.or, 4);
+    }
+  }
+  if (D > 2) for (const f of faces) if (f.id !== 'front' && V.facing(f.n, ctr(f.p))) o += face3(V, f.p, `fill="#161616" stroke="${C.wh}" stroke-width="3" stroke-linejoin="round"`);
+  if (mh > 1 && D > 100) {
+    const mf = boxFaces(120, 330, -BY - mh, -BY, D * 0.25, D * 0.25 + 200);
+    for (const f of mf) if (f.id !== 'bottom' && V.facing(f.n, ctr(f.p))) o += face3(V, f.p, `fill="${C.or}" stroke="${C.bk}" stroke-width="2"`);
+  }
+  const fr = [[OX0, OY0, 0], [OX1, OY0, 0], [OX1, OY1, 0], [OX0, OY1, 0]].map(V.P);
+  const dh = [[dr[0], dr[2], 0], [dr[0], dr[3], 0], [dr[1], dr[3], 0], [dr[1], dr[2], 0]].map(V.P);
+  o += `<path d="${pathD(fr)}${pathD(dh)}" fill="${C.bk}" fill-rule="evenodd" stroke="${C.wh}" stroke-width="3"/>`;
+  if (e > 0.02) {
+    const k = e, cx = 390, cy = -147.5;
+    const sx = (x) => cx + (x - cx) * k, sy = (y) => cy + (y - cy) * k;
+    o += face3(V, [[sx(340), sy(-170), 0], [sx(440), sy(-170), 0], [sx(440), sy(-125), 0], [sx(340), sy(-125), 0]], `fill="none" stroke="${C.wh}" stroke-width="3"`);
+    const knob = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; knob.push([390 + Math.cos(a) * 30 * k, 20 + Math.sin(a) * 30 * k, 0]); }
+    o += face3(V, knob, `fill="none" stroke="${C.wh}" stroke-width="3"`);
+    const kn = [[390, 20, 0], [390, 20 - 26 * k, 0]].map(V.P);
+    o += line(kn[0][0], kn[0][1], kn[1][0], kn[1][1], C.wh, 3);
+    const tp = V.P([348 + (1 - e) * 40, -137, 0]);
+    o += T('0:30', tp[0], tp[1] + 8, 26 * e * disp + 0.01, { fill: C.or, anchor: 'start', weight: 700, ls: 0 });
+  }
+  const hinge = dr[0];
+  const DT = (x, y) => [hinge + (x - hinge) * Math.cos(al), y, -(x - hinge) * Math.sin(al)];
+  o += face3(V, [DT(dr[0], dr[2]), DT(dr[1], dr[2]), DT(dr[1], dr[3]), DT(dr[0], dr[3])], `fill="${C.bk}" stroke="${C.wh}" stroke-width="3"`);
+  const size = lerp(80, 14, e), rx = lerp(6, 7, e), col = mix(C.or, C.wh, e);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) {
+    const hx = (c - 4) * 84 - 75 * e, hy = (r - 1.5) * 84;
+    if (D < 1 && Math.abs(ph) < 1e-4 && al < 1e-4) { o += rect(CX + hx - size / 2, CY + hy - size / 2, size, size, `rx="${f1(Math.min(rx, size / 2))}" fill="${col}"`); continue; }
+    const pts = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; pts.push(DT(hx + Math.cos(a) * size / 2, hy + Math.sin(a) * size / 2)); }
+    o += face3(V, pts, `fill="${col}"`);
+  }
+  return o;
+}
+
+// ================= strips (built once fonts are loaded) =================
+let ST = {};
+function init() {
+  ST.hook = mkStrip([[3, 'YOUR MICROWAVE'], [4, 'DOESN’T HEAT'], [5, 'FOOD.', C.or], [6, 'NOT'], [7, 'DIRECTLY.']], 1500, 210, CX, 8);
+  ST.mag = mkStrip([[7, '2.45', C.or], [9, 'BILLION'], [10, 'CYCLES'], [11, 'EVERY SECOND.']], 980, 190, 1300, 12);
+  ST.water = mkStrip([[4, 'WATER.', C.or]], 1500, 300, CX, 5);
+  ST.magnet = mkStrip([[2, 'A TINY'], [3, 'MAGNET.']], 760, 190, 600, 4);
+  ST.heat = mkStrip([[2, 'FRICTION'], [4, '= HEAT.', C.or]], 1200, 120, CX, 5);
+  ST.hist1 = mkStrip([[1, 'FOUND BY'], [2, 'ACCIDENT.']], 1500, 230, CX, 3);
+  ST.hist2 = mkStrip([[4, '1945'], [6, 'PERCY SPENCER'], [8, 'STOOD NEXT TO'], [10, 'A RADAR MAGNETRON'], [12, 'THE CHOCOLATE BAR'], [14, 'IN HIS POCKET'], [16, 'MELTED.']], 1500, 300, CX, 20);
+  ST.end = mkStrip([[3, 'SUPPORT'], [4, 'THE PROJECT.'], [6, '$1', C.or], [7, 'HELPS.']], 1500, 230, CX, 8);
+  ST.radar = mkStrip([[2, '1947'], [4, 'FIRST MICROWAVE OVEN']], 1500, 230, CX, 7);
+}
+
+// ================= A. HOOK 0–4 =================
+function sHook(t) {
+  const u = t; let o = '';
+  const st = ST.hook, c = expIO((u - 1.0) / 0.5);
+  const A = 120 * spring(u, 14, 0.9) * (1 - c), f = 3 + 3 * spring(u - 0.5, 18);
+  const lw = u < 1.5 ? lerp(W, st.Wd[0], c) : stripWidth(st, u);
+  const pts = wavePts(CX - lw / 2, CX + lw / 2, 540, A, W / f, u * 2 * Math.PI * 1.5, 240);
+  o += poly(pts);
+  o += drawStrip(st, u, 505);
+  return o;
+}
+// ================= B. MAGNETRON 4–12 =================
+function sMag(t) {
+  const u = t - 4; let o = '';
+  o += drawStrip(ST.hook, t, 505);
+  const MX = CX - 560 * expIO((u - 3.0) / 0.5) - 1500 * expIn((u - 6.5) / 0.35);
+  const mxv = vel((uu) => CX - 560 * expIO((uu - 3.0) / 0.5) - 1500 * expIn((uu - 6.5) / 0.35), u);
+  const p = expIO(u / 0.45), R = 150;
+  // line -> circle
+  if (p < 1) {
+    const lw = ST.hook.Wd[ST.hook.Wd.length - 1], pts = [];
+    for (let i = 0; i <= 120; i++) { const s = i / 120, a = Math.PI / 2 + s * 2 * Math.PI; pts.push([lerp(CX - lw / 2 + s * lw, MX + Math.cos(a) * R, p), lerp(540, CY + Math.sin(a) * R, p)]); }
+    o += poly(pts);
+  }
+  let rot = 0; for (let k = 0; k < 10; k++) rot += (Math.PI / 4) * spring(u - (2.0 + 0.5 * k), 20);
+  const energ = spring(u - 2.0, 20);
+  if (p >= 1) o += `<g${blur(mxv * VK, 0)}>` + magnetron(MX, CY, R, { ring: spring(u - 0.5, 18), cav: spring(u - 0.5, 14), cath: spring(u - 1.0, 18), cathCol: mix(C.wh, C.or, energ), rot }) + '</g>';
+  if (u > 1.0 && u < 3.2) o += label('magnetron', MX, CY + 250, 1.0, u);
+  // electricity
+  const zp = expOut((u - 1.5) / 0.3), zo = expIn((u - 2.6) / 0.3);
+  if (zp > 0 && zo < 1) {
+    const pts = []; const xe = MX - R - 40;
+    for (let i = 0; i <= 12; i++) pts.push([lerp(0, xe, i / 12), CY + (i % 2 ? -34 : 34) * (i === 12 ? 0 : 1)]);
+    const n = pts.length - 1, a = zo * n, b = zp * n, seg = [];
+    for (let i = 0; i <= n; i++) if (i >= a && i <= b) seg.push(pts[i]);
+    if (b > 0 && b < n) { const i = Math.floor(b); seg.push([lerp(pts[i][0], pts[i + 1][0], b - i), lerp(pts[i][1], pts[i + 1][1], b - i)]); }
+    if (seg.length > 1) o += poly(seg, C.wh, 4);
+    if (u < 2.6) o += label('electricity', 230, CY - 70, 1.5, u);
+  }
+  // emitted wave
+  const em = expOut((u - 2.5) / 0.8);
+  if (em > 0) {
+    const x0 = lerp(MX + R + 30, 0, expIO((u - 6.5) / 0.4)), x1 = lerp(x0, W + 40, em);
+    const lam = 240 / (1 + spring(u - 4.0, 18)), A = 70 * (1 - 0.5 * spring(u - 7.0, 18));
+    o += poly(wavePts(x0, x1, 760, A, lam, u * 2 * Math.PI * 2, 220), C.or, 4);
+    if (u > 2.5 && u < 6.0) o += label('radio waves', 1300, 880, 2.5, u);
+  }
+  o += drawStrip(ST.mag, u, 520);
+  // food block arrives on the right
+  const fb = spring(u - 7.0, 18);
+  if (fb > 0.001) { const w = 460 * fb; o += rect(1700 - w, 550, w, 420, `rx="18" fill="none" stroke="${C.wh}" stroke-width="4"`); }
+  if (u > 7.5) o += label('your food', 1470, 520, 7.5, u);
+  return o;
+}
+// ================= C. WATER 12–16 =================
+function sWater(t) {
+  const u = t - 12; let o = '';
+  const mv = expIO(u / 0.45), zm = expIO((u - 1.0) / 0.5);
+  let bx0 = lerp(1240, 730, mv), bx1 = lerp(1700, 1190, mv), by0 = 550, by1 = 970;
+  const bcy0 = lerp(by0, by0 - 210, mv), bcy1 = lerp(by1, by1 - 210, mv);
+  const B = [lerp(bx0, -60, zm), lerp(bcy0, -60, zm), lerp(bx1, 1980, zm), lerp(bcy1, 1140, zm)];
+  const wy = lerp(lerp(760, 550, mv), 540, zm), A = lerp(35, 90, zm) * (1 - expIn((u - 3.0) / 0.5)), lam = lerp(120, 360, zm);
+  const ph = t * 2 * Math.PI * 2;
+  const sh = expIO((u - 3.5) / 0.4); const pts = wavePts(lerp(0, CX, sh), lerp(W, CX, sh), wy, A, lam, ph, 260);
+  const bd = `M${f1(B[0])} ${f1(B[1])}H${f1(B[2])}V${f1(B[3])}H${f1(B[0])}Z`;
+  o += `<g${clipD(bd, true)}>${poly(pts, C.wh, 4)}</g>`;
+  o += `<g${clipD(bd)}>${poly(pts, C.or, 4)}</g>`;
+  o += rect(B[0], B[1], B[2] - B[0], B[3] - B[1], `rx="18" fill="none" stroke="${C.wh}" stroke-width="4"`);
+  // molecules field
+  const conv = expIn((u - 2.5) / 0.45);
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 17; c++) {
+    const x0 = 120 + c * 105 + (r % 2) * 52, y0 = 120 + r * 105, d = Math.hypot(x0 - CX, y0 - CY);
+    const s = spring(u - 1.5 - d / 2400, 20);
+    if (s < 0.01) continue;
+    const isC = Math.abs(x0 - CX) < 40 && Math.abs(y0 - CY) < 40;
+    const x = lerp(x0, CX, conv), y = lerp(y0, CY, conv);
+    const jig = 4 * Math.sin(t * 31 + c * 1.7 + r * 2.3) * clamp((u - 1.5) * 2);
+    const col = mix(C.wh, C.gr, win(u, 2.0, 2.5, 20, 20));
+    if (isC || conv < 0.999) o += circ(x + jig, y, 11 * s, `fill="${col}"`);
+  }
+  // centre becomes the O ring
+  const rg = spring(u - 3.0, 18);
+  if (rg > 0.01) o += circ(CX, CY, lerp(11, 80 - 13, rg), `fill="none" stroke="${C.wh}" stroke-width="${f1(lerp(22, 26, rg))}"`);
+  o += drawStrip(ST.water, u, 600);
+  return o;
+}
+// ================= D. MAGNET 16–22 =================
+function sMagnet(t) {
+  const u = t - 16; let o = '';
+  const mvR = spring(u - 0.5, 16) - spring(u - 5.0, 16);
+  const mx = CX + 300 * mvR, sc = 1 + 0.3 * (spring(u - 2.0, 18) - spring(u - 5.0, 18));
+  const tilt = 0.35 * (spring(u - 0.5, 16) - spring(u - 1.0, 16));
+  const neg = win(u, 3.0, 5.0, 18, 18), pos = win(u, 4.5, 5.0, 18, 18);
+  const ringSw = u < 0.5 ? lerp(26, 80, expOut(u / 0.3)) : 0;
+  o += molecule(mx, CY, sc, tilt, C.wh, { hg: u < 0.5 ? spring(u, 18) : 1, ringSw: ringSw >= 79.5 ? 0 : ringSw, oCol: mix(C.wh, C.bl, neg), hCol: mix(C.wh, C.or, pos),
+    signs: clamp(spring(u - 2.5, 20) - spring(u - 5.0, 20)) });
+  // dipole axis
+  const ax = win(u, 3.5, 5.0, 18, 20);
+  if (ax > 0.01) {
+    const y0 = CY - 200 * sc * ax, y1 = CY + 230 * sc * ax;
+    o += line(mx - 190 * sc, y0, mx - 190 * sc, y1, C.gr, 3) + `<path d="M${f1(mx - 190 * sc - 14)} ${f1(y1 - 22)}L${f1(mx - 190 * sc)} ${f1(y1)}L${f1(mx - 190 * sc + 14)} ${f1(y1 - 22)}" fill="none" stroke="${C.gr}" stroke-width="3"/>`;
+  }
+  if (u > 2.5 && u < 5) o += label('slightly negative', mx + 220 * sc, CY - 40, 2.5, u, { anchor: 'start' });
+  if (u > 4.0 && u < 5) o += label('slightly positive', mx + 220 * sc, CY + 150, 4.0, u, { anchor: 'start' });
+  o += drawStrip(ST.magnet, u, 560);
+  // plates start drawing for the next section
+  const pw = 1500 * spring(u - 5.5, 18);
+  if (pw > 2) o += plates(pw, 0, u);
+  return o;
+}
+function plates(pw, nf, popT) {
+  const top = nf % 2 ? '−' : '+', bot = nf % 2 ? '+' : '−';
+  const pop = 1 + 0.25 * (1 - spring(popT, 24));
+  return line(CX - pw / 2, 300, CX + pw / 2, 300, C.gr, 4) + line(CX - pw / 2, 780, CX + pw / 2, 780, C.gr, 4)
+    + T(top, CX - pw / 2 - 50, 318, 56 * pop, { weight: 700 }) + T(bot, CX - pw / 2 - 50, 798, 56 * pop, { weight: 700 });
+}
+// ================= E. FLIP 22–28 + F. HEAT 28–32 =================
+const FLIPT = (() => { const a = []; for (let b = 1; b <= 8; b++) a.push(b * 0.5); for (let k = 0; k < 4; k++) a.push(4.5 + k * 0.25); for (let k = 0; k < 8; k++) a.push(5.0 + k * 0.125); for (let b = 0; b < 4; b++) a.push(6.0 + b * 0.5); return a; })();
+function sGrid(t) {
+  const u = t - 22; let o = '';   // u spans 0..10 (flip + heat)
+  const nf = FLIPT.filter((f) => u >= f).length;
+  const last = FLIPT[nf - 1] ?? -1;
+  const pw = 1500 * (1 - expIn((u - 8.5) / 0.35));
+  if (pw > 2) o += plates(pw, nf, u - last);
+  const sx = spring(u - 2.0, 18), sy = spring(u - 2.5, 18);
+  const sc = lerp(1, 0.32, sx), m = expIO((u - 9.0) / 0.45);
+  const jost = clamp((u - 6.0) * 2) * (1 - m);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) {
+    if (u < 2.0 && !(c === 4 && r === 0)) continue;
+    if (u < 2.5 && r > 0) continue;
+    const gx = CX + (c - 4) * 150 * sx, gy = CY + (r - 1.5) * 95 * sy;
+    const px = CX + (c - 4) * 84, py = CY + (r - 1.5) * 84;
+    let th = 0;
+    for (const tf of FLIPT) { const fast = tf >= 4.5 && tf < 6.0; th += Math.PI * spring(u - tf - (tf >= 2.5 && !fast ? c * 0.025 : 0), fast ? 70 : 20); }
+    const heat = clamp((u - 6.5 - c * 0.06) / 1.0);
+    const jx = 7 * Math.sin(t * 29 + c * 1.9 + r * 2.7) * jost, jy = 7 * Math.sin(t * 23 + c * 2.3 + r * 1.3) * jost;
+    o += molecule(lerp(gx + jx, px, m), lerp(gy + jy, py, m), lerp(sc, 1, m), th, mix(C.wh, C.or, heat), { merge: m });
+  }
+  if (u >= 6) o += drawStrip(ST.heat, u - 6, 200);
+  if (u > 2.0 && u < 6) o += label('billions of them', CX, 860, 2.5, u);
+  return o;
+}
+// ================= G. WALLS 32–36 + H. SPOTS 36–42 + I(start). DOOR close 42–43 =================
+function sBox(t) {
+  const u = t - 32; let o = '';   // 0..11
+  const e = spring(u, 18);
+  const turn = spring(u - 0.5, 16) - spring(u - 9.5, 16);
+  const D = 560 * spring(u - 0.5, 16) * (1 - expIO((u - 10.0) / 0.4));
+  const al = 1.9 * (spring(u - 1.0, 14) - spring(u - 9.0, 16));
+  const rayB = clamp((u - 1.5) * 4, 0, 9.999) * 1, rayB2 = Math.min(9.999, rayB);
+  const rayA = clamp((u - 4.0) * 12, 0, 10);
+  const ray = [rayA, rayB2];
+  const waveA = 55 * win(u, 4.5, 6.0, 16, 16);
+  const hot = [0, 1, 2, 3, 4, 5].map((k) => win(u, 5.0 + Math.floor(k / 2) * 0.5, 9.0, 20, 18));
+  const cold = [0, 1, 2, 3, 4].map((k) => win(u, 6.5, 9.0, 20, 18));
+  const plate = win(u, 7.0, 9.0, 18, 18);
+  let plateA = 0; for (let b = 0; b < 3; b++) plateA += (Math.PI / 2) * spring(u - (7.5 + b * 0.5), 18);
+  const mh = 40 * spring(u - 0.5, 16) * (1 - expIO((u - 9.5) / 0.3));
+  o += drawBox(t, { e, D, ph: 0.55 * turn, ps: 0.3 * turn, al, mh, ray, waveA, hot, cold, plate, plateA });
+  if (u > 0.5 && u < 2.0) o += label('magnetron', CX + 380, 230, 0.5, u);
+  if (u > 1.5 && u < 4.5) o += label('metal walls reflect', CX, 900, 1.5, u);
+  if (u > 5.0 && u < 7.0) o += label('hot spots  ·  cold spots', CX, 900, 5.0, u);
+  if (u > 7.0 && u < 9.0) o += label('turntable', CX, 900, 7.0, u);
+  return o;
+}
+// ================= I. DOOR 43–50 (zoom into the mesh, cross-section) =================
+function sDoor(t) {
+  const u = t - 42; let o = '';   // 1..8
+  const z = expIO((u - 1.0) / 0.5) * (1 - expIO((u - 6.0) / 0.5));
+  const a = (Math.PI / 2) * (expIO((u - 1.5) / 0.5) * (1 - expIO((u - 5.75) / 0.4)));
+  const Z = lerp(1, 2.6, z), dcx = -75, DX = lerp(CX - 75, CX, z), ca = Math.cos(a);
+  const X = (x) => DX + (x - dcx) * Z * ca, Y = (y) => CY + y * Z;
+  const hp = (r, c) => 1 + 0.9 * win(u, 0.5 + (c + r) * 0.02, 0.85 + (c + r) * 0.02, 22, 22);
+  o += `<g${clipR(0, 0, W, 960)}>`;
+  if (ca > 0.03) {
+    o += `<path d="M${f1(X(-BX))} ${f1(Y(-BY))}H${f1(X(BX))}V${f1(Y(BY))}H${f1(X(-BX))}ZM${f1(X(DOOR[0]))} ${f1(Y(DOOR[2]))}V${f1(Y(DOOR[3]))}H${f1(X(DOOR[1]))}V${f1(Y(DOOR[2]))}Z" fill="${C.bk}" fill-rule="evenodd" stroke="${C.wh}" stroke-width="3"/>`;
+    o += rect(X(DOOR[0]), Y(DOOR[2]), X(DOOR[1]) - X(DOOR[0]), Y(DOOR[3]) - Y(DOOR[2]), `fill="${C.bk}" stroke="${C.wh}" stroke-width="3"`);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) o += `<ellipse cx="${f1(X((c - 4) * 84 - 75))}" cy="${f1(Y((r - 1.5) * 84))}" rx="${f1(7 * Z * ca * hp(r, c))}" ry="${f1(7 * Z * hp(r, c))}" fill="${C.wh}"/>`;
+    o += rect(X(340), Y(-170), X(440) - X(340), Y(-125) - Y(-170), `fill="none" stroke="${C.wh}" stroke-width="3"`);
+    const hl = spring(u - 7.0, 20);
+    o += T('0:30', X(348), Y(-137) + 8 * Z, 26 * Z * ca + 0.01 + 4 * hl, { fill: C.or, anchor: 'start', weight: 700, ls: 0 });
+    o += `<ellipse cx="${f1(X(390))}" cy="${f1(Y(20))}" rx="${f1(30 * Z * ca)}" ry="${f1(30 * Z)}" fill="none" stroke="${C.wh}" stroke-width="3"/>`;
+  } else {
+    // cross-section: the door is a wall with gaps
+    const ys = [0, 1, 2, 3].map((r) => Y((r - 1.5) * 84)), g = 7 * Z;
+    let y = Y(-BY);
+    for (const yy of ys) { o += line(DX, y, DX, yy - g, C.wh, 8); y = yy + g; }
+    o += line(DX, y, DX, Y(BY), C.wh, 8);
+    if (u > 2.0) o += label('holes ≈ 1 mm', DX + 40, ys[2] + 10, 2.0, u, { anchor: 'start' });
+    // the 12 cm wave arrives and reflects
+    const wv = expOut((u - 2.5) / 0.5), A = 80 * (1 - expIn((u - 5.5) / 0.3));
+    if (wv > 0 && A > 0.5) {
+      const xe = lerp(0, DX - 6, wv), refl = clamp((u - 3.0) * 2);
+      const pts = [];
+      for (let i = 0; i <= 200; i++) {
+        const x = lerp(0, xe, i / 200), k = 2 * Math.PI / 360, w = 2 * Math.PI * 1.0;
+        const inc = Math.sin(k * x - w * t), ref = Math.sin(k * (2 * DX - x) - w * t);
+        pts.push([x, CY + A * lerp(inc, (inc - ref) / 1.6, refl)]);
+      }
+      o += poly(pts, C.or, 4);
+    }
+    if (u > 3.0) {
+      const x0 = DX - 6 - 360 - 120, x1 = DX - 6 - 120, yb = CY - 160;
+      o += line(x0, yb, x1, yb, C.gr, 3) + line(x0, yb - 12, x0, yb + 12, C.gr, 3) + line(x1, yb - 12, x1, yb + 12, C.gr, 3);
+      o += label('12 cm', (x0 + x1) / 2, yb - 26, 3.0, u);
+    }
+    // light passes straight through the gaps
+    for (const [tp, row] of [[4.5, 1], [5.0, 2], [5.5, 0]]) {
+      const p = u - tp; if (p < 0 || p > 0.9) continue;
+      const xc = lerp(DX - 900, DX + 900, p / 0.9), yy = ys[row], pts = [];
+      for (let i = 0; i <= 40; i++) { const x = xc - 60 + i * 3; pts.push([x, yy + 7 * Math.sin(x * 0.45)]); }
+      o += poly(pts, C.wh, 3);
+    }
+    if (u > 4.5) o += label('light gets through', DX + 40, ys[0] - 40, 4.5, u, { anchor: 'start' });
+  }
+  return o + '</g>';
+}
+// ================= J. DATA 50–58 =================
+const ROWS = [['WATER', 1, '100%', C.or, 2.0], ['OIL', 1 / 60, '~2%', C.wh, 3.5], ['ICE', 1 / 3000, '~0.03%', C.bl, 4.5], ['PLASTIC', 0.00005, '≈ 0', C.gr, 5.0]];
+function sData(t) {
+  const u = t - 50; let o = '';
+  const g = spring(u, 16);
+  const ox = (uu) => -1800 * expIn(uu / 0.3);
+  if (u < 0.35) {
+    const X = ox(u);
+    o += `<g transform="translate(${f1(X)},0)"${blur(vel(ox, u) * VK, 0)}>`;
+    o += rect(CX - BX, CY - BY, 2 * BX, 2 * BY, `fill="${C.bk}" stroke="${C.wh}" stroke-width="3"`);
+    o += rect(CX + DOOR[0], CY + DOOR[2], DOOR[1] - DOOR[0], DOOR[3] - DOOR[2], `fill="none" stroke="${C.wh}" stroke-width="3"`);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) o += circ(CX + (c - 4) * 84 - 75, CY + (r - 1.5) * 84, 7, `fill="${C.wh}"`);
+    o += circ(CX + 390, CY + 20, 30, `fill="none" stroke="${C.wh}" stroke-width="3"`) + line(CX + 390, CY + 20, CX + 390, CY - 6, C.wh, 3) + '</g>';
+  }
+  const out = (uu) => -2000 * expIn((uu - 7.0) / 0.18);
+  const q = spring(u - 7.12, 18);
+  const P0 = [CX + 340, CY - 170, 100, 45], P1 = [260, 150, 1400, 740], P2 = [565, 580, 790, 310];
+  let px = lerp(P0[0], P1[0], g), py = lerp(P0[1], P1[1], g), pw = lerp(P0[2], P1[2], g), ph = lerp(P0[3], P1[3], g);
+  px = lerp(px, P2[0], q); py = lerp(py, P2[1], q); pw = lerp(pw, P2[2], q); ph = lerp(ph, P2[3], q);
+  o += rect(px, py, pw, ph, `rx="${f1(14 * q)}" fill="none" stroke="${C.wh}" stroke-width="3"`);
+  o += `<g transform="translate(${f1(out(u))},0)"${u > 7 ? blur(vel(out, u) * VK, 0) : ''}>`;
+  const tx = lerp(CX + 348, 320, g), ty = lerp(CY - 129, 302, g), ts = lerp(26, 140, g);
+  const n = u < 0.5 ? 0 : Math.min(15, Math.floor((u - 0.5) / 0.5) + 1);
+  const tick = n === 0 ? 1 : expOut((u - (0.5 + (n - 1) * 0.5)) / 0.2);
+  const str = (k) => '0:' + String(30 - k).padStart(2, '0');
+  const TO = { fill: C.or, anchor: 'start', weight: 700, ls: -0.02 };
+  if (n === 0 || tick >= 1) o += T(str(n), tx, ty, ts, TO);
+  else o += `<g${clipR(300, 160, 520, 175)}>` + T(str(n - 1), tx, ty - 160 * tick, ts, TO) + T(str(n), tx, ty + 160 * (1 - tick), ts, TO) + '</g>';
+  const dv = spring(u - 1.0, 18);
+  if (dv > 0.01) {
+    o += line(320, 365, 320 + 1280 * dv, 365, C.gr, 3);
+    o += T('800 W', 1600 + 40 * (1 - expOut((u - 1.0) / 0.25)), 300, 46, { fill: C.gr, anchor: 'end', weight: 500, ls: 0 });
+    o += label('how much microwave energy each absorbs, relative to water', 320, 440, 1.5, u, { anchor: 'start', size: 34 });
+  }
+  ROWS.forEach(([lab, v, val, col, ti], i) => {
+    if (u < ti) return;
+    const y = 530 + i * 96, gr = expOut((u - ti) / 0.35), lx = 320 + 40 * (1 - expOut((u - ti) / 0.25));
+    const hl = i === 2 ? spring(u - 6.0, 20) : 0, dim = i !== 2 ? spring(u - 6.0, 20) : 0;
+    o += T(lab, lx, y + 16, 46, { fill: mix(mix(C.wh, C.bl, hl), C.gr, dim), anchor: 'start', weight: 700, ls: -0.01 });
+    const len = Math.max(4, v * 840) * gr;
+    o += rect(640, y - 22, len, 44, `fill="${col}"`);
+    o += T(val, 640 + len + 24, y + 14, 38, { fill: mix(C.gr, C.bl, hl), anchor: 'start', weight: 500, ls: 0 });
+  });
+  if (u > 6.0) o += label('frozen food thaws unevenly', 1600, 820, 6.5, u, { anchor: 'end', fill: C.bl, size: 36 });
+  o += '</g>';
+  if (u > 7.2) o += tablet(u - 7.2, C.wh, 0);
+  return o;
+}
+function tablet(ug, col, melt, ox = 0) {
+  let o = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const s = ug === null ? 1 : spring(ug - (c + r) * 0.015, 22);
+    const m = melt ? melt(c, r) : 0;
+    const drip = (60 + 90 * hash(c * 3 + r * 11)) * m;
+    const x = 575 + c * 130 + ox, y = 590 + r * 100 + 30 * m;
+    if (m > 0) o += rect(x + 8 * m, y, 120 - 16 * m, 90 + drip, `rx="${f1(10 + 40 * m)}" fill="${col}"`);
+    else o += rect(x + 60 - 60 * s, y + 45 - 45 * s, 120 * s, 90 * s, `rx="10" fill="${col}"`);
+  }
+  return o;
+}
+// ================= K. HISTORY 58–68 =================
+function sHist(t) {
+  const u = t - 58; let o = '';
+  const fl = expOut((u - 2.0) / 0.18);
+  if (fl > 0) o += rect(lerp(565, 0, fl), lerp(580, 0, fl), lerp(790, W, fl), lerp(310, H, fl), `fill="${C.or}"`);
+  const col = mix(C.wh, C.bk, fl);
+  o += drawStrip(ST.hist1, u, 450);
+  o += drawStrip(ST.hist2, u, 450, C.bk);
+  const meltF = (c, r) => expOut((u - 8.0 - c * 0.035 - r * 0.02 - hash(c * 7 + r) * 0.06) / 0.6);
+  o += `<g${clipR(0, 0, W, 955)}>` + tablet(null, col, u > 7.9 ? meltF : null) + '</g>';
+  // the magnetron, black on orange, turning on every beat
+  const mg = win(u, 3.5, 7.5, 18, 18);
+  if (mg > 0.01) { let rot = 0; for (let k = 0; k < 8; k++) rot += (Math.PI / 4) * spring(u - (4.0 + k * 0.5), 20); o += magnetron(300, 735, 110 * mg, { col: C.bk, bg: C.or, cathCol: C.bk, rot }); }
+  if (u > 3.0 && u < 6.0) o += label('radar engineer, Raytheon', CX, 980 - 60, 3.0, u, { fill: C.bk });
+  return o;
+}
+// ================= L. RADARANGE 68–74 (last full bar 72–74 = strongest) =================
+function sRadar(t) {
+  const u = t - 68; let o = '';
+  const sq = 1 - expIn((u - 5.0) / 0.42);
+  const sqv = vel((uu) => 1 - expIn((uu - 5.0) / 0.42), u);
+  let g = rect(0, 0, W, H, `fill="${C.or}"`);
+  g += drawStrip(ST.hist2, u + 10, 450, C.bk);
+  g += drawStrip(ST.radar, u, 420, C.bk);
+  // melted tablet collapses into one tall oven
+  const mrg = expIO(u / 0.5), tall = spring(u - 3.0, 14);
+  const OX = 860, OW = 200, OBot = 880, OH = lerp(330, 470, tall);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    const m = 1, drip = (60 + 90 * hash(c * 3 + r * 11)) * m;
+    const x0 = 575 + c * 130 + 8, y0 = 620 + r * 100, w0 = 104, h0 = 90 + drip;
+    const tx = OX + c * (OW / 6), ty = OBot - OH + r * (OH / 3), tw = OW / 6 + 1, th = OH / 3 + 1;
+    g += rect(lerp(x0, tx, mrg), lerp(y0, ty, mrg), lerp(w0, tw, mrg), lerp(h0, th, mrg), `rx="${f1(lerp(50, 0, mrg))}" fill="${C.bk}"`);
+  }
+  if (mrg >= 1) g += rect(OX, OBot - OH, OW, OH, `rx="8" fill="${C.bk}"`);
+  // door mesh of the oven (callback)
+  const dm = spring(u - 4.5, 20);
+  if (dm > 0.01) for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) g += circ(OX + 50 + c * 50, OBot - OH + 60 + r * 50, 6 * dm, `fill="${C.or}"`);
+  // person for scale
+  const pp = spring(u - 3.0, 18);
+  if (pp > 0.01) { const px = 1240, ph = 430 * pp; g += circ(px, OBot - ph + 38, 38 * pp, `fill="${C.bk}"`) + rect(px - 46, OBot - ph + 88, 92, ph - 88, `rx="40" fill="${C.bk}"`); }
+  // measure + 6 FT on the downbeat of the last full bar
+  const ms = spring(u - 4.0, 20);
+  if (ms > 0.01) {
+    const x = OX - 60, y1 = OBot, y0 = OBot - OH * ms;
+    g += line(x, y1, x, y0, C.bk, 4) + line(x - 16, y0, x + 16, y0, C.bk, 4) + line(x - 16, y1, x + 16, y1, C.bk, 4);
+    const fx = (uu) => -900 * (1 - expOut((uu - 4.0) / 0.28));
+    g += T('6 FT', 470 + fx(u), 760, 230, { fill: C.bk, f: blur(vel(fx, u) * VK, 0) });
+  }
+  o += `<g transform="translate(0,${CY}) scale(1,${Math.max(sq, 0.0037).toFixed(4)}) translate(0,${-CY})"${blur(0, sqv * 900 * VK)}>${g}</g>`;
+  if (u > 5.3) o += line(0, CY, W, CY, mix(C.or, C.wh, expOut((u - 5.3) / 0.25)), 4);
+  return o;
+}
+// ================= M. END TITLE 74–77 =================
+function sEnd(t) {
+  const u = t - 74; let o = '';
+  const st = ST.end;
+  const cardO = clamp(spring(u - 4.0, 18) - expIn((u - 6.0) / 0.35));
+  // the line: full width, snaps to the type above it, carries the card
+  let lw = W;
+  if (u >= 1.4 && u < 4.2) lw = lerp(W, stripWidth(st, u), spring(u - 1.4, 20)) ;
+  if (u >= 4.0 && u < 6.4) lw = lerp(lw, 460, spring(u - 3.9, 22) - spring(u - 6.15, 22));
+  if (u >= 4.2 && u < 6.4) lw = 460 * (spring(u - 3.9, 22)) + W * (1 - spring(u - 3.9, 22)) - (460 - W) * spring(u - 6.15, 22) * 0 ;
+  if (u >= 6.15) lw = lerp(460, W, spring(u - 6.15, 20));
+  o += line(CX - lw / 2, 540, CX + lw / 2, 540);
+  // title + handle in and out of the line
+  const back = expIn((u - 0.9) / 0.25);
+  if (u < 1.3) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('MICROWAVE', CX, 500 + 230 * (1 - spring(u, 20)) + 230 * back, 230) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 0.5, 20)) - 90 * back, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  o += drawStrip(st, u, 505);
+  // donation card: unfolds out of the line, real QR to the donation page
+  if (cardO > 0.002 && window.QR) {
+    const S = 460, h = S * cardO, x0 = CX - S / 2, y0 = 540 - h / 2;
+    let g = rect(x0, y0, S, h, `rx="18" fill="${C.wh}"`);
+    const n = QR.n, m = 14, q0x = CX - n * m / 2, q0y = 540 - n * m / 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!QR.d[r * n + c]) continue;
+      const dist = Math.hypot(c - n / 2, r - n / 2);
+      const k = spring(u - 4.15 - dist * 0.012, 24);
+      if (k < 0.02) continue;
+      const sz = m * Math.min(1, k) + 0.6, x = q0x + c * m + (m - sz) / 2, y = q0y + r * m + (m - sz) / 2;
+      d += `M${f1(x)} ${f1(y)}h${f1(sz)}v${f1(sz)}h${f1(-sz)}Z`;
+    }
+    g += `<path d="${d}" fill="${C.bk}"/>`;
+    o += `<g${clipR(x0, y0, S, h)}>${g}</g>`;
+  }
+  const lo = (uu) => -1500 * expIn((uu - 6.0) / 0.25);
+  if (u > 4.4 && u < 6.3) {
+    const bx = blur(vel(lo, u) * VK, 0);
+    o += `<g transform="translate(${f1(lo(u))},0)"${bx}>`;
+    o += label('support the project · link in bio', CX, 832, 4.5, u, { fill: C.or, size: 40 });
+    o += label('sadr8882-dev.github.io/Cloud-', CX, 880, 5.0, u, { size: 32 });
+    o += label('Visa · USDT (TRC-20)', CX, 922, 5.5, u, { size: 30 });
+    o += '</g>';
+  }
+  // outro: tagline + handle, then back to the bare line (= first frame)
+  const b2 = expIn((u - 7.55) / 0.3);
+  if (u > 6.4) {
+    o += `<g${clipR(0, 0, W, 537)}>` + T('EVERYDAY THINGS, EXPLAINED.', CX, 500 + 130 * (1 - spring(u - 6.5, 20)) + 130 * b2, fit('EVERYDAY THINGS, EXPLAINED.', 1500, 110)) + '</g>';
+    o += `<g${clipR(0, 543, W, 400)}>` + T('@qu1tebanana', CX, 618 - 90 * (1 - spring(u - 7.0, 20)) - 90 * b2, 44, { fill: C.gr, weight: 500, ls: 0 }) + '</g>';
+  }
+  return o;
+}
+
+window.seek = (t) => {
+  t = ((t % TOTAL) + TOTAL) % TOTAL;
+  defs = []; fid = 0;
+  const body = t < 4 ? sHook(t) : t < 12 ? sMag(t) : t < 16 ? sWater(t) : t < 22 ? sMagnet(t) : t < 32 ? sGrid(t) : t < 42.5 ? sBox(t)
+    : t < 50 ? sDoor(t) : t < 58 ? sData(t) : t < 68 ? sHist(t) : t < 74 ? sRadar(t) : sEnd(t);
+  svg.innerHTML = `<defs>${defs.join('')}</defs><rect width="${W}" height="${H}" fill="${C.bk}"/>` + body + subs(t);
+  if (VERT) svg.innerHTML = `<defs>${defs.join('')}<clipPath id="vc"><rect width="${W}" height="${H}"/></clipPath></defs><rect width="${VW}" height="${VH}" fill="${C.bk}"/>`
+    + `<g transform="translate(0,${VY}) scale(${VS})"><g clip-path="url(#vc)"><rect width="${W}" height="${H}" fill="${C.bk}"/>${body}</g></g>` + vsubs(t);
+};
+window.ready = (async () => {
+  await Promise.all(['500', '700', '800'].map((w) => document.fonts.load(`${w} 100px Inter`)));
+  await document.fonts.ready; init(); window.seek(0); return true;
+})();
+
+// ================= SOUNDTRACK =================
+window.renderAudio = async () => {
+  const sr = 44100, ctx = new OfflineAudioContext(2, Math.round(sr * TOTAL), sr);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ctx.destination);
+  const out = ctx.createGain(); out.gain.value = 0.75; out.connect(comp);
+  const nb = ctx.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0); let seed = 7;
+  for (let i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 2147483647 * 2 - 1; }
+  const env = (g, t, peak, dur, att = 0.002) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+  const noise = (t, dur, type, f0, f1, q, peak, att) => {
+    const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, peak, dur, att); s.connect(fl).connect(g).connect(out); s.start(t); s.stop(t + dur + 0.05);
+  };
+  const tone = (t, dur, type, f0, f1, peak, att = 0.003, lp = 0) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dur, 0.14));
+    const g = ctx.createGain(); env(g, t, peak, dur, att); let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; n.connect(fl); n = fl; }
+    n.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const kick = (t, v = 1) => { tone(t, 0.42, 'sine', 160, 44, 0.95 * v); noise(t, 0.02, 'highpass', 2500, 2500, 0.7, 0.18 * v); };
+  const NB = TOTAL * 2;
+  for (let i = 0; i < NB; i++) kick(i * 0.5, i >= 144 && i < 148 ? 1.12 : 1);
+  const bassNotes = [55, 55, 43.65, 49];
+  for (let i = 4; i < 160; i++) {
+    const t = i * 0.5 + 0.25, n = bassNotes[Math.floor(i / 4) % 4];
+    noise(t, 0.05, 'highpass', 7500, 7500, 0.7, 0.1);
+    tone(t, 0.22, 'sawtooth', n, n, 0.15, 0.004, 380);
+  }
+  for (let i = 0; i < 16; i++) noise(70 + i * 0.125, 0.035, 'highpass', 9000, 9000, 0.7, 0.05 + i * 0.004);
+  for (let i = 101; i <= 115; i++) tone(i * 0.5, 0.05, 'sine', 1320, 1320, 0.08, 0.002);
+  for (const t of [4, 12, 16, 22, 28, 32, 36, 42, 50, 58, 60, 68, 72, 74, 78]) {
+    const big = t === 72 ? 1.5 : t === 60 ? 1.25 : 1;
+    noise(t, 0.7 * big, 'lowpass', 9000, 300, 0.8, 0.42 * big, 0.002);
+    tone(t, 0.9, 'sine', 90, 34, 0.5 * big);
+    for (const f of [110, 164.8, 220]) tone(t, 0.6 * big, 'sawtooth', f, f, 0.045 * big, 0.004, 1600);
+  }
+  { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 2;
+    fl.frequency.setValueAtTime(300, 70); fl.frequency.exponentialRampToValueAtTime(7000, 71.98);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, 70); g.gain.exponentialRampToValueAtTime(0.4, 71.98); g.gain.setValueAtTime(0, 71.99);
+    s.connect(fl).connect(g).connect(out); s.start(70); s.stop(72.05);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, 70); o.frequency.exponentialRampToValueAtTime(880, 71.98);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, 70); og.gain.exponentialRampToValueAtTime(0.07, 71.98); og.gain.setValueAtTime(0, 71.99);
+    const ol = ctx.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 2500; o.connect(ol).connect(og).connect(out); o.start(70); o.stop(72.05); }
+  const buf = await ctx.startRendering();
+  const n = buf.length, ab = new ArrayBuffer(44 + n * 4), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 4, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let o = 44;
+  for (let i = 0; i < n; i++) { v.setInt16(o, clamp(L[i], -1, 1) * 32767, true); v.setInt16(o + 2, clamp(R[i], -1, 1) * 32767, true); o += 4; }
+  const u8 = new Uint8Array(ab); let bin = '';
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+</script></body></html>

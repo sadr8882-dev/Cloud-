@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI bilan video — qo‘llanma · @qu1tebanana</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0b0b0b;color:#f1efe9;font:17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 12px}
+h2{font-size:22px;margin:40px 0 8px;letter-spacing:-.01em}
+.or{color:#ff5b1f}.mut{color:#8b867f}
+code{background:#1b1b1b;padding:2px 6px;border-radius:5px;font-size:15px}
+pre{background:#151515;padding:16px;border-radius:10px;overflow:auto;font-size:14px;line-height:1.5}
+a{color:#ff5b1f}
+.step{border-left:3px solid #ff5b1f;padding-left:16px;margin:18px 0}
+</style></head><body><main>
+<p class="mut">@qu1tebanana · bepul qo‘llanma</p>
+<h1>Kamerasiz, montajsiz video. <span class="or">Faqat AI va kod.</span></h1>
+<p>Sahifamdagi videolarning hammasi shunday yasalgan: Claude kod yozadi, kod har bir kadrni chizadi, kompyuter videoni o‘zi yig‘adi. Quyida xuddi shu usul — qadamma-qadam.</p>
+
+<h2>1. Nima kerak</h2>
+<div class="step"><b>Claude Code</b> — kod yozadigan AI (<a href="https://claude.ai/code">claude.ai/code</a>).<br>
+<b>Node.js + Playwright</b> — brauzerda kadrlarni suratga oladi.<br>
+<b>ffmpeg</b> — kadrlardan video va ovoz yig‘adi.<br>
+<b>Kokoro</b> (ixtiyoriy) — bepul AI ovoz (<a href="https://github.com/thewh1teagle/kokoro-onnx">kokoro-onnx</a>).</div>
+
+<h2>2. G‘oya: video = vaqtning funksiyasi</h2>
+<p>Bitta HTML sahifa yozasiz. Unda <code>window.seek(t)</code> funksiyasi bor: <code>t</code> soniyani bersangiz, o‘sha lahzadagi kadrni chizadi. Animatsiya yo‘q, taymer yo‘q — faqat matematika. Shuning uchun har bir kadr aniq va takrorlanadi.</p>
+<pre>window.seek = (t) =&gt; {
+  const x = 540 + 300 * Math.sin(t * 2);   // harakat
+  svg.innerHTML = `&lt;circle cx="${x}" cy="960" r="80" fill="#ff5b1f"/&gt;`;
+};</pre>
+
+<h2>3. Claude’ga prompt</h2>
+<pre>1080x1920 HTML sahifa yoz. Barcha stil window.seek(t) ichida
+vaqtdan hisoblansin, CSS animatsiya va taymer bo‘lmasin.
+120 BPM, har bir bitda nimadir sodir bo‘lsin. Bitta shrift (Inter),
+3 ta rang + qora va oq. Mavzu: [MAVZU]. Oxirgi kadr birinchisiga teng.</pre>
+
+<h2>4. Kadrlarni suratga olish</h2>
+<pre>for (let i = 0; i &lt; total * 60; i++) {
+  await page.evaluate(t =&gt; window.seek(t), i / 60);
+  await page.screenshot({ path: `frames/${i}.png` });
+}</pre>
+
+<h2>5. Videoni yig‘ish</h2>
+<pre>ffmpeg -framerate 60 -i frames/%d.png -i music.wav \
+  -c:v libx264 -pix_fmt yuv420p -crf 18 -shortest out.mp4</pre>
+<p>Musiqani ham kod bilan yozish mumkin (Web Audio, <code>OfflineAudioContext</code>) — mualliflik huquqi muammosi yo‘q.</p>
+
+<h2>6. Maslahatlar</h2>
+<div class="step">• Avval har bir bitdan bitta kadr chiqarib ko‘ring, keyin to‘liq render qiling.<br>
+• Tez harakatga blur qo‘shing — video «qimmat» ko‘rinadi.<br>
+• 15–25 soniya, birinchi soniyada ilmoq (hook).</div>
+
+<p style="margin-top:48px">Foydali bo‘ldimi? <b>Obuna bo‘ling</b> — <a href="https://www.instagram.com/qu1tebanana/">@qu1tebanana</a>. Loyihani qo‘llab-quvvatlash: <a href="../">bu yerda</a>.</p>
+</main></body></html>
