@@ -1,0 +1,23 @@
+# 3D models (Sketchfab)
+
+Modified: resized, relit, snow and outlines added.
+
+- [Rusty and Oil Stained Oil Barrel](https://sketchfab.com/3d-models/rusty-and-oil-stained-oil-barrel-c879b42696634752892c7f5e747c4ae4) by Sunbox Games (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Old Work Bench](https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707) by Oliver Triplett (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Abandoned Garage Block Rusty Ruined Game-Ready](https://sketchfab.com/3d-models/abandoned-garage-block-rusty-ruined-game-ready-a1959927a98e4752bdb01b6e1f7f7d26) by olegolegperepelica (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Vintage Cardboard Box](https://sketchfab.com/3d-models/vintage-cardboard-box-39e3b44e1ffa408f87750d07d48ed268) by Coozy (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Old Paper & Cardboard Boxes](https://sketchfab.com/3d-models/old-paper-cardboard-boxes-72a4804f8a4d4de18e59abb60b81c54f) by TooManyDemons (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Low Poly Cat](https://sketchfab.com/3d-models/low-poly-cat-1e7143dfafd04ff4891efcb06949a0b4) by volkanongun (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Low Poly Crow](https://sketchfab.com/3d-models/low-poly-crow-ae4159d55561493ab5481450c094847c) by Tsar Games (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Stylized Dog Low Poly](https://sketchfab.com/3d-models/stylized-dog-low-poly-7dcc84a595d641fdba37c9d10b551577) by micaelsampaio (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Abandoned Soviet Garages Pack Game-Ready](https://sketchfab.com/3d-models/abandoned-soviet-garages-pack-game-ready-fcf453872c2d4cfbad12197d072fbfc4) by olegolegperepelica (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Abandoned Garage - Game Asset](https://sketchfab.com/3d-models/abandoned-garage-game-asset-79a2c107cefb48fd8bb9f08ea9343cbe) by AspectStudios (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [9-floor pannel building](https://sketchfab.com/3d-models/9-floor-pannel-building-0864d492795141ae98277ac564e3a657) by Randonavt (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [121-60-25 panel building](https://sketchfab.com/3d-models/121-60-25-panel-building-ff12c3fb24c94d908bb9f48227e4b50f) by Randonavt (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Snowy Pine Trees Pack | PS1 Low Poly](https://sketchfab.com/3d-models/snowy-pine-trees-pack-ps1-low-poly-6c588ea426904f0b91a9f1f3081014bf) by Vova Truestory (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Wooden Utility Pole & Overhead Wires](https://sketchfab.com/3d-models/wooden-utility-pole-overhead-wires-f0a2b537b7884bd392fbb8922e5d11ea) by KABURA KURIA (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Old, dirty, stacked tires, PBR textures [free]](https://sketchfab.com/3d-models/old-dirty-stacked-tires-pbr-textures-free-f9d64bd1fdde49fe8571f83f59114663) by ZiemniaQ (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Pile of Trash and Garbage - 3 Piece Set](https://sketchfab.com/3d-models/pile-of-trash-and-garbage-3-piece-set-a441c0d002bc49a59237f8003b5a7eb8) by Sunbox Games (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Soviet Wash Machine](https://sketchfab.com/3d-models/soviet-wash-machine-c05b53b622fb4066a8181c59950fb79c) by Wing13 (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Crashed Abandoned Car - Game Ready](https://sketchfab.com/3d-models/crashed-abandoned-car-game-ready-66ef51a84c9843dda53bf0b4b9020011) by Rashad Ibrahimli (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Zhiguli Soviet Cars](https://sketchfab.com/3d-models/zhiguli-soviet-cars-7c3f4bee5d37401d853d2206dc7859fc) by spacelynxcanfly (CC Attribution, http://creativecommons.org/licenses/by/4.0/)

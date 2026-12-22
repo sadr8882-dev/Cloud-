@@ -1,0 +1,12 @@
+export const shots=k=>{const{P,s,M,C,part,put,putS,norm,bill,glow,cone,pl,out,ins,IX,rnd,T}=k;
+const candle=(x,y,z)=>{const c=new T.Mesh(new T.CylinderGeometry(.035,.04,.15,12),new T.MeshBasicMaterial({color:'#f3dcae'}));c.position.set(x,y+.075,z);s.add(c);k.add0(c);const f=new T.Mesh(new T.SphereGeometry(.022,10,10),new T.MeshBasicMaterial({color:'#fff0b8'}));f.scale.y=2.1;f.position.set(x,y+.2,z);s.add(f);k.add0(f);glow(x,y+.2,z,.75,'#ffa040',.9)};
+return[
+{sub:['She left me 1 key','and $0'],go(){out();bill(P.stand(),1.55,0,.02,0,'#c3c8e2');pl('#ffb27a',5,6,-1.6,2.2,1.4);return{p:[.35,1.25,3.6],l:[.02,.76,0],fov:40}}},
+{sub:['40 garages in a row','Ours was the worst'],go(){out();bill(P.back(),1.55,-.3,0,1.5,'#a9b0d0');bill(P.man(),1.85,.7,0,-13,'#8088ad');return{p:[.9,4.6,11.5],l:[-.2,2.6,-14],fov:48}}},
+{sub:['Nobody came here','for 23 years'],go(){out();bill(P.back(),1.5,-1.2,.02,6.5,'#b4bbdc');pl('#ffc98a',7,7,-2.6,2.0,7.2);return{p:[3.0,1.7,6.6],l:[-3,1.85,6.0],fov:58}}},
+{sub:['No light. No heat.','Just snow inside'],go(){ins();bill(P.back(0),1.4,IX+.75,.02,-.9,'#a9b2d6');pl('#9fbcff',10,8,IX+1.6,2.5,-1.7);pl('#7f8fd0',3,6,IX-.6,2.2,.6);cone(IX+1.6,3.2,-1.9,3.2,1.1,'#a9c4ff',.3);return{p:[IX-.3,1.75,1.0],l:[IX+1.25,1.12,-2.6],fov:72,snow:90,ex:1.35}}},
+{sub:['Then I found','her note'],go(){ins();const x=IX+.2,z=-1.5,y=1.0;putS(M.barrel,x-.35,0,z,.4,.95,0);putS(M.barrel,x+.42,0,z-.05,1.4,.95,0);
+ const m=new T.Mesh(new T.BoxGeometry(1.5,.05,.72),new T.MeshStandardMaterial({color:'#6b4f3a',roughness:1}));m.position.set(x,y-.025,z);m.castShadow=m.receiveShadow=true;s.add(m);k.add0(m);for(const q of[-.12,.12]){const n=new T.Mesh(new T.BoxGeometry(1.5,.004,.012),new T.MeshBasicMaterial({color:'#1a1216'}));n.position.set(x,y+.002,z+q);s.add(n);k.add0(n)}
+ const a=bill(P.photo(),.44,x-.13,y,z-.12,'#c9a27e',.1);a.rotation.x=-.12;const b=bill(P.note(),.25,x+.19,y,z+.1,'#d8b48a',-.12);b.rotation.x=-.3;candle(x-.4,y,z+.12);pl('#ff9c48',1.5,5,x-.36,y+.4,z+.3);pl('#7f9ae0',5,8,IX+1.6,2.5,-2);
+ putS(M.cat,x+.56,y,z-.1,-.7,.021,0);return{p:[x+.05,1.45,z+2.15],l:[x+.03,.96,z],fov:47,snow:36,ex:1.25}}},
+{sub:["I'll fix it, Granny",'Help me start'],go(){ins();putS(norm('box',.62),IX+.3,0,-1.45,1.57,1,0);bill(P.sit(),1.05,IX+.3,.43,-1.15,'#d9bba8');bill(P.board(),1.08,IX+1.2,1.12,-2.05,'#c9b09a',-.16);candle(IX+.86,.0,-.75);pl('#ff9c48',2.4,6,IX+.8,.6,-.45);pl('#8fa8ee',6,8,IX+1.4,2.7,-1.5);putS(M.cat,IX+1.2,.0,-.95,-.6,.028,0);return{p:[IX+.66,1.35,1.0],l:[IX+.78,1.0,-1.6],fov:64,snow:50,ex:1.35}}}]}
