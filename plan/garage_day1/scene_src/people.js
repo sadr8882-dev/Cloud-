@@ -9,10 +9,10 @@ function head(g,{tear=1,look=0,snow=1,down=0,blink=0,ty=0}={}){path(g,HEAD,'#eec
  clip(g,HEAD,()=>{g.fillStyle='rgba(70,50,95,.30)';g.beginPath();g.ellipse(440,330,150,190,.2,0,7);g.fill();g.fillStyle='rgba(205,85,80,.32)';for(const x of[212,388]){g.beginPath();g.ellipse(x,344+down,30,17,0,0,7);g.fill()}});
  path(g,'M196 232 C188 262 192 268 184 276 M404 232 C412 262 408 268 416 276','',0);
  for(const s of[-1,1]){const x=300+s*56,y=298+down;g.fillStyle='#fdf8f0';g.strokeStyle=INK;g.lineWidth=5;g.beginPath();g.ellipse(x,y,28,32,0,0,7);g.fill();g.stroke();g.fillStyle='#3a2a24';g.beginPath();g.ellipse(x+look,y+8,14,17,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+look+5,y+1,5,0,7);g.fill();
-  g.fillStyle='#eec9ae';g.beginPath();g.ellipse(x,y-28,33,17,s*.22,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(x-s*27,y-19);g.quadraticCurveTo(x,y-19,x+s*28,y-5);g.stroke();
+  g.fillStyle=s>0?'#ba9c94':'#eec9ae';g.beginPath();g.ellipse(x,y-28,33,17,s*.22,0,7);g.fill();g.lineWidth=6;g.beginPath();g.moveTo(x-s*27,y-19);g.quadraticCurveTo(x,y-19,x+s*28,y-5);g.stroke();
   g.lineWidth=10;g.beginPath();g.moveTo(x-s*30,y-54);g.quadraticCurveTo(x,y-52,x+s*30,y-36);g.stroke();
   g.strokeStyle='rgba(90,60,90,.5)';g.lineWidth=4;g.beginPath();g.arc(x,y+16,27,.6,2.5);g.stroke()}
- if(blink)for(const s of[-1,1]){const x=300+s*56,y=298+down;g.fillStyle='#e6c0a6';g.strokeStyle=INK;g.lineWidth=7;g.beginPath();g.ellipse(x,y+2,33,36,0,0,7);g.fill();g.beginPath();g.arc(x,y-6,28,.35,2.8);g.stroke()}
+ if(blink)for(const s of[-1,1]){const x=300+s*56,y=298+down;g.fillStyle=s>0?'#b2948d':'#e6c0a6';g.strokeStyle=INK;g.lineWidth=7;g.beginPath();g.ellipse(x,y+2,33,36,0,0,7);g.fill();g.beginPath();g.arc(x,y-6,28,.35,2.8);g.stroke()}
  g.strokeStyle=INK;g.fillStyle='#d98a78';g.lineWidth=5;g.beginPath();g.ellipse(300,340+down,13,10,0,0,7);g.fill();g.stroke();
  g.lineWidth=7;g.beginPath();g.moveTo(276,385+down);g.quadraticCurveTo(300,368+down,324,386+down);g.stroke();
  if(tear){g.save();g.translate(ty*.12,ty);path(g,`M378 ${330+down} C392 ${356+down} 392 ${372+down} 378 ${374+down} C364 ${372+down} 364 ${356+down} 378 ${330+down}Z`,'#a9d8f5',4);g.restore()}
