@@ -40,5 +40,5 @@ return[
  return(t,u,T0)=>{c(T0,l,12);const q=ss(u*.9);return{p:mix([1.2,1.9,9.8],[2.9,3.9,13.6],q),l:mix([-3.5,1.3,5.7],[-3.35,1.75,4.6],q),fov:50}}}},
 // 9 choose
 {a:33.4,b:37.6,go(){ins();const X=[0,3,4,5].map(q=>texOf(P.board(q))),F=faces(o=>P.sit(o));putS(norm('box',.62),IX+.3,0,-1.45,1.57,1,0);const b=bill(P.sit(),1.05,IX+.3,.43,-1.15,'#d9bba8'),A=anim(b),br=breath(IX+.45,.93,-1.08),bd=bill(P.board(),1.08,IX+1.2,1.12,-2.05,'#d9c0a8',-.16),c=candle(IX+.86,0,-.75),l=pl('#ff9c48',2.4,6,IX+.8,.6,-.45);pl('#8fa8ee',6,8,IX+1.4,2.7,-1.5);const ct=putS(M.cat,IX+1.2,0,-.95,-.6,.028,0);const a=WT['light,9'],d=WT['window,9'],e=WT['stove?9'];
- return(t,u,T0)=>{const h=T0>e+1?0:T0>e?3:T0>d?2:T0>a?1:0;bd.material.map=X[h];A(blinkAt(t+.4)?F[6]:F[5],t);br(t);c(T0,l,2.4);ct.rotation.y=-.6+.25*Math.sin(t*1.1);const q=ss((t-1.9)/1.6);return{p:mix([IX+1.0,1.45,.25],[IX+.66,1.35,1.0],q),l:mix([IX+1.02,1.2,-1.9],[IX+.78,1.0,-1.6],q),fov:60+4*q-Math.max(0,t-3.4)*1.2,snow:34,wind:14,sv:.4,ex:1.35}}}}
+ return(t,u,T0)=>{const h=T0>e+1?0:T0>e?3:T0>d?2:T0>a?1:0;bd.material.map=X[h];A(blinkAt(t+.4)?F[6]:F[5],t);br(t);c(T0,l,2.4);ct.rotation.y=-.6+.25*Math.sin(t*1.1);const q=ss((t-1.9)/1.6);return{p:mix([IX+1.0,1.45,.25],[IX+.56,1.35,.96],q),l:mix([IX+1.02,1.2,-1.9],[IX+.6,1.0,-1.6],q),fov:60+10*q-Math.max(0,t-3.4)*1.2,snow:34,wind:14,sv:.4,ex:1.35}}}}
 ]}
