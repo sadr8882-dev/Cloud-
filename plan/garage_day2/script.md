@@ -1,7 +1,7 @@
 # День 2: крыша за $2000 и $58 в кармане
 
 Название: Can You Fix a $2,000 Roof With $58? | Day 2
-Длина: около 45 секунд. Голос: Alan.
+Длина: 50,6 секунды. Голос: Alan.
 
 | # | Кадр | Озвучка (EN) |
 |---|---|---|
@@ -13,9 +13,11 @@
 | 6 | Ночь, метель, Лео на крыше. Ветер срывает брезент, пёс ловит его зубами | The wind took the tarp. The dog brought it back. |
 | 7 | Удары молотка, луч света сужается, последняя снежинка падает на ладонь | Then, for the first time in twenty-three years, it stopped snowing inside. |
 | 8 | Последняя доска, и гараж тонет в темноте. Видны только глаза Лео и кота | But that hole... was my only light. |
-| 9 | Лео зажигает свечу. Табло: $17, свет $80, новая строка: 1 comment = $0.50 | Seventeen dollars left. A light costs eighty. Now every comment is fifty cents too. So tell me... what do we fix next? |
+| 9 | Вспыхивает фонарь, Лео впервые улыбается. Ценник $15, остаток $2 | So I bought a lantern. Fifteen dollars. Two dollars left. |
+| 10 | Табло: только счётчик $2.00 и цены за лайк, репост и комментарий, без списка покупок | Now every comment is fifty cents too. So tell me... what do we fix next? |
 
 ## Смета
 - Заработано: 100 × $0.50 + 8 × $1.00 = $58.00 (4 репоста + 4 отправки)
 - Брезент $22, лента $14, гвозди $5 = $41.00
-- Остаток: $17.00. До света ($80) не хватает $63.00
+- Фонарь $15
+- Остаток: $58 − $41 − $15 = $2.00
