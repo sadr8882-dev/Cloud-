@@ -8,3 +8,5 @@ The rest are in ../garage_day1/CREDITS.md. Modified: resized, relit, outlines ad
 - [Tape  Roll Medical](https://sketchfab.com/3d-models/tape-roll-medical-dd90f738d1ce491588803e677a4104b0) by Medical Modeller (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Lowpoly Tools - Free Download](https://sketchfab.com/3d-models/lowpoly-tools-free-download-e60923b56a3849bf8f74fa51f6c849f8) by Loïc Norgeot (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Industrial Modular Wall Shelving](https://sketchfab.com/3d-models/industrial-modular-wall-shelving-ff4ea2af3a8d497e8ff6bd7cf8e37e3b) by Stuffin3D.com (CC0 Public Domain, http://creativecommons.org/publicdomain/zero/1.0/)
+- [Cash Register](https://sketchfab.com/3d-models/cash-register-56302b20dd4543388f125837039b2157) by AMINE (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
+- [Galvanised Steel Bucket](https://sketchfab.com/3d-models/galvanised-steel-bucket-d9e6ece6e7e84597bef214ce3b289acd) by DJMiddi (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
