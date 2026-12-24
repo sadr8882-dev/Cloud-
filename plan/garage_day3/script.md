@@ -32,7 +32,7 @@
 
 ## Final version (after the owner's changes)
 
-Walls full of holes from the start, collapse after the cleaning, repair for $650 (bricks $210, cement $140, steel beams $300), steel hatch, $32.50 left. Comments on screen: that_girl_claudia, 925sleepy_, maine_1024, erik0433.
+Walls full of holes from the start, collapse after the cleaning, repair for $650 (bricks $210, cement $140, steel beams $300), steel hatch, $32.50 left. Comments on screen (everyone who asked to clean, read from the day 2 reel): erik0433, that_girl_claudia, beauhertel98, hi_its_islem_, madalinnegrei, simon_campbell242, meza_rap, 925sleepy_, maine_1024.
 
 Voice-over:
 
