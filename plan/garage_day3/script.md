@@ -29,3 +29,25 @@
 - @925sleepy_: Clean house
 - @maine_1024: clean house
 - остальные: нужны скриншоты, ники через подключённые сервисы получить нельзя
+
+## Final version (after the owner's changes)
+
+Walls full of holes from the start, collapse after the cleaning, repair for $650 (bricks $210, cement $140, steel beams $300), steel hatch, $32.50 left. Comments on screen: that_girl_claudia, 925sleepy_, maine_1024, erik0433.
+
+Voice-over:
+
+1. In the last video, we got seven hundred and twenty-five likes!
+2. Comments. Shares. One hundred and twenty new followers. Eight hundred fifty-five dollars!
+3. And you all said the same thing. Clean. Clean. Clean the garage!
+4. Okay... you're right.
+5. First, a shovel. Twenty-five dollars.
+6. A broom, and trash bags. Twenty-eight.
+7. And two big shelves. One hundred twenty.
+8. The snow went out. The dog helped... sort of.
+9. Twenty-three years of junk. Gone in one day.
+10. But the walls... were falling apart. Holes everywhere!
+11. So I bought bricks. Cement. Steel beams. Six hundred and fifty dollars!
+12. I fixed every single hole. And lost almost all our money.
+13. But then... my broom hit something.
+14. A steel door. In the floor. And Granny's key... doesn't fit.
+15. Thirty-two dollars left. So tell me... how do we open it?

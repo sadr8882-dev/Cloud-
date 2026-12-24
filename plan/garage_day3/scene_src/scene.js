@@ -49,7 +49,7 @@ async function build(){await Promise.all(['garages','block','interior','zhiguli'
  if(M.crow)M.crow.traverse(m=>{if(m.isMesh)m.material=new T.MeshStandardMaterial({color:'#17161f'})});if(M.crow)for(const[x,y,z,a]of[[-3.6,3.05,-1.2,1],[-3.5,3.05,-2.0,2.4],[3.5,3.05,-6.2,-1.5],[3.6,3.05,-1.6,-2],[-3.5,3.05,2.4,.6]])put(norm('crow',.5),x,y,z,a,1,0);
  if(M.dog)C0.dog=put(norm('dog',.95),.95,.03,-6.2,2.7,1,0);
  // interior set
- put(M.interior,IX,0,0,0,1,0);
+ C0.int=put(M.interior,IX,0,0,0,1,0);
  {const q=(o,x,y,z,ry,sc=1,sn=0)=>put(o,IX+x,y,z,ry,sc,sn);C0.tir=[q(M.tires,3.3,.2,-3.1,1,.62),q(M.tires,2.75,.2,-3.3,2.2,.55)];C0.bar=[q(M.barrel,.05,0,-3.2,1),q(M.barrel,-.55,0,-3.25,2.5)];C0.bxs=[];C0.jnk=[];C0.plk=[];q(M.washer,3.45,0,-1.9,-1.3,.75);
  if(M.bench)q(norm('bench',2.0),1.5,0,-3.15,-Math.PI/2,1);if(M.boxes)C0.bx=q(norm('boxes',1.5),3.0,0,-1.0,.6,1);if(M.box)for(const[x,y,z,a]of[[.3,0,-2.4,.4],[.35,.42,-2.45,.9],[-.35,0,-2.55,1.7],[2.6,0,-2.7,.2]])C0.bxs.push(q(norm('box',.58),x,y,z,a,1));
  for(let i=0;i<13;i++)C0.jnk.push(q(C.tr[i%3],-.6+rnd(i*3)*4.2,.01,-.3-rnd(i*7)*2.7,rnd(i)*6,.55+rnd(i*2)*.5));
