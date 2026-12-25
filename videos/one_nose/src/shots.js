@@ -307,5 +307,5 @@ a(108,null,'kitchen','cab',{ch:[J('shock',{s:1.3,y:.38})],g:'lamp',k:.3});
 a(109,null,'kitchen','top',{pr:[{p:'clock',x:.5,y:.44,s:.68,r:[.05,-.12,0]}],g:'night',blur:7,k:.4});
 a(110,null,'kitchen','win',{ch:[N('smile',{x:.60,s:.74,m:1}),J('shock',{x:.27,s:.95,z:2,m:1})],g:'lamp',k:.3});
 a(110,'started','kitchen','top',{pr:[{p:'clock',x:.5,y:.44,s:1.0,r:[.02,-.05,0]}],g:'night',blur:7,k:.5,shake:.6});
-a(110,{post:.15},'street','down',{nocar:1,bus:t=>[9.6,-.12,-16+t*9.5,-Math.PI/2],g:'night',blur:0,k:1.4,flash:.9,shake:.4,shk:1,fx:['dust'],fo:.35});
+a(110,{post:.15},'street','down',{nocar:1,bus:t=>[9.6,-.12,-16+t*9.5,-Math.PI/2],g:'night',blur:0,k:1.4,flash:.9,shake:.4,shk:1,fx:['dust'],cutAt:2.2});
 export const SHOTS=S;

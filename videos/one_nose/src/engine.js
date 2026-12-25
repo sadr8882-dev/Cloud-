@@ -143,7 +143,7 @@ export async function frame(fi){const t=fi/FPS;let s=shots.find(s=>t>=s.t0-1e-4&
  // final
  const X=fin.u;let wh=0,ox=0;const wIn=s.whip,wOut=nx&&nx.whip;const dur=.2;if(wIn&&lt<dur){const k=1-lt/dur;wh=.55*k*k;ox=(wIn=='r'?1:-1)*.10*k*k}if(wOut&&s.t1-t<dur*.7){const k=1-(s.t1-t)/(dur*.7);wh=.5*k*k;ox=-(wOut=='r'?1:-1)*.10*k*k}
  X.whip.value=wh;X.off.value.set(ox,0);X.zoomb.value=s.zb?s.zb*Math.exp(-lt*8):0;const fl=s.flash?Math.exp(-lt*(s.flash>1?4:9))*Math.min(1,s.flash):0;X.flash.value=fl*.85;X.fc.value.set(...(s.fc||[1,.98,.92]));
- let bk=0;if(s.fi)bk=Math.max(bk,1-cl(lt/s.fi));if(s.fo)bk=Math.max(bk,cl((lt-(D-s.fo))/(s.fo*.85)));X.black.value=bk;X.vig.value=s.vig==null?.6:s.vig;X.bloom.value=s.bloom==null?.55:s.bloom;X.desat.value=s.desat||0;X.red.value=s.red||0;X.time.value=t%10;X.glow.value=s.glow||0;
+ let bk=0;if(s.fi)bk=Math.max(bk,1-cl(lt/s.fi));if(s.fo)bk=Math.max(bk,cl((lt-(D-s.fo))/(s.fo*.85)));if(s.cutAt&&lt>=s.cutAt)bk=1;X.black.value=bk;X.vig.value=s.vig==null?.6:s.vig;X.bloom.value=s.bloom==null?.55:s.bloom;X.desat.value=s.desat||0;X.red.value=s.red||0;X.time.value=t%10;X.glow.value=s.glow||0;
  let ci=-1;for(let i=0;i<CAPS.length;i++)if(t>=CAPS[i].s-.03&&t<CAPS[i].e-.03){ci=i;break}if(ci>=0&&!Q.get('nocap')&&!s.nocap){drawCap(ci);const a=t-CAPS[ci].s+.03;X.co.value=1;X.cs.value=a<.14?.80+.26*Math.sin(cl(a/.14)*Math.PI*.62)+0:1.0;if(a>=.14)X.cs.value=1;}else X.co.value=0;
  R.setRenderTarget(null);R.clear();R.render(fin.s,quadCam);return s.i}
 window.boot=boot;window.frame=async(f,q)=>{await frame(f);return R.domElement.toDataURL('image/jpeg',q||.93)};

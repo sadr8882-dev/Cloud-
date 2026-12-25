@@ -55,7 +55,7 @@ snd('clock',at(68,None,-.2),.35,3);snd('siren',at(70),.18);snd('siren',at(79),.2
 snd('rev',at(75,None,-.1),.45,at(75,'e')-at(75)+.2);snd('crash',at(75,'e',.02),.95);snd('hit',at(75,'e',.02),.8)
 snd('hit',at(83),.4);snd('knock',at(83,None,-.7),.4);snd('riser',at(86),.18);snd('tape',at(92,'e',-.1),.6);snd('hit',at(92),.35);snd('cop',at(94),.55)
 snd('clock',at(96),.25,6);snd('heart',at(98,6),.4,3);snd('heart',at(100,'e'),.75,1.7);snd('sparkle',at(101),.35);snd('party',at(102),.30);snd('party',at(103),.15)
-snd('tin',at(105,8,-.1),.55);snd('hit',at(106),.35);snd('riser',at(106,12),.22);snd('heart',at(107,7),.45,5);snd('clock',at(109),.5,at(110,'e')-at(109));snd('hit',at(109),.4);snd('riser',at(110,None,-1),.25);snd('bus',at(110,'e',.1),.65,2.4);snd('hit',at(110,'e',.12),.5)
+snd('tin',at(105,8,-.1),.55);snd('hit',at(106),.35);snd('riser',at(106,12),.22);snd('heart',at(107,7),.45,5);snd('clock',at(109),.5,at(110,'e')-at(109));snd('hit',at(109),.4);snd('riser',at(110,None,-1),.25);snd('bus',at(110,'e',.1),.65,510.08-at(110,'e',.1));snd('hit',510.06,1.0);snd('hit',at(110,'e',.12),.5)
 v,_=sf.read('voice.wav',dtype='float32');V=np.zeros(N,np.float32);V[:len(v)]=v
 # duck sfx under voice
 from scipy.ndimage import uniform_filter1d as uf;e=uf(np.abs(V).astype(np.float64),4800);duck=1-.45*np.clip(e/.05,0,1)

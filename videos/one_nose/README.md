@@ -8,6 +8,7 @@ An original second-chance story: 2D characters (illustrated billboards with draw
 - `src/shots.js`: the shot list, anchored to spoken words; `src/engine.js`: renderer (three.js)
 - `src/chk.mjs`: checks shot timing; `src/still.mjs`: still frames; `src/rend.mjs`: segment renderer (run several in parallel)
 - `src/sfx.py`, `src/mix.py`: sound effects and final mix (-14 LUFS, with the owner's background track)
+- `src/det.py`: finds black, white and frozen stretches; `src/thumb.py`: thumbnail (`thumbnail.jpg`)
 - `CREDITS.md`: model authors and licenses; `DESCRIPTION.md`: title and description for upload
 
 Models (`glb/`), character cut-outs (`ch/`), voices and the finished video are not in the repository because of their size.
