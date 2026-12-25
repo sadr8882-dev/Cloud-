@@ -2,11 +2,11 @@
 import json,subprocess,numpy as np,wave
 subprocess.run("ffmpeg -y -loglevel error -i au/vo.mp3 -ac 1 -ar 48000 au/vo.wav",shell=True,check=True)
 x=np.frombuffer(wave.open('au/vo.wav').readframes(10**9),'<i2').astype(float)/32768;sr=48000
-W=json.load(open('au/words.json'));ST=[.15,4.95,8.6,15.1,18.0,23.0,26.6,31.7,39.0,43.9,48.2,52.3,57.1]
+W=json.load(open('au/words.json'));ST=[.15,5.25,9.85,16.55,19.4,24.85,28.0,32.4,39.55,44.3,48.6,52.25,56.7]
 env=np.convolve(x**2,np.ones(960)/960,'same');cut=[0]
 for a,b in zip(W,W[1:]):
     lo=int((a[-1][2]-.12)*sr);hi=int((b[0][1]+.08)*sr);cut.append(lo+int(np.argmin(env[lo:hi])))
-cut.append(len(x));D=61.6;o=np.zeros(int(D*sr));subs=[]
+cut.append(len(x));D=61.9;o=np.zeros(int(D*sr));subs=[]
 Y={'fifty-nine','likes!','twelve','dollars!','roof?','can.','dollars.','Gone.','roof!','stove.','hundred.','warm','here.','food.','me.','cat.','dog.','Bolt','cutters!','one...','money!','stairs.','on.','left.','there?'}
 for i,l in enumerate(W):
     s=x[cut[i]:cut[i+1]].copy();f=480;s[:f]*=np.linspace(0,1,f);s[-f:]*=np.linspace(1,0,f)
