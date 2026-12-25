@@ -1,32 +1,20 @@
-# День 4: новая крыша, печка и люк
+# День 4 (v3): дом вместо крыши
 
-Название: Can 2,659 Likes Buy a $2,000 Roof? | Day 4
-Длина: около 60 секунд. Статус: ждёт одобрения автора.
+Длина 62.6 с. Озвучка: Alan (тон как в третьей серии), бабушка: Maria Moody (ElevenLabs).
+По просьбе автора: крышу не покупаем, делаем ремонт как в доме, в конце сюрприз.
 
-| № | Кадр | Озвучка (Alan) |
-|---|---|---|
-| 1 | Телефон с третьим роликом, счётчик летит до 2659, сердечки пробивают заплатку на крыше | In one day, we got two thousand six hundred and fifty-nine likes! |
-| 2 | Табло растёт с $32.50 до $2612.50, купюры сыплются через дыру | Now we have two thousand, six hundred and twelve dollars! |
-| 3 | Магазин, тот же плакат New roof $2,000 из дня 2. Лео срывает его со стены | Remember this roof? Two days ago, I couldn't afford it. Today... I can. |
-| 4 | Лео толкает через прилавок гору купюр, касса захлёбывается, табло падает до $612.50 | Two thousand dollars. Gone. |
-| 5 | Метель срывает старую крышу с заплаткой, пёс держит её зубами. Новая красная крыша падает на место, снег с неё слетает | Goodbye, old roof! |
-| 6 | Печка на санках, пёс тащит. Лео зажигает огонь, сосульки тают и капают коту на нос | And a stove. Three hundred. |
-| 7 | Тёплый свет. Лео впервые снимает снежную шапку с головы, лёд сходит со стен | For the first time in twenty-three years... it's warm in here. |
-| 8 | Карточки @cameronalexanderlouis и @b_.egshiglen. На печке суп, миски коту и псу | You said: get some hot food. Soup for me. Fish for the cat. A bone for the dog. |
-| 9 | Стена из 12 одинаковых комментариев, потом огромный болторез падает на пол | And twelve of you said the same thing. Bolt cutters! |
-| 10 | Лео виснет на ручках, пёс и кот тянут его. Щелчок, замок отлетает | Three... two... one... |
-| 11 | Карточка @star.saber21, в мыслях Лео горы золота | Someone said: a secret vault, full of money! |
-| 12 | Люк открывается. Вниз идёт лестница, внизу тёплый свет | But it's stairs. And the light... is already on. |
-| 13 | Табло $240. Внизу по стене проходит тень, кот шипит | Two hundred forty dollars left. So... who's down there? |
+1. "In one day, we got two thousand six hundred and fifty-nine likes!" Сердечки летят в заплатку на крыше.
+2. "Now we have two thousand, six hundred and twelve dollars!" Табло $2612.50.
+3. "I could buy this roof. But a roof... is not a home." Плакат $2,000, Лео отворачивается и показывает список.
+4. "So I bought beautiful wallpaper! And a real wooden floor!" Обои $260, пол $420.
+5. "Then, real heating. Bye, ice!" Батареи $1100, термометр с -12 до +22, сосульки падают.
+6. "For the first time in twenty-three years... it's warm in here."
+7. "A bed. A carpet. A lamp. And Granny, on the wall." Кровать $300, кресло $150, ковёр $120, лампа $80.
+8. "You said: get some hot food. Soup for me. Fish for the cat. A bone for the dog." Еда $27.50.
+9. "And twelve of you said the same thing. Bolt cutters!" 12 комментариев, болторез $45.
+10. "Three... two... one..." Замок срезан.
+11. "A vault full of money? No. It's a room." Идея @star.saber21.
+12. "And the tea... is still hot." Две чашки, кресло-качалка качается само, на стенах фото Лео и те же обои.
+13. Бабушка из темноты: "Leo? You're finally home."
 
-## Смета
-- Было: $2612.50
-- Крыша $2000, печка $300, еда $27.50 (суп, рыба, косточка), болторез $45. Всего $2372.50
-- Остаток: $240.00
-- 2659 лайков = прирост дня 2 (1978) + день 3 (681)
-
-## Комментарии на экране (точный текст, из ролика дня 3)
-- Еда: @cameronalexanderlouis (20 лайков): First get some hot food and food for the dog; @b_.egshiglen (2): also for the cat
-- Болторез, 12 человек: @darkflamemaster94 (29) Bolt cutters; @lanceprofisher_ (10) Look around for a key in the garage or buy bolt cutters!; @the_sexiest_potato (1) Get some bolt cutters; @sadie_stewart19 Buy some bolt cutters and a blow torch (both can come in handy more than once) ❤️❤️; @strawhatpa Bolt cutters; @aaidenhilbrandt Bolt cutters; @quilfixx bolt cutters; @eddiebic10 Bolt cutters; @lbs_chill Bolt cutters; @bridie_harriott Bolt cutters; @willbourne7564 Bolt cutters; @krish.dane boltcutter
-- Люк: @star.saber21: A secret vault full of money
-- Не показываем советы взорвать дверь (взрывчатка).
+Бюджет: $2612.50 - $2502.50 = **$110.00**.

@@ -50,8 +50,8 @@ async function build(){await Promise.all(['garages','block','interior','zhiguli'
  if(M.dog)C0.dog=put(norm('dog',.95),.95,.03,-6.2,2.7,1,0);
  // interior set
  C0.int=put(M.interior,IX,0,0,0,1,0);C0.hole={value:0};C0.int.traverse(m=>{if(m.isMesh){m.material.onBeforeCompile=q=>{q.uniforms.hole=C0.hole;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vHp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHp=(modelMatrix*vec4(position,1.)).xyz;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vHp;uniform float hole;').replace('#include <color_fragment>','#include <color_fragment>\nif(hole>.5&&abs(vHp.x-202.)<.50&&abs(vHp.z+1.75)<.60&&vHp.y<.3)discard;')};m.material.customProgramCacheKey=()=>'hole'}});
- {const q=(o,x,y,z,ry,sc=1,sn=0)=>put(o,IX+x,y,z,ry,sc,sn);C0.tir=[q(M.tires,3.3,.2,-3.1,1,.62),q(M.tires,2.75,.2,-3.3,2.2,.55)];C0.bar=[q(M.barrel,.05,0,-3.2,1),q(M.barrel,-.55,0,-3.25,2.5)];C0.bxs=[];C0.jnk=[];C0.plk=[];q(M.washer,3.45,0,-1.9,-1.3,.75);
- if(M.bench)q(norm('bench',2.0),1.5,0,-3.15,-Math.PI/2,1);if(M.boxes)C0.bx=q(norm('boxes',1.5),3.0,0,-1.0,.6,1);if(M.box)for(const[x,y,z,a]of[[.3,0,-2.4,.4],[.35,.42,-2.45,.9],[-.35,0,-2.55,1.7],[2.6,0,-2.7,.2]])C0.bxs.push(q(norm('box',.58),x,y,z,a,1));
+ {const q=(o,x,y,z,ry,sc=1,sn=0)=>put(o,IX+x,y,z,ry,sc,sn);C0.tir=[q(M.tires,3.3,.2,-3.1,1,.62),q(M.tires,2.75,.2,-3.3,2.2,.55)];C0.bar=[q(M.barrel,.05,0,-3.2,1),q(M.barrel,-.55,0,-3.25,2.5)];C0.bxs=[];C0.jnk=[];C0.plk=[];C0.wash=q(M.washer,3.45,0,-1.9,-1.3,.75);
+ if(M.bench)C0.bench=q(norm('bench',2.0),1.5,0,-3.15,-Math.PI/2,1);if(M.boxes)C0.bx=q(norm('boxes',1.5),3.0,0,-1.0,.6,1);if(M.box)for(const[x,y,z,a]of[[.3,0,-2.4,.4],[.35,.42,-2.45,.9],[-.35,0,-2.55,1.7],[2.6,0,-2.7,.2]])C0.bxs.push(q(norm('box',.58),x,y,z,a,1));
  for(let i=0;i<13;i++)C0.jnk.push(q(C.tr[i%3],-.6+rnd(i*3)*4.2,.01,-.3-rnd(i*7)*2.7,rnd(i)*6,.55+rnd(i*2)*.5));
  const lay=q(M.barrel,2.5,.3,-.55,0,.85);lay.rotation.set(1.57,0,1.1);C0.lay=lay;
  // snow that fell through the roof hole
@@ -59,7 +59,7 @@ async function build(){await Promise.all(['garages','block','interior','zhiguli'
  // icicles + loose planks + bottles
  for(let i=0;i<26;i++){const h=.12+rnd(i)*.38;const c=new T.Mesh(new T.ConeGeometry(.03,h,6),new T.MeshStandardMaterial({color:'#cfe4ff',roughness:.2}));c.rotation.x=Math.PI;c.position.set(IX+.6+rnd(i*5)*2.4,3.12-h/2,-1.4-rnd(i*3)*1.6);s.add(c);(C0.ice=C0.ice||[]).push(c)}
  for(let i=0;i<9;i++){const b=new T.Mesh(new T.BoxGeometry(.9+rnd(i)*.7,.035,.13),new T.MeshStandardMaterial({color:['#6b5442','#7a6350','#54443a'][i%3],roughness:1}));b.position.set(IX-.3+rnd(i*4)*3.6,.05+.02*i,-1.3-rnd(i*6)*1.7);b.rotation.set(0,rnd(i*8)*3,rnd(i)*.12);b.castShadow=true;s.add(b);C0.plk.push(b)}
- C0.all=[...C0.tir,...C0.bar,...C0.bxs,...C0.jnk,...C0.plk,C0.mound,C0.lay,C0.bx].map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone()}));C0.reset=()=>C0.all.forEach(q=>{q.o.visible=true;q.o.position.copy(q.p);q.o.rotation.copy(q.r);q.o.scale.copy(q.s)})}
+ C0.all=[...C0.tir,...C0.bar,...C0.bxs,...C0.jnk,...C0.plk,C0.mound,C0.lay,C0.bx].map(o=>({o,p:o.position.clone(),r:o.rotation.clone(),s:o.scale.clone()}));C0.reset=()=>C0.int.traverse(o=>{if(o.name=='Object_14')o.visible=true})||[C0.bench,C0.wash].forEach(o=>o&&(o.visible=true))||C0.all.forEach(q=>{q.o.visible=true;q.o.position.copy(q.p);q.o.rotation.copy(q.r);q.o.scale.copy(q.s)})}
  return s}
 function hide(){for(const k of ['shotG'])if(C[k]){C[k].forEach(o=>s.remove(o));}C.shotG=[]}
 const add0=o=>{C.shotG.push(o);if(o.userData&&o.userData.b)C.shotG.push(o.userData.b);return o};
@@ -89,3 +89,4 @@ window.frame=async n=>{await ready;const t=n/FPS;SH=SH||shots(K);let i=SH.findIn
  const ns=q.snow??170,wx=q.wind??70;for(let j=0;j<ns;j++){const z=rnd(j*3.3),rad=1.5+z*z*z*13,vy=(150+z*420)*(q.sv??1);let y=(rnd(j*7)*(H+60)+vy*t)%(H+60)-30,x=((rnd(j)*(W+80)+wx*(.4+z)*t+26*Math.sin(t*1.3+j))%(W+80)+W+80)%(W+80)-40;g2.globalAlpha=rad>8?.26:.72;g2.fillStyle='#e8f0ff';g2.beginPath();g2.ellipse(x,y,rad*.8,rad*1.2,.25,0,7);g2.fill()}g2.globalAlpha=1;
  const sb=window.SUBS.find(b=>t>=b.a&&t<b.b);if(sb){const pop=1+.12*Math.max(0,1-(t-sb.a)/.12);g2.save();g2.translate(540,1402);g2.scale(pop,pop);g2.font='800 78px DejaVu Sans';g2.textAlign='center';g2.textBaseline='middle';g2.lineJoin='round';g2.lineWidth=22;g2.strokeStyle='#0d0b12';const w=g2.measureText(sb.t).width;if(w>830)g2.scale(830/w,830/w);g2.strokeText(sb.t,0,0);g2.fillStyle=sb.y?'#ffd36b':'#fff';g2.fillText(sb.t,0,0);g2.restore()}
  return c2.toDataURL('image/jpeg',.94)};
+;window.KK=K;window.CR=r;

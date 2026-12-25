@@ -1,4 +1,4 @@
-cd /tmp/claude-0/s/850048788910/scratchpad/g9; npx esbuild scene.js --bundle --outfile=scene.b.js --log-level=error || exit 1; rm -f t/f*.jpg
+cd /tmp/claude-0/s/850048788910/scratchpad/g10; npx esbuild scene.js --bundle --outfile=scene.b.js --log-level=error || exit 1; rm -f t/f*.jpg
 for g in "$@"; do timeout 400 node rv.js t/f $g | grep -v '^[0-9]' & done; wait
 python3 - <<'P'
 from PIL import Image
