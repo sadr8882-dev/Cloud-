@@ -1,0 +1,126 @@
+# speaker | seconds of silence after | text ([tags] = acting directions for the voice). '##' starts a scene.
+## hook_track
+J | 0.15 | [tense] All of it. On number seven.
+K | 0.15 | [concerned] Sir... this is eighteen thousand dollars.
+J | 0.35 | [desperate] I said all of it!
+N | 0.25 | March twelfth, 1994. Jack Miller just bet his daughter's heart surgery... on a horse.
+A | 0.2 | [shouting excitedly] Down the stretch they come! It's Lucky Seven! Lucky Seven! And Midnight Rose... takes it by a nose!
+N | 0.5 | One nose. That's how much he lost by.
+## hook_tin
+N | 0.3 | His wife, Nora, had saved that money for three years. Dollar by dollar, in a cookie tin behind the flour. The label said: Emily's heart.
+W | 0.6 | [quietly, scared] Jack... where's the money? [voice breaking] Jack. Where is the money?
+N | 0.5 | The surgery was nine days away. The hospital wouldn't wait. Emily was seven. She never turned eight.
+N | 0.5 | Nora didn't scream. She put her wedding ring in the empty tin, and she left.
+## hook_old
+N | 0.3 | Jack never gambled again. He worked like a man running from something. By sixty, he was worth two billion dollars.
+N | 0.3 | He paid for the heart surgeries of four thousand children. He knew every one of their names.
+O | 0.5 | [sad, tired] Four thousand kids, Em. And I'd trade everything I own... for one more morning.
+N | 0.9 | That night, Jack's own heart stopped.
+## wake
+E | 0.4 | [giggling] Daddy! Daddy, wake up! You're snoring like a bear!
+J | 0.3 | [groggy, confused] What? ... That voice.
+J | 0.3 | That wallpaper... that radio... [gasps] my hands. My hands are young!
+E | 0.3 | [curious] Are you sick? You look funny.
+J | 0.4 | [whispering, crying] Emily... Say something else. Say anything.
+E | 0.5 | [thinking] Um... pancakes?
+J | 0.4 | [breathless] The calendar. March ninth, 1994. Three days! I have three days before I ruin everything.
+## nora_kitchen
+W | 0.3 | [sarcastic] Oh, great. You're up. Let me guess. You need twenty bucks.
+J | 0.3 | [softly, stunned] Nora... you're here.
+W | 0.4 | Where else would I be? Somebody has to pay the rent. And Jack? Whatever speech you've got ready... I've heard it.
+J | 0.4 | [quiet, thinking] She's right. I promised to quit eleven times. I counted, later. I had thirty years to count.
+## tin
+J | 0.5 | [whispering, tense] Behind the flour. Please still be there. Please...
+J | 0.4 | [relieved exhale] Eighteen thousand. It's all here.
+N | 0.4 | And then, Jack had a terrible thought.
+J | 0.3 | [whispering, excited] I know who wins on Saturday. Midnight Rose. Twelve to one! One bet, and Emily gets the best surgeon in the country. One bet, and we never worry again.
+N | 0.9 | His hand was already on the money.
+J | 0.4 | [slowly, realizing] That's exactly what I told myself the first time.
+N | 0.4 | He closed the lid. But there was one thing he couldn't close the door on. The reason he had bet at all.
+## vince
+V | 0.4 | [menacing, amused] Jackie! Open up. I can hear you breathing.
+N | 0.3 | Vince Caruso. Jack owed him six thousand dollars.
+V | 0.3 | [calm, threatening] Saturday. Noon. Six thousand. Or I stop visiting you... and I start visiting your family.
+V | 0.5 | [soft, creepy] Cute kid. What is she... seven?
+J | 0.4 | [quiet, ashamed] That's why I went to the track. I wasn't greedy. I was scared. And I never told Nora.
+N | 0.3 | Three days. No money. And only one advantage. He remembered.
+J | 0.3 | [thinking fast] Think, Jack. March, 1994. What do I know? Stocks? Takes years. Lottery? I don't remember the numbers. Smaller. Think smaller...
+J | 0.4 | [gasps] Walt's garage!
+N | 0.5 | Walt Brennan ran the repair shop across the street. In two nights, it would burn to the ground. With Walt inside.
+## garage
+B | 0.3 | [grumpy] No. Whatever it is, no. You still owe me forty bucks. And my boy's a cop, so don't try anything funny.
+J | 0.3 | I don't want money, Walt. I want to work.
+B | 0.3 | [laughs] You? Work?
+J | 0.3 | [confident] That red convertible. Been dead since Christmas, right? Give me till tonight. If she runs, you pay me. If she doesn't, I sweep your floor for a month.
+B | 0.4 | [chuckles] Three mechanics couldn't start that car. Knock yourself out, kid.
+N | 0.4 | What Walt didn't know, was how Jack had made his first million. Fixing engines nobody else could.
+N | 0.5 | One hour. Four hours. Nine.
+J | 1.4 | [whispering, pleading] Come on, sweetheart. Come on...
+B | 0.3 | [amazed] Well... I'll be damned.
+B | 0.3 | [warmly] I can sell her tomorrow. A thousand bucks of that is yours.
+J | 0.5 | [quiet, thinking] A thousand. I need six.
+J | 0.3 | [serious] Walt. That old heater in the back. Unplug it tonight.
+B | 0.3 | The heater? Heater's fine.
+J | 0.4 | [urgent] Please. Just tonight.
+N | 0.6 | Walt looked at him for a long time. And he said nothing.
+## confess
+N | 0.4 | That evening, Jack did something harder than fixing an engine.
+J | 0.5 | [nervous] Nora, sit down. I owe Vince Caruso six thousand dollars.
+W | 0.5 | [stunned whisper] Six... thousand?
+J | 0.4 | [ashamed] I was going to hide it. I was going to do something stupid with Emily's money. So I'm telling you instead.
+W | 0.4 | [angry, trembling] If you touch that tin, Jack. If you even look at it...
+J | 0.6 | [gently] Then take it. Take it to the hospital tomorrow, and pay for everything. So that I can't.
+N | 0.5 | In nine years of marriage, he had never said anything like that. Nora didn't answer. But that night, for the first time in months... she left the light on for him.
+## bedtime
+E | 0.4 | [sleepy, small voice] Daddy? Is my heart broken?
+J | 0.4 | [tender] No, baby. It's just got a tiny little hole in it.
+E | 0.4 | Does yours have one?
+J | 0.5 | [voice breaking] Yeah. A pretty big one.
+E | 0.9 | [sweetly] It's okay. We can share the doctor.
+## fire
+N | 0.3 | Two fourteen a.m. Jack woke up to the smell of smoke.
+J | 0.3 | [panicked] No. No, no, no! He didn't unplug it. [shouting] Walt!
+N | 0.3 | The last time, the fire trucks took eleven minutes. Walt only had four.
+J | 0.2 | [shouting] Walt! Can you hear me?!
+B | 0.3 | [coughing, shouting] Jack! The door! It's jammed!
+N | 0.3 | Jack looked for something heavy enough to break it down. And there was only one thing on that street. A red convertible.
+J | 0.9 | [desperate] Start. Please. Just one more time... start!
+J | 1.2 | [yelling] Get away from the door!
+B | 0.4 | [coughing, weak] The heater. You told me about the heater. How did you know?
+J | 0.3 | [out of breath] Lucky guess.
+B | 0.5 | [quietly] Son... that wasn't luck.
+N | 0.4 | The garage was gone. So was the car. And so was Jack's thousand dollars.
+N | 0.6 | Vince was coming in one day. And Jack had nothing.
+## saturday
+N | 0.4 | Saturday, March twelfth. The day that ended his life the first time.
+W | 0.4 | [breathless, hopeful] Paid. All of it. Jack, they moved her up. Surgery is Monday morning.
+V | 0.4 | [cheerful, menacing] It's noon, Jackie.
+J | 0.3 | I don't have it.
+V | 0.3 | [sighs] Then I guess you're going to the track. I hear there's eighteen grand in a cookie tin. Put it on number seven. Lucky Seven can't lose.
+N | 0.4 | And that was when Jack finally understood. In thirty years, he had never asked himself one simple question.
+J | 0.4 | [slowly, cold] How do you know about the tin, Vince?
+J | 0.3 | [building, confident] You gave me that tip. You give everybody that tip. Everyone bets on Lucky Seven... and you bet on Midnight Rose. Because you already paid for the race.
+V | 0.4 | [quiet, dangerous] Who told you that name?
+J | 0.3 | Is it true?
+V | 0.4 | [snarling] Of course it's true! I own that race! And who's gonna believe a loser like you?
+B | 0.4 | [calm, satisfied] You get all that, Danny?
+C | 0.4 | [calm, official] Every word, Dad.
+N | 0.4 | Walt had told him. His boy was a cop.
+N | 0.5 | At two o'clock, they ran the race without Jack's money. He never even turned on the radio.
+## hospital
+N | 0.5 | Monday. Four hours in surgery. Then five. Then six.
+W | 0.3 | [softly] You're shaking.
+J | 0.4 | [scared, quiet] I don't remember this part, Nora. I don't know what happens next.
+W | 0.6 | [gently] Nobody does, Jack. That's how it works.
+D | 1.6 | [serious] Mister and Missus Miller?
+D | 0.6 | [warm, smiling] She's asking for pancakes.
+N | 0.5 | On June third, 1994, Emily Miller turned eight.
+E | 0.5 | [excited] Make a wish, Daddy! You have to share mine!
+J | 0.6 | [softly, happy] I already got it, Em.
+## twist
+N | 0.4 | That night, Jack took down the old cookie tin. It should have been empty.
+N | 0.4 | Inside was a note. The paper was yellow, and thirty years old. And the handwriting... was his own.
+O | 0.6 | [whispering, grave] Good. You saved her. Now listen carefully. June fourth. Do not let Nora get on that bus.
+J | 0.3 | [frightened] June fourth...
+N | 0.5 | It was eleven fifty-nine p.m.
+N | 0.5 | June fourth... started in one minute.
