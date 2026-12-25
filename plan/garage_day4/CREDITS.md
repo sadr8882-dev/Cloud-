@@ -7,7 +7,6 @@ The rest are in the CREDITS.md files of ../garage_day1, ../garage_day2 and ../ga
 - [Bowl with Soup](https://sketchfab.com/3d-models/bowl-with-soup-de4ecf2c5040488ab98d214a0d9362cc) by mornaista (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Fish](https://sketchfab.com/3d-models/fish-c4328d6c1ae445198abc1a3d4c1e2570) by Yimit (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [pet bowl and bone](https://sketchfab.com/3d-models/pet-bowl-and-bone-4cf270c1ed224de182c4adc86eb67c67) by AlejoCoEs (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
-- [Free Low Poly Coin Pile – Treasure](https://sketchfab.com/3d-models/free-low-poly-coin-pile-treasure-678f7e720d5e4852965225000c49f03a) by wErT (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Concrete Stairs](https://sketchfab.com/3d-models/concrete-stairs-b552862f1bff4a968fa65da90c6a9e6b) by Periltek Games (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Old Radiator](https://sketchfab.com/3d-models/old-radiator-8a1a2e0263aa401591c1e87d824a79ef) by thethieme (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
 - [Wooden Bed](https://sketchfab.com/3d-models/wooden-bed-d87c066434b44927b6e864ee354d4f46) by FlukierJupiter (CC Attribution, http://creativecommons.org/licenses/by/4.0/)
