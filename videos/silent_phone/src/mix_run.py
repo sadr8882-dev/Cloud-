@@ -34,11 +34,11 @@ v,_=sf.read('voice.wav',dtype='float32');V=np.zeros(N,np.float32);V[:len(v)]=v
 # duck sfx under voice
 from scipy.ndimage import uniform_filter1d as uf;e=uf(np.abs(V).astype(np.float64),4800);duck=1-.45*np.clip(e/.05,0,1)
 bus=bus[:N]*duck[:,None]*.62
-# owner's bgm, looped, slightly lifted in pauses
-bg=ld('/home/user/Cloud-/assets/bgm30_quiet.wav','%s');xf=int(1.0*SR);y=bg.copy()
+# calm ambient piano (ElevenLabs Music), normalised to -40 dB RMS, almost constant level
+bg=ld('calm_lvl.wav','%s');bg=bg*10**(-39/20)/np.sqrt((bg**2).mean());xf=int(1.0*SR);y=bg.copy()
 while len(y)<N:
     r=np.linspace(0,1,xf)[:,None];y[-xf:]=y[-xf:]*(1-r)+bg[:xf]*r;y=np.concatenate([y,bg[xf:]])
-y=y[:N];lift=.62*(1+.5*(1-np.clip(e/.05,0,1)));lift=uf(lift,9600)
+y=y[:N];lift=1.0*(1+.25*(1-np.clip(e/.05,0,1)));lift=uf(lift,9600)
 mix=V[:,None]*1.0+bus+y*lift[:,None];f=int(.35*SR);mix[-f:]*=np.linspace(1,0,f)[:,None]
 sf.write('mix_raw.wav',mix,SR,subtype='FLOAT')
 subprocess.run("ffmpeg -v error -y -i mix_raw.wav -af 'loudnorm=I=-14:TP=-1.5:LRA=11' -ar 48000 mix.wav; ffmpeg -hide_banner -i mix.wav -af ebur128=peak=true -f null - 2>&1 | tail -14 | egrep 'I:|LRA:|Peak:'",shell=True)
