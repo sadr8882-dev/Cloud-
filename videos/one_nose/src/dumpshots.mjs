@@ -1,0 +1,1 @@
+import fs from 'fs';import {SHOTS} from './src/shots.js';import {resolve} from './src/resolve.js';const T=JSON.parse(fs.readFileSync('timeline.json'));T.dur+=2.6;fs.writeFileSync('shots_t.json',JSON.stringify(resolve(SHOTS,T)))
