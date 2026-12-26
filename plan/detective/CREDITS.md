@@ -15,3 +15,5 @@
 - [Old Lantern //老式灯笼](https://sketchfab.com/3d-models/old-lantern-5969293946f747bd827d76f1505eadbf) by SeaMelon (CC Attribution)
 - [Industrial Modular Wall Shelving](https://sketchfab.com/3d-models/industrial-modular-wall-shelving-ff4ea2af3a8d497e8ff6bd7cf8e37e3b) by Stuffin3D.com (CC0 Public Domain)
 - [Snowy Pine Trees Pack | PS1 Low Poly](https://sketchfab.com/3d-models/snowy-pine-trees-pack-ps1-low-poly-6c588ea426904f0b91a9f1f3081014bf) by Vova Truestory (CC Attribution)
+
+- Разбитая чашка с блюдцем: «Pink Tea Cup and Saucer», IU Indianapolis University Library, CC Attribution, https://sketchfab.com/3d-models/pink-tea-cup-and-saucer-01b935f461074a4a8bc660b232d53b15 (разрезана на осколки в `ep_tail.js`)
