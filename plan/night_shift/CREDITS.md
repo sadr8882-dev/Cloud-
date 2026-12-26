@@ -17,3 +17,13 @@ Modified: repainted, resized, accessories added.
 - [Old Work Bench](https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707) by Oliver Triplett (CC Attribution)
 
 Voices and sound effects: ElevenLabs. Background music supplied by the channel owner.
+
+## Short "Why do ghosts say Boo" (also uses the models above)
+
+- [Modern Cartoon Sports Car](https://sketchfab.com/3d-models/modern-cartoon-sports-car-2186dbdfe51a42f9ae230431d1e9d754) by RCC Design (CC Attribution)
+- [Low Poly Sun Glasses](https://sketchfab.com/3d-models/low-poly-sun-glasses-eb9bc6464f9f44cfba403a0cd1dc5cda) by LortDigital (CC Attribution)
+- [Small Low Poly House](https://sketchfab.com/3d-models/small-low-poly-house-b3a6cff40d02411e8cf35ca18eb14f02) by MrAeterna (CC Attribution)
+- [Low poly suburban house with interior](https://sketchfab.com/3d-models/low-poly-suburban-house-with-interior-6c6f1bff32064cd2ae8f58f751b76e70) by Azazel750 (CC Attribution)
+- [Stylized Street Light](https://sketchfab.com/3d-models/stylized-street-light-877c0ac0ad414ac1a9c9f7689add01c4) by WillowBoxArt (CC Attribution)
+- [Snowy Pine Trees Pack](https://sketchfab.com/3d-models/snowy-pine-trees-pack-ps1-low-poly-6c588ea426904f0b91a9f1f3081014bf) by Vova Truestory (CC Attribution)
+- [Digital Alarm Clock](https://sketchfab.com/3d-models/digital-alarm-clock-b2a6c0d78944426a8f9bfadc4f3cedf9) by Benjamin Lee (CC Attribution)
