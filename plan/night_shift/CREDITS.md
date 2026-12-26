@@ -27,3 +27,7 @@ Voices and sound effects: ElevenLabs. Background music supplied by the channel o
 - [Stylized Street Light](https://sketchfab.com/3d-models/stylized-street-light-877c0ac0ad414ac1a9c9f7689add01c4) by WillowBoxArt (CC Attribution)
 - [Snowy Pine Trees Pack](https://sketchfab.com/3d-models/snowy-pine-trees-pack-ps1-low-poly-6c588ea426904f0b91a9f1f3081014bf) by Vova Truestory (CC Attribution)
 - [Digital Alarm Clock](https://sketchfab.com/3d-models/digital-alarm-clock-b2a6c0d78944426a8f9bfadc4f3cedf9) by Benjamin Lee (CC Attribution)
+
+## Short "Grim Jeeper" (also uses the models above)
+
+- [Willys MB Jeep Low Poly](https://sketchfab.com/3d-models/willys-mb-jeep-low-poly-1320959ea88c445fbe3add44e02411d3) by BedoyaCamilo (CC Attribution)
