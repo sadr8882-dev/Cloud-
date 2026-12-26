@@ -31,3 +31,21 @@ Voices and sound effects: ElevenLabs. Background music supplied by the channel o
 ## Short "Grim Jeeper" (also uses the models above)
 
 - [Willys MB Jeep Low Poly](https://sketchfab.com/3d-models/willys-mb-jeep-low-poly-1320959ea88c445fbe3add44e02411d3) by BedoyaCamilo (CC Attribution)
+
+## Short "BOO-GATTI" (loud version)
+
+- [Cool Guy](https://sketchfab.com/3d-models/cool-guy-c6adfad354ff4894932ca19e6ed9527f) by RAO (CC Attribution)
+- [Cute ghost](https://sketchfab.com/3d-models/cute-ghost-2c8c03bb0e5049529e653f9011a8fc90) by P3D (CC Attribution)
+- [Wooden Bed](https://sketchfab.com/3d-models/wooden-bed-d87c066434b44927b6e864ee354d4f46) by FlukierJupiter (CC Attribution)
+- [Industrial Modular Wall Shelving](https://sketchfab.com/3d-models/industrial-modular-wall-shelving-ff4ea2af3a8d497e8ff6bd7cf8e37e3b) by Stuffin3D.com (CC0 Public Domain)
+- [Basic Teddy Bear (Low-Poly Version)](https://sketchfab.com/3d-models/basic-teddy-bear-low-poly-version-d17dc46e40e547b5808384b22deaf696) by Karl Hõbelaid (CC Attribution)
+- [Old Lantern //老式灯笼](https://sketchfab.com/3d-models/old-lantern-5969293946f747bd827d76f1505eadbf) by SeaMelon (CC Attribution)
+- [Optimized Potted Plants](https://sketchfab.com/3d-models/optimized-potted-plants-967b4bf23fac4098993776fcfc2d3318) by Nicholas-3D (CC Attribution)
+- [Galvanised Steel Bucket](https://sketchfab.com/3d-models/galvanised-steel-bucket-d9e6ece6e7e84597bef214ce3b289acd) by DJMiddi (CC Attribution)
+- [Modern Cartoon Sports Car](https://sketchfab.com/3d-models/modern-cartoon-sports-car-2186dbdfe51a42f9ae230431d1e9d754) by RCC Design (CC Attribution)
+- [Low Poly Sun Glasses](https://sketchfab.com/3d-models/low-poly-sun-glasses-eb9bc6464f9f44cfba403a0cd1dc5cda) by LortDigital (CC Attribution)
+- [Small Low Poly House](https://sketchfab.com/3d-models/small-low-poly-house-b3a6cff40d02411e8cf35ca18eb14f02) by MrAeterna (CC Attribution)
+- [Low poly suburban house with interior](https://sketchfab.com/3d-models/low-poly-suburban-house-with-interior-6c6f1bff32064cd2ae8f58f751b76e70) by Azazel750 (CC Attribution)
+- [Stylized Street Light](https://sketchfab.com/3d-models/stylized-street-light-877c0ac0ad414ac1a9c9f7689add01c4) by WillowBoxArt (CC Attribution)
+- [Snowy Pine Trees Pack | PS1 Low Poly](https://sketchfab.com/3d-models/snowy-pine-trees-pack-ps1-low-poly-6c588ea426904f0b91a9f1f3081014bf) by Vova Truestory (CC Attribution)
+- [Armchair Patricia](https://sketchfab.com/3d-models/armchair-patricia-31570071aa0c4901bc7a1841f1e51844) by VirtualBG (CC Attribution)
