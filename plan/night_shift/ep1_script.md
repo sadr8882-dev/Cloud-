@@ -25,4 +25,4 @@
 
 Пасхалка: в списке Смерти рядом с «Tue Nora» нарисован торт, вторник это день рождения Норы, а не её конец. Раскрыть в серии 2.
 
-Голоса ElevenLabs: Нора Laura FGY2WhTYpPnrIDTdsKH5, Смерть Brian nPczCjzI2devNBz1zQrb (ниже на 7 %), Пип Candy Nggzl2QAXh3OijoXD116 (выше на 6 %). Не менять между сериями.
+Голоса ElevenLabs: Нора Laura FGY2WhTYpPnrIDTdsKH5 (модель eleven_v3 с пометками вроде [tired], [sighs], см. scene_src/v3.py: сухо, но живо, автор просил не как робот), Смерть Brian nPczCjzI2devNBz1zQrb (ниже на 7 %), Пип Candy Nggzl2QAXh3OijoXD116 (выше на 6 %). Не менять между сериями.
