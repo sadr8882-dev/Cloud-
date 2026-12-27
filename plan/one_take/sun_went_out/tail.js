@@ -1,7 +1,7 @@
 const pl=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,1.7);l.position.set(x,y,z);return add(l)};
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},s5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)},mix=(a,b,k)=>a+(b-a)*k,io=(t,a,b)=>sm((t-a)/(b-a)),back=x=>{x=cl(x);return 1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2)},pulse=(t,a,b,c,d)=>io(t,a,b)*(1-io(t,c,d));
-const V=(x,y,z)=>new T.Vector3(x,y,z),FPS=60;window.DUR=38.5;
-const TD=9.0,TB=23.7,TE=34.4; // sun dies, sun blows up
+const V=(x,y,z)=>new T.Vector3(x,y,z),FPS=60;window.DUR=27.2;
+const TD=9.0,TB=23.7,TE=23.7,TH=11.0; // sun dies, sun blows up
 const R0=600,CE=12,GY=1.0; // earth
 const EC=V(0,-51*CE+0,0);const SD=V(0,Math.sin(.150),-Math.cos(.150)),SP=SD.clone().multiplyScalar(9000),SR=900,MP=V(640,2300,-2600);
 const hsh=(a,b,c)=>{const x=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return x-Math.floor(x)};
@@ -82,7 +82,7 @@ window.prep=async()=>{await Promise.all(['b1','ho1','tr5','bq1','wm','fl1','shp'
 // ---- camera: one spline, never cut
 const EY=3.5; // hill top: feet
 const K=[ // t, dist, elevation deg from +z over the pole, azimuth, target, fov
- [0,4.0,4,-15,[-.10,EY+1.30,0],38],[2.4,4.7,4,-9,[0,EY+1.26,0],39],[5.2,4.6,5,9,[0,EY+1.40,0],39],[8.2,5.6,3,4,[0,EY+1.70,0],41],[10.2,5.9,2,-2,[0,EY+1.85,0],42],[11.8,5.2,4,-7,[0,EY+1.62,0],41],[13.3,14,15,-6,[0,EY+3.4,-6],46],[15.2,110,30,-10,[0,-1550,-9000],50],[17.0,950,50,-6,[0,-2080,-9000],51],[19.3,4300,138,0,SP.toArray(),46],[20.6,4550,143,0,SP.toArray(),43],[23.6,4300,22,4,[0,-130,-3000],48],[25.7,3750,20,3,[0,-90,-2400],47],[28.7,6.4,5,-4,[0,EY+1.5,0],39],[31.0,4.9,4,3,[0,EY+1.42,0],37],[33.7,3700,20,2,[0,-160,-2400],47],[38.5,4500,18,-2,[0,-420,-2400],47]];
+ [0,4.0,4,-15,[-.10,EY+1.30,0],38],[2.4,4.7,4,-9,[0,EY+1.26,0],39],[5.2,4.6,5,9,[0,EY+1.40,0],39],[8.2,5.6,3,4,[0,EY+1.70,0],41],[10.2,5.9,2,-2,[0,EY+1.85,0],42],[11.8,5.2,4,-7,[0,EY+1.62,0],41],[13.3,14,15,-6,[0,EY+3.4,-6],46],[15.2,110,30,-10,[0,-1550,-9000],50],[17.0,950,50,-6,[0,-2080,-9000],51],[19.3,4300,138,0,SP.toArray(),46],[20.6,4550,143,0,SP.toArray(),43],[23.6,4300,22,4,[0,-130,-3000],48],[26.0,4650,20,3,[0,-190,-2900],48],[28.7,5000,18,1,[0,-250,-2900],48]];
 const pch=(xs,ys)=>{const n=xs.length,h=[],d=[],m=[];for(let i=0;i<n-1;i++){h[i]=xs[i+1]-xs[i];d[i]=(ys[i+1]-ys[i])/h[i]}m[0]=0;m[n-1]=d[n-2]*.6;for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0)m[i]=0;else{const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=(a+b)/(a/d[i-1]+b/d[i])}}return x=>{let i=0;while(i<n-2&&x>xs[i+1])i++;const u=cl((x-xs[i])/h[i]),v=u*u,w=v*u;return(2*w-3*v+1)*ys[i]+(w-2*v+u)*h[i]*m[i]+(-2*w+3*v)*ys[i+1]+(w-v)*h[i]*m[i+1]}};
 const kt=K.map(k=>k[0]),cD=pch(kt,K.map(k=>Math.log(k[1]))),cE=pch(kt,K.map(k=>k[2]*Math.PI/180)),cA=pch(kt,K.map(k=>k[3]*Math.PI/180)),cF=pch(kt,K.map(k=>k[5]));const O=V(0,EY+1.2,0);
 const camAt=t=>{const d=Math.exp(cD(t)),e=cE(t),a=cA(t),p=V(Math.sin(a)*Math.cos(Math.min(e,1.2)),Math.sin(e),Math.cos(a)*Math.cos(e)).normalize().multiplyScalar(d).add(O);let i=0;while(i<K.length-2&&t>kt[i+1])i++;const u=s5((t-kt[i])/(kt[i+1]-kt[i]));const A=V(...K[i][4]).sub(p).normalize(),B=V(...K[i+1][4]).sub(p).normalize();const l=A.lerp(B,u).normalize();return{p,l,f:cF(t),d}};window.camAt=camAt;
@@ -93,7 +93,7 @@ window.frame=n=>{const t=n/FPS,C=camAt(t),far=C.d>260;U.t.value=t;
  // --- light of the sun
  let life=1;if(t>TD-.55){const u=t-TD+.55;life=u<.08?mix(1,.25,u/.08):u<.20?mix(.25,.95,(u-.08)/.12):u<.30?mix(.95,.12,(u-.2)/.1):u<.46?mix(.12,.75,(u-.3)/.16):mix(.75,0,sm((u-.46)/.9))}
  const bo=t<TB?0:Math.min(1,(t-TB)/.12),bu=t-TB,crack=t>TD+.9&&t<TB?.06+.12*io(t,15,20)+.95*Math.pow(io(t,18.6,TB),2):0,alt=io(Math.log(C.d),Math.log(70),Math.log(900));
- U.life.value=life;U.day.value=life;U.crack.value=crack;U.alt.value=alt;U.boom.value=bo*(t>TB?mix(1,.80,io(bu,.3,3))+.30*io(t,28.5,31.5)-.72*io(t,31.8,34.2):0);U.nt.value=(1-life)*1.0*(1-.5*bo);
+ U.life.value=life;U.day.value=life;U.crack.value=crack;U.alt.value=alt;U.boom.value=bo*(t>TB?mix(1,.50,io(bu,.2,2.2)):0);U.nt.value=(1-life)*1.0*(1-.5*bo);
  U.rn.value=.94*io(Math.log(C.d),Math.log(300),Math.log(1500));sky.position.copy(C.p);
  const E2=bo*(1.0+2.2*Math.exp(-bu*1.1)+1.1*io(t,28.8,31.5));dir.intensity=3.4*life+3.0*E2;dir.color.set(life>.02?'#ffa860':'#ff8a3c');hem.intensity=mix(.80,1.4,life)+.25*bo;hem.color.set('#ffc9b0').lerp(new T.Color('#6f8fe0'),1-life);hem.groundColor.set('#6a5a80').lerp(new T.Color('#1d2140'),1-life);p1.intensity=mix(17,24,life);p1.color.set('#ffd8c0').lerp(new T.Color('#9db8ff'),1-life);p2.intensity=p3.intensity=(1-life)*13;LAN.forEach((m,i)=>m.emissiveIntensity=.25+(1-life)*2.0*(.85+.15*Math.sin(t*5+i)));
  GLW.forEach((q,i)=>q.material.opacity=(1-life)*(.75+.1*Math.sin(t*3+i)));
@@ -103,11 +103,11 @@ window.frame=n=>{const t=n/FPS,C=camAt(t),far=C.d>260;U.t.value=t;
  // sun body
  const col=t>TB-1.0&&t<TB?mix(1,.80,Math.pow(io(t,TB-1.0,TB-.05),2)):1;sun.scale.setScalar(col);sun.visible=t<TB;sun.position.copy(SP);if(crack>.3){const a=14*(crack-.3);sun.position.x+=Math.sin(t*61)*a;sun.position.y+=Math.sin(t*73)*a}
  corona.material.opacity=life*.75+.10*crack*(t<TB?1:0);corona.scale.setScalar(4000+120*Math.sin(t*2));corona.visible=t<TB&&corona.material.opacity>.003;
- flash.visible=bo>0;if(bo){flash.scale.setScalar(2500+7500*(1-Math.exp(-bu*2.4)));flash.material.color.setRGB(1.5,.62,.20).multiplyScalar(.42-.26*io(t,31.8,34.2)+1.5*Math.exp(-bu*1.6))}
+ flash.visible=bo>0;if(bo){flash.scale.setScalar(2500+7500*(1-Math.exp(-bu*2.4)));flash.material.color.setRGB(1.5,.62,.20).multiplyScalar(.42-.18*io(bu,.2,2.2)+1.5*Math.exp(-bu*1.6))}
  deb.visible=bo>0;if(bo){const c=new T.Color();const tr=1.9*(1-Math.exp(-bu/1.9));deb.D.forEach((q,i)=>{O3.position.copy(SP).addScaledVector(q.d,q.r+q.v*tr);O3.rotation.set(q.s*bu,q.s*.7*bu,q.c*6);O3.scale.setScalar(q.z);O3.updateMatrix();deb.setMatrixAt(i,O3.matrix);const h=Math.max(.16+.22*q.c,cl(1.15-bu*.30-q.c*.42));c.setRGB(.10+1.9*h,.02+1.15*h*h,.02+.55*h*h*h);deb.setColorAt(i,c)});deb.instanceMatrix.needsUpdate=true;deb.instanceColor.needsUpdate=true}
  rings.forEach((m,i)=>{m.visible=bo>0;if(bo){m.scale.setScalar((i?5200:8600)*(1-Math.exp(-bu*(i?1.1:.75)))+600);m.material.opacity=(i?.45:.85)*Math.exp(-bu*.5)}});
  const sr=t<TB?0:t<TB+5.2?mix(900,7900,1-Math.pow(1-cl(bu/5.2),2.2)):t<31.6?mix(7900,8900,(t-TB-5.2)/(31.6-TB-5.2)):mix(8900,11200,Math.pow(cl((t-31.6)/7),1.15));shell.visible=bo>0;shell.scale.setScalar(Math.max(1,sr));shell.material.uniforms.o.value=bo?(.8*Math.exp(-bu*.3)+.12+.75*pulse(t,28.8,31.3,31.6,34))*(1-io(t,31.0,31.5)*(1-io(t,32.6,33.3))):0;
- const eu=t-TE,ee=eu>=0;U.ek.value=ee?1:Math.pow(io(t,31.9,TE),1.5);earth.visible=!ee;ED.visible=EM.visible=ef.visible=ee;er.forEach(m=>m.visible=ee);const pk=ee?0:U.ek.value;earth.position.set(EC.x+(pk>.3?Math.sin(t*67)*5*pk:0),EC.y+(pk>.3?Math.sin(t*79)*5*pk:0),EC.z);earth.scale.setScalar(1+.035*pk);if(ee){atm.material.uniforms.o.value*=Math.exp(-eu*5);const tr=1.7*(1-Math.exp(-eu/1.7)),c=new T.Color(),sp=m=>{m.D.forEach((q,i)=>{O3.position.copy(EC).add(q.p).addScaledVector(q.d,q.v*tr).addScaledVector(q.j,tr*.8);O3.rotation.set(q.s*eu*.8,q.s*eu*.6,q.s*eu*.3);O3.scale.setScalar(q.z);O3.updateMatrix();m.setMatrixAt(i,O3.matrix);if(q.c!==undefined){const h=Math.max(.45+.3*q.c,cl(1.3-eu*.18-q.c*.3));c.setRGB(.12+2.0*h,.02+1.2*h*h,.02+.5*h*h*h);m.setColorAt(i,c)}});m.instanceMatrix.needsUpdate=true};sp(ED);sp(EM);EM.instanceColor.needsUpdate=true;ED.material.emissive.setRGB(.9,.22,.04).multiplyScalar(Math.exp(-eu*.65)*1.5);ef.scale.setScalar(900+3300*(1-Math.exp(-eu*2.6)));ef.material.color.setRGB(1.5,.75,.28).multiplyScalar(.45+1.9*Math.exp(-eu*1.2));er.forEach((m,i)=>{m.scale.setScalar(500+(i?1900:3000)*(1-Math.exp(-eu*(i?1.2:.85))));m.material.opacity=(i?.55:.95)*Math.exp(-eu*.65)})}
+ const eu=t-TE,ee=eu>=0;U.ek.value=ee?1:Math.pow(io(t,21.2,TE),1.4);earth.visible=!ee;ED.visible=EM.visible=ef.visible=ee;er.forEach(m=>m.visible=ee);const pk=ee?0:U.ek.value;earth.position.set(EC.x+(pk>.3?Math.sin(t*67)*5*pk:0),EC.y+(pk>.3?Math.sin(t*79)*5*pk:0),EC.z);earth.scale.setScalar(1+.035*pk);if(ee){atm.material.uniforms.o.value*=Math.exp(-eu*5);const tr=1.7*(1-Math.exp(-eu/1.7)),c=new T.Color(),sp=m=>{m.D.forEach((q,i)=>{O3.position.copy(EC).add(q.p).addScaledVector(q.d,q.v*tr).addScaledVector(q.j,tr*.8);O3.rotation.set(q.s*eu*.8,q.s*eu*.6,q.s*eu*.3);O3.scale.setScalar(q.z);O3.updateMatrix();m.setMatrixAt(i,O3.matrix);if(q.c!==undefined){const h=Math.max(.45+.3*q.c,cl(1.3-eu*.18-q.c*.3));c.setRGB(.12+2.0*h,.02+1.2*h*h,.02+.5*h*h*h);m.setColorAt(i,c)}});m.instanceMatrix.needsUpdate=true};sp(ED);sp(EM);EM.instanceColor.needsUpdate=true;ED.material.emissive.setRGB(.9,.22,.04).multiplyScalar(Math.exp(-eu*.65)*1.5);ef.scale.setScalar(900+3300*(1-Math.exp(-eu*2.6)));ef.material.color.setRGB(1.5,.75,.28).multiplyScalar(.45+1.9*Math.exp(-eu*1.2));er.forEach((m,i)=>{m.scale.setScalar(500+(i?1900:3000)*(1-Math.exp(-eu*(i?1.2:.85))));m.material.opacity=(i?.55:.95)*Math.exp(-eu*.65)})}
  moon.rotation.y=.5+t*.03;CL.forEach((g,i)=>{if(g.bx===undefined)g.visible=t<TE;if(g.bx!==undefined){g.position.x=g.bx+t*.35;g.visible=C.d<2200}});
  // near life
  if(C.d<300){const wd=t>28?t+4*Math.pow(Math.max(0,t-29.0),2):t;
@@ -119,12 +119,12 @@ window.frame=n=>{const t=n/FPS,C=camAt(t),far=C.d>260;U.t.value=t;
  // camera
  cam.fov=C.f;cam.near=cl(C.d*.03,.06,60);cam.position.copy(C.p);cam.up.set(0,1,0);cam.lookAt(C.p.clone().add(C.l));cam.updateProjectionMatrix();
  fin.uniforms.n.value=cam.near;fin.uniforms.f.value=cam.far;fin.uniforms.ik.value=1-io(C.d,8,40);fin.uniforms.bm.value=mix(.42,.62,alt);
- fin.uniforms.fl.value=cl((t<TB?0:Math.exp(-bu*7)*cl(bu/.05)*.85)+(t<TE?0:Math.exp(-(t-TE)*6)*cl((t-TE)/.05)*.92));fin.uniforms.ca.value=(t<TB?0:.012*Math.exp(-bu*1.6))+(t<TE?0:.016*Math.exp(-(t-TE)*1.6));
+ fin.uniforms.fl.value=cl((t<TB?0:Math.exp(-bu*7)*cl(bu/.05)*.95)+(t<TE?0:0));fin.uniforms.ca.value=(t<TB?0:.012*Math.exp(-bu*1.6))+(t<TE?0:.016*Math.exp(-(t-TE)*1.6));
  r.setRenderTarget(rt);r.render(s,cam);bl.uniforms.t.value=rt.texture;bl.uniforms.k.value=1;bl.uniforms.d.value.set(6/W,0);pass(bl,b2);bl.uniforms.k.value=0;bl.uniforms.t.value=b2.texture;bl.uniforms.d.value.set(0,6/H);pass(bl,b1);pass(fin,null);return r.domElement.toDataURL('image/jpeg',.95)};
 const pass=(m,to)=>{Q.material=m;r.setRenderTarget(to);r.render(Q,oc)};
 // ---- acting
 const VE=3.5,LV=t=>EP.lips?EP.lips[Math.min(EP.lips.length-1,Math.floor(t*60))]:0;
-const couple=t=>{const END=t>25.5,bk=x=>{const u=(t+x)%2.9;return u<.13};
+const couple=t=>{const END=false,bk=x=>{const u=(t+x)%2.9;return u<.13};
  let bx=-.56,gx=.56,br=.74,gr=-.74,bz=0,gz=0,by=0,gy=0,bh=[0,0],gh=[0,0],bA,bB,gA,gB; // arms targets in body space
  const rest=[[.42,.45,.05],[-.42,.45,.05]];bA=[...rest[0]];bB=[...rest[1]];gA=[...rest[0]];gB=[...rest[1]];
  let bf,gf,bqp=null;
@@ -147,12 +147,13 @@ const couple=t=>{const END=t>25.5,bk=x=>{const u=(t+x)%2.9;return u<.13};
   // sun goes out: jump, turn round to look, turn back
   const j=hop(TD-.05,.16,.35);by+=j;gy+=j;const lo=pulse(t,TD+.12,TD+.45,TD+1.0,TD+1.5);br=mix(br,2.75,lo);gr=mix(gr,-2.75,lo);bh[0]-=.22*lo;gh[0]-=.22*lo;
   const cg=io(t,TD+1.05,TD+1.6);br=mix(br,.62,cg);gr=mix(gr,-.62,cg);gx=mix(gx,.42,cg);bx=mix(bx,-.42,cg);bB=mv(bB,[-.12,.80,.42],cg);bA=mv(bA,[.20,1.02,.46],cg);
-  const kb=Math.round(io(t,TD-.5,TD)*0);
+  const hg=io(t,TH,TH+.75);bx=mix(bx,-.40,hg);gx=mix(gx,.40,hg);br=mix(br,1.0,hg);gr=mix(gr,-1.0,hg);bA=mv(bA,[.24,.95,.50],hg);bB=mv(bB,[-.02,.86,.52],hg);gA=mv(gA,[.02,.98,.52],hg);gB=mv(gB,[-.24,.92,.50],hg);bh=mv(bh,[.06,0],hg);gh=mv(gh,[-.02,0],hg);
   if(t<1.25)bf=['shy',Math.min(1,LV(t)),cl(Math.round(2*Math.sin(t*3.2))/2,-1,1),0,1];else if(t<2.5)bf=['shy',Math.min(1,LV(t)),1,0,1];else if(t<5.5)bf=[t<3.6?'smile':'smile',t<VE?LV(t):2,1,0,1];else if(t<6.9)bf=['joy',3,0,0,1];else if(t<TD-.45)bf=['smile',0,.5,0,.4];else if(t<TD+1.1)bf=['wide',t<TD?0:1,0,-1,0];else bf=['wide',Math.sin(t*5)>0?1:0,t<TD+2.3?1:0,-.5,0];
   if(t<1.6)gf=['calm',0,0,0,0];else if(t<3.2)gf=['calm',0,-1,0,0];else if(t<4.6)gf=['wide',1,-1,.5,1];else if(t<6.9)gf=['joy',t<5.4?2:3,0,0,1];else if(t<TD-.45)gf=['smile',1,-.5,0,.6];else if(t<TD+2.0)gf=['wide',2,0,-1,0];else gf=['sad',0,-1,0,0];
+  if(t>TH-.15){bf=t<TH+.7?['sad',0,1,0,.3]:['joy',0,0,0,1];gf=t<TH+.8?['sad',0,-1,0,.3]:['joy',0,0,0,1]}
   const bl=x=>['shy','smile','calm','sad','wide'].includes(x[0])&&!x[1];if(bk(.4)&&bl(bf)&&t<TD-.6)bf=['blink',0,0,0,bf[4]];if(bk(1.7)&&bl(gf)&&t<TD-.6)gf=['blink',0,0,0,gf[4]];
   poseP(boy,'idle',t,bx,by,0,br,bh,bA,bB);poseP(girl,'idle',t+.8,gx,gy,0,gr,gh,gA,gB);
-  const a=boy.g.localToWorld(V(...bqp)),b=girl.g.localToWorld(V(0,1.0,.60));bq.position.copy(a).lerp(b,gv);const tb=t>TD+1.5?1:0;bq.rotation.set(mix(.30,.12,gv),mix(br,gr,gv),0,'YXZ');const s1=.6+.4*of;bq.scale.setScalar(s1);
+  const a=boy.g.localToWorld(V(...bqp)),b=girl.g.localToWorld(V(0,1.0,.60));bq.position.copy(a).lerp(b,gv);const tb=t>TD+1.5?1:0;bq.rotation.set(mix(.30,.12,gv),mix(br,gr,gv),0,'YXZ');const s1=.6+.4*of;bq.scale.setScalar(s1);const fl=cl((t-TH+.1)/.42);if(fl>0){const g=fl*fl;bq.position.lerp(V(.02,EY+.17,.62),g);bq.rotation.set(mix(.12,1.35,g),mix(gr,.5,g),0,'YXZ')}
  }else{ // farewell hug
   const u=io(t,28.9,29.7);bx=mix(-.50,-.40,u);gx=mix(.50,.40,u);br=mix(.85,1.0,u);gr=-br;bA=mv([.30,.85,.45],[.24,.95,.50],u);bB=mv([-.30,.85,.45],[-.02,.86,.52],u);gA=mv([.30,.85,.45],[.02,.98,.52],u);gB=mv([-.30,.85,.45],[-.24,.92,.50],u);bh=[.06*u,0];gh=[-.02,.0];
   bf=t<29.2?['sad',0,1,0,.4]:t<29.8?['smile',0,1,0,.8]:['joy',0,0,0,1];gf=t<29.4?['sad',0,-1,0,.4]:t<30.0?['smile',0,-1,0,.8]:['joy',0,0,0,1];
@@ -162,7 +163,7 @@ const couple=t=>{const END=t>25.5,bk=x=>{const u=(t+x)%2.9;return u<.13};
  const beat=x=>{const u=(x*1.9)%1;return Math.exp(-u*9)+.6*Math.exp(-Math.abs(u-.24)*22)};
  if(t<2.5){const p=boy.g.localToWorld(V(.0,.92,.24+.05*beat(t)));BH.visible=true;BH.position.copy(p);BH.rotation.set(0,br,0);BH.scale.setScalar(.24*(1+.42*beat(t)))}
  else if(t<TD+1.1){const u=back(io(t,2.62,3.15)),dd=t-TD,k=.21*(1-0)+.62*u;const p0=boy.g.localToWorld(V(0,.88,.42));BH.visible=true;const top=V(0,EY+2.36+.05*Math.sin(t*2.4),.1);BH.position.copy(p0).lerp(top,u);if(dd>0)BH.position.y-=0;BH.rotation.set(0,mix(br,0,u)+6.283*sm((t-2.6)/.9)+.25*Math.sin(t*1.5),0);BH.scale.setScalar(k*(1+.10*beat(t))*(dd>0?1-io(dd,.55,.95):1))}
- else if(END&&t>29.6){const u=back(io(t,29.6,30.2));BH.visible=true;BH.position.set(0,EY+2.16+.03*Math.sin(t*3),.15);BH.rotation.set(0,.2*Math.sin(t*2),0);BH.scale.setScalar(.50*u*(1+.14*beat(t))+.001)}else BH.visible=false;
- BH.material.emissiveIntensity=t>TD-.4&&t<20?.1+.4*U.life.value:.6;BH.material.color.set(t>TD+.1&&t<20?'#8a3048':'#ff2f56');
+ else if(t>TH+.6&&t<20){const u=back(io(t,TH+.6,TH+1.2));BH.visible=true;BH.position.set(0,EY+2.16+.03*Math.sin(t*3),.15);BH.rotation.set(0,.2*Math.sin(t*2),0);BH.scale.setScalar(.50*u*(1+.14*beat(t))+.001)}else BH.visible=false;
+ BH.material.emissiveIntensity=t>TH+.5?.75:t>TD-.4?.1+.4*U.life.value:.6;BH.material.color.set(t>TD+.1&&t<TH+.5?'#8a3048':'#ff2f56');
  HR.forEach((m,i)=>{const T0=END?29.6+(i%17)*.07:(i<18?3.0+i*.05:5.5+(i-18)*.09),u=t-T0;const vis=u>0&&(END||t<TD+1.6);m.visible=vis;if(!vis)return;const a=i*2.4,q=.55+1.1*hsh(i,1,4),up=(END?1.5:.9)*u-.0*u;let y=EY+.9+.35*hsh(i,2,4)+Math.min(up,2.6+1.4*hsh(i,3,4)),fall=0;if(!END&&t>TD){const d=t-TD;fall=5*d*d;y=Math.max(EY+.08,y-fall)}m.position.set(Math.cos(a)*(q+.35)*(1+.35*Math.min(u,2.5)),y,-.55-Math.abs(Math.sin(a))*q*.9);m.rotation.set(fall?fall*.3:0,Math.sin(t*2+i)*.6,fall?Math.min(1.4,fall):.2*Math.sin(t*3+i));m.scale.setScalar((.13+.13*hsh(i,5,4))*back(u/.3));m.material.color.set(!END&&t>TD?'#5a4a5c':'#ff4468');m.material.emissiveIntensity=!END&&t>TD?0:.55})};
 const poseP=(P,cl0,t,x,y,z,ry,h,a,b)=>{P.g.position.set(x,EY+y,z);P.g.rotation.set(0,ry,0);P.g.updateMatrixWorld(true);P.seq([[-10,cl0]],t);P.rot('head',[1,0,0],h[0]);P.rot('head',[0,0,1],h[1]);q4(P,'arm-left',a);q4(P,'arm-right',b)};
