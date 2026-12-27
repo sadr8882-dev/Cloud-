@@ -1,0 +1,11 @@
+[
+  {"id":"intro",   "text":"Your phone knows exactly where you are. But how does GPS actually work?"},
+  {"id":"sats",    "text":"About twenty thousand kilometers above us, around thirty satellites circle the Earth."},
+  {"id":"signal",  "text":"Each one constantly broadcasts its position and the exact time, at the speed of light."},
+  {"id":"distance","text":"Your phone measures how long each signal took to arrive. Time becomes distance."},
+  {"id":"trilat",  "text":"With distances to at least four satellites, the spheres meet at one point. That's you."},
+  {"id":"einstein","text":"Here's the wild part. The satellites' clocks run faster than ours, by about thirty-eight microseconds a day, because of Einstein's relativity."},
+  {"id":"drift",   "text":"Without correcting for that, your location would drift by roughly ten kilometers every day."},
+  {"id":"history", "text":"GPS was built by the U.S. military. It was opened to everyone after a passenger jet strayed off course in nineteen eighty-three."},
+  {"id":"outro",   "text":"Follow for more everyday things, explained simply."}
+]
