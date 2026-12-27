@@ -25,7 +25,7 @@ const legIK=(P,s,tg,pitch,k)=>{const B=P.B,w=b=>B[s+'_'+b].getWorldPosition(V())
  const F=B[s+'_Foot'],q=F.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(gq).multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),pitch)).multiply(P.FQ[s]);F.quaternion.slerp(q,k);F.updateMatrixWorld(true)};
 const restFeet=P=>{if(P.FQ)return;const g=P.g,p=g.position.clone(),q=g.quaternion.clone(),k=g.scale.x;g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);P.pose('m_idle_neutral_01',0);P.FQ={};P.FH={};for(const s of'LR'){P.FQ[s]=P.B[s+'_Foot'].getWorldQuaternion(new T.Quaternion());P.FH[s]=P.B[s+'_Foot'].getWorldPosition(V()).y}g.position.copy(p);g.quaternion.copy(q);g.scale.setScalar(k);g.updateMatrixWorld(true)};
 // bus floors: [z from, height, tread centre]
-const LV1=[[-9,0,0],[3.27,.31,3.70],[3.80,.45,3.91],[4.03,.59,4.15],[4.27,.75,0]],LV2=[[-9,0,0],[3.27,.16,3.79],[3.89,.36,0]];
+const LV1=[[-9,0,0],[3.12,.31,3.48],[3.58,.45,3.69],[3.81,.59,3.93],[4.05,.75,0]],LV2=[[-9,0,0],[3.27,.16,3.79],[3.89,.36,0]];
 const lev=(L,z)=>{let r=L[0];for(const q of L)if(z>=q[0])r=q;return r};
 // walk a path that contains steps; feet are planted, nothing slides
 const stairs=(P,t,path,L,t0,t1,d)=>{restFeet(P);const S=d.s||1,TP=d.tp||.42,p=path(t);let y=0;for(let i=0;i<9;i++){const q=path(t-.26+.055*i);y+=lev(L,q.z)[1]/9}const w=io(t,t0-.12,t0+.1)*(1-io(t,t1-.1,t1+.12));

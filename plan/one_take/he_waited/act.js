@@ -8,7 +8,7 @@ const dogScarf=(D,t)=>{D.band.visible=true;scD.visible=true;const S=D.g.scale.x,
 
 // ---------- old man with the blanket
 const dogMs=D=>{let m=null;D.root.traverse(q=>{if(q.isSkinnedMesh&&q!==D.band&&(!m||q.geometry.attributes.position.count>m.geometry.attributes.position.count))m=q});return m};
-const OX=.62,oldPose=t=>{if(t<26||t>40.4)return;const A=[[26,6.4,.9],[30.0,.98,2.05],[31.15,.98,2.05],[31.75,OX,2.02],[31.8,OX,2.02]],Z=[[35.85,OX,2.02],[40.4,6.8,1.1]],lv=t>35.85,p=lv?walk(t,Z):walk(t,A),face=-1.66;
+const OX=.62,oldPose=t=>{if(t<26||t>40.4)return;const A=[[26,6.4,.9],[30.0,.98,2.05],[31.15,.98,2.05],[31.75,OX,2.02],[31.8,OX,2.02]],Z=[[35.85,OX,2.02],[36.7,.05,2.88],[40.4,-4.2,2.75]],lv=t>35.85,p=lv?walk(t,Z):walk(t,A),face=-1.66;
  const up=io(t,31.3,31.9),ov=io(t,31.8,32.5),dn=io(t,32.4,32.85),off=io(t,33.0,33.6),pat=pulse(t,33.7,34.1,34.8,35.2);const ln=.95*io(t,31.8,32.5)*(1-io(t,33.0,33.7))+.12*pat,kd=io(t,33.2,33.9)*(1-io(t,35.1,35.8));
  let a=[.17,1.10,.36];a=mv(a,[.19,1.24,.52],up);a=mv(a,[.19,1.02,.86],ov);a=mv(a,[.19,.74,.88],dn);const b0=[-a[0],a[1],a[2]];let b=mv(b0,REST2,off);a=mv(a,REST,off);b=mv(b,[-.02,.80+.012*Math.sin(t*7),.55+.04*Math.sin(t*7)],pat);const free=t>35.8;
  poseM(old,t,{x:p.x,z:p.z,ry:lv?angm(face,p.ry,io(t,35.8,36.4)):t>30?angm(-1.35,face,io(t,30.0,30.4)):p.ry,s:.97,clip:p.mo?'m_walk_slow_01':'m_idle_neutral_03',ct:p.mo?p.ds/.95:t,ln,kn:kd,h:[.22+.12*ov*(1-off),.06*Math.sin(t*1.7),0],a:free?null:a,b:free?null:b});
@@ -66,11 +66,14 @@ const actors=(t,E,B)=>{
    for(let i=0;i<2;i++){const h=sam.B.Head;tears[i].visible=t<9;const e=h.localToWorld(V(0,0,0)),q=sam.g.getWorldQuaternion(new T.Quaternion());const hw=h.getWorldPosition(V()),R=h.getWorldQuaternion(new T.Quaternion()).multiply(sam.HR0.clone().invert());tears[i].position.copy(hw.add(V((i?-1:1)*.036,.082-.040*((t*.35+i*.5)%1),.098).multiplyScalar(KS).applyQuaternion(R)));tears[i].quaternion.copy(R);tears[i].scale.set(.0035,.006,.003)}}
   {const P2=pth([[5.9,1.85,2.65],[6.85,2.95,3.0],[8.05,3.05,4.45],[8.7,3.72,4.70],[8.8,3.72,4.70]]),q=P2(t),g=t>5.9,rc=pulse(t,.0,.4,4.4,5.2),o={s:.97,h:[.22,0,0],b:g?null:mv([-.24,.82,.1],[-.12,1.05,.42],rc),clip:q.mo?'f_walk_neutral':'f_idle_neutral_01',ct:q.mo?q.ds/WALKV:t};
    if(!g)poseM(mom,t,{...o,x:1.85,z:2.65,ry:-1.85});else stairs(mom,t,u=>{const w=P2(u);return{...w,x:w.x+bdx,ry:angm(angm(-1.85,w.ry,io(u,5.8,6.3)),-2.2,io(u,8.7,9.3))}},LV1,6.65,8.6,{...o,tp:.42});say(mom,'M',{...SAD})}
-  const gv=io(t,3.95,4.55);if(t>=3.95&&t<=4.55){const h=grip(sam,'L',.03).p.lerp(grip(sam,'R',.03).p,.5);setScarf(SC,h.add(V(0,.0,0)).addScaledVector(sam.g.getWorldDirection(V()),.02),E3(.25,sam.g.rotation.y,0),.25,[1.05,.8,1])}
+  const gv=io(t,3.95,4.55);if(t>=3.95&&t<4.7){const h=grip(sam,'L',.03).p.lerp(grip(sam,'R',.03).p,.5);setScarf(SC,h.add(V(0,.0,0)).addScaledVector(sam.g.getWorldDirection(V()),.02),E3(.25,sam.g.rotation.y,0),.25,[1.05,.8,1])}
   let d;const KP=.0047;if(t<9.4){d={x:.05,z:1.95,ry:1.02,sit:1,hp:-.30*kn+.02-.05*Math.sin(t*3),hy:mix(-.05,.10,up)+.12*Math.sin(t*1.1)*(t<5?.4:1),hr:.18*pulse(t,1.8,2.1,3.0,3.4)+.2*pulse(t,7.9,8.2,8.8,9.1),wag:.9*(1-io(t,7.0,8.2)),wf:17,ear:.6*io(t,6.6,7.6),open:.8*(1-io(t,6.2,7.0))}}
   else if(t<11.05){const u=t-9.4,x=.05-1.66*Math.pow(cl(u/1.6),1.2),fall=io(t,10.7,11.02);d={x,z:mix(1.95,2.35,io(t,9.4,10.0)),ry:angm(1.02,-PI/2,io(t,9.4,9.7)),sit:1-io(t,9.4,9.65),ph:t*19,amp:1.15*(1-fall),hp:-.1+.45*fall,lie:fall,roll:.35*fall,open:.6,ear:.2}}
   else{const g=io(t,11.5,11.95),bk=io(t,12.3,13.7);d={x:mix(-1.61-.12*io(t,11.0,11.2),.0,bk),z:mix(2.35,1.93,bk),ry:angm(-PI/2,angm(.9,.45,io(t,13.3,13.8)),io(t,12.0,12.6)),lie:1-g,roll:.35*(1-io(t,11.2,11.5)),ph:t*9,amp:.7*pulse(t,12.2,12.5,13.4,13.7),hp:t<12?-.1:.40,ear:.8,sit:io(t,13.5,13.9)}}
-  poseDog(dog,t,{s:KP,hs:1.22,...d});if(t>4.45)dogScarf(dog,t);
+  poseDog(dog,t,{s:KP,hs:1.22,...d});if(t>=3.95&&t<4.95){const k=io(t,4.05,4.66),F=dog.g.getWorldDirection(V()),n=dog.B.neck_base_jnt.getWorldPosition(V()).lerp(dog.B.head_jnt.getWorldPosition(V()),.30).addScaledVector(F,.035).add(V(0,-.01,0)),h=dog.B.head_jnt.getWorldPosition(V()).add(V(0,.13,0)).addScaledVector(F,.03),p=SC.position.clone();if(t>=4.7)p.copy(n);const c=k<.45?p.lerp(h,sm(k/.45)):h.lerp(n,sm((k-.45)/.55));
+   if(t<4.7){SC.position.copy(c);SC.quaternion.slerp(E3(.32,dog.g.rotation.y+.2,0),k);SC.scale.multiplyScalar(1+.12*Math.sin(k*PI)-.04*k)}
+   const g=io(t,3.95,4.1)*(1-io(t,4.72,4.95)),X=V(1,0,0).applyQuaternion(sam.g.quaternion),D=sam.g.getWorldDirection(V());for(const s of'LR'){const x=s=='L'?1:-1,q=c.clone().addScaledVector(X,x*.115).addScaledVector(D,-.075).add(V(0,-.02,0)),w=sam.B[s+'_Hand'].getWorldPosition(V()).lerp(q,g);sam.ik(s,sam.g.worldToLocal(w).toArray(),[x*.6,-.5,-.4]);handQ(sam,s,[-x*.35,.1,.9],[-x*.9,.3,0])(g);fist(sam,s,.5*g,.5)}}
+  if(t>=4.7)dogScarf(dog,t);
  }
  // ===== 2. autumn
  else if(t<26.0){const h=io(t,16.9,17.4),sd=io(t,22.2,23.2),st=pulse(t,17.1,17.6,22.7,23.5),jp=t>17.4&&t<19.4?Math.abs(Math.sin((t-17.4)*7))*.07*(1-io(t,18.8,19.4)):0,lk=t<19.4?.75:t<22.4?.65+.35*Math.sin((t-19.4)*2.2):mix(.9,-.65,io(t,22.4,23.6));
