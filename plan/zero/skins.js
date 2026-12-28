@@ -29,7 +29,7 @@ export const ZERO=base(ZP,HD);
 export const TRUE=base({...ZP,skin:'#dba888',nose:'#b98062',eye:'#7a2cff',eye2:'#d9b0ff'},HD);
 const HP=(c)=>(g,{at,el})=>{for(const k of['tF','tK','aX','bX','lX','mX'])at(g,k,(g,w,h)=>{for(let i=0;i<26;i++){const x=(i*47)%w,y=(k[1]=='X'?70:6)+(i*31)%(h-90>0&&k[1]=='X'?h-150:104);el(g,x-3,y,4,4,c);el(g,x+3,y,4,4,c);g.beginPath();g.moveTo(x-7,y+1);g.lineTo(x+7,y+1);g.lineTo(x,y+9);g.fillStyle=c;g.fill()}})};
 const P=[['#c98d62','#f2f2f2','#fff'],['#e9b48c','#2b1d1a'],['#8a5a3c','#17100e'],['#9a7458','#1c3f86'],['#f4cfb0','#d8b04a'],['#c79a72','#2f5a34'],['#a87a58','#5a2a78'],['#7a4a34','#5a1414'],['#edb98f','#8a8a90'],['#b98b6a','#3a2216']];
-export const GOD=P.map(([sk,h],i)=>base({nb:1,skin:sk,hair:h,brow:h,nose:'rgba(0,0,0,.18)',eye:['#c98a18','#2f6fd0','#c03a3a','#e8c020'][i%4],eye2:'#ffe9a0',top:'#b9a88a',leg:'#b9a88a',shoe:'#8a6a3a',long:1,btn:'#b9a88a',mus:i==0?'#f2f2f2':i==8?'#8a8a90':0,girl:0}));
+export const GOD=P.map(([sk,h],i)=>base({nb:1,skin:sk,hair:h,brow:h,nose:'rgba(0,0,0,.18)',eye:['#c98a18','#2f6fd0','#c03a3a','#e8c020'][i%4],eye2:'#ffe9a0',top:'#ddd6c8',leg:'#ddd6c8',shoe:'#8a6a3a',long:1,btn:'#ddd6c8',mus:i==0?'#f2f2f2':i==8?'#8a8a90':0,girl:0}));
 
 // relief (red) and roughness (green) for the body texture: knitted cloth, twill legs, smooth skin
 export const relief=(kind)=>card(g=>{g.fillStyle='rgb(128,118,0)';g.fillRect(0,0,1024,1024);const knit=(g,w,h,y0=0)=>{g.fillStyle='rgb(40,235,0)';g.fillRect(0,y0,w,h);const s=kind=='knit'?11:4.5;for(let x=0;x<w;x+=s)for(let y=y0-s;y<h+y0;y+=s*.72){for(const d of[-1,1]){g.strokeStyle='rgb(215,235,0)';g.lineWidth=s*.36;g.lineCap='round';g.beginPath();g.moveTo(x+s/2+d*s*.36,y);g.lineTo(x+s/2+d*s*.08,y+s*.62);g.stroke()}}};
