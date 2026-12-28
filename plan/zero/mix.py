@@ -13,7 +13,7 @@ put('quake',25.4,.05,2.6,.8,.2);put('thunder',25.45,.09,2,fo=.8);put('whoosh',25
 put('snap',27.86,.30);put('boom',28.0,.14,2.4,fo=1.4);put('dust',28.05,.09,fo=1)
 put('thunder',30.45,.03,1.5,fo=.8)
 put('glassb',35.95,.13,4.9,fo=.2);put('quake',36,.05,4.8,1.5,.1);put('heart',38.95,.09,1.7);put('eboom',40.72,.17,2.5,fo=1.4);put('glassb',40.72,.12,2,sk=2.6)
-put('quake',41.2,.08,3.4,.3,.05);put('quake',44.1,.10,2.8,.05,.03);put('whoosh',41.4,.09);put('thunder',44.15,.09,2.7,fo=.05)
+put('quake',41.2,.08,2.6,.3,.05);put('roar',40.95,.05,2.4,.3,.6,af=low);put('quake',43.75,.10,3.1,.05,.03);put('whoosh',41.4,.09);put('boom',43.78,.10,2.2,fo=1.2);put('thunder',43.8,.09,3.05,fo=.05)
 v=np.fromfile('au/voice.f32','<f4').astype(float)[:N];env=np.convolve(np.abs(v),np.ones(6615)/6615,'same');env=np.clip(env/.06,0,1);out*=(1-.45*env)[:,None];out[:len(v)]+=v[:,None]*1.15
 i=int(.025*SR);out[-i:]*=np.linspace(1,0,i)[:,None];out=np.tanh(out*1.2)/1.2
 subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','loudnorm=I=-15:TP=-1.5:LRA=18','-ar','44100','au/fin.wav'],input=out.astype('<f4').tobytes())
