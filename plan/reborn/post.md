@@ -8,7 +8,7 @@ Who was he in his other lives? Tell me in the comments 👇
 3D models (CC BY, Sketchfab, modified): Nez1x75, barcin, 99.Miles, abhayexe, afx_cgmotion, sneznyjpavel, avot, encoded01
 Voices and sounds: ElevenLabs
 
-#animation #3danimation #sadstory #reincarnation #shorts
+#animation #3danimation #sadstory #reincarnation #lovestory #storytime #plottwist #part1
 
 Закреплённый комментарий: He died 99 times. Who was he the first time? Best answer goes into Episode 2 👇
 
