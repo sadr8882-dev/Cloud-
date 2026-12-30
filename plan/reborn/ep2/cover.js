@@ -1,0 +1,5 @@
+// cover: grown hero with golden power in his hand, the king of monsters behind him
+const cv=o=>(u,t)=>{C(o.c,o.l,o.f,o.fd,o.ap);world(t,{fr:1.2,fp:[3,4,6],key:3,pl:[[-1.6,1.9,1.4,3,'#ff7a3a'],[.8,1.35,1.0,1.8,'#ffd080'],[1.2,4.6,-2.6,38,'#ffb090']]});X.hill.visible=true;X.hill.position.set(o.kx,-.6,-5.4);kingAt(o.kx,o.ky,-5.2,.12,1.4);X.king.scale.multiplyScalar(1.75);X.king.updateMatrixWorld(true);X.kE.forEach((q,i)=>{q.position.copy(X.king.localToWorld(V(...KE[i]).divideScalar(X.king.scale.x/1.75)));q.scale.setScalar(.14)});X.hill.visible=false;
+ X.ad.k=1;FC(X.ad,'ad',S.ADULT,'mad',0,0,0,1.6,3);on(X.ad,o.x,0,0,o.ry,[.02,0],[.42,1.12,.42],[-.46,.6,.1],.03);legs(X.ad,.1,-.1);const h=X.ad.HL.getWorldPosition(V());X.orb.visible=X.orb2.visible=true;X.orb.position.copy(h).add(V(0,.16,.12));X.orb.scale.setScalar(.20);X.orb2.position.copy(X.orb.position);X.orb2.scale.setScalar(.42);X.orb2.material.opacity=.6;
+ M1(X.mi[0],0,5.9,-2.6,-3.2,.5,1);M1(X.mi[1],0,3,2.7,-3.4,-.5,1);M1(X.hd[0],0,1,2.2,-5.6,-.4,1);G.bm=.4};
+SH.push([50,51,cv({c:[.05,.95,3.5],l:[.10,1.50,0],f:47,fd:3.4,ap:.10,x:-.12,ry:.05,kx:.55,ky:-1.1})]);
