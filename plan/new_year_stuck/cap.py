@@ -8,5 +8,5 @@ for a,b,t in L:
     g=t
     for k in GOLD:
         if t.endswith(k):g=t[:-len(k)]+'{\\c&H4FC4FF&}'+k
-    o+=f"Dialogue: 0,{f(a)},{f(b)},D,,0,0,0,,{{\\pos(520,{1500 if a>36 else 1402})\\fs{big}\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,160,\\fscx100\\fscy100)}}{g}\n"
+    o+=f"Dialogue: 0,{f(a)},{f(b)},D,,0,0,0,,{{\\pos(520,{1500 if a>36 else 1545 if 23.2<a<24 else 1402})\\fs{big}\\fscx70\\fscy70\\t(0,90,\\fscx108\\fscy108)\\t(90,160,\\fscx100\\fscy100)}}{g}\n"
 open('cap.ass','w').write(o)
