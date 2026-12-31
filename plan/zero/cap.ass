@@ -1,0 +1,44 @@
+[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: D,Inter,88,&H00FFFFFF,&H00180818,&H80000000,-1,1,8,4,5,60,60,0,1
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+Dialogue: 0,0:00:00.15,0:00:01.00,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}I ATE
+Dialogue: 0,0:00:01.00,0:00:02.36,D,,0,0,0,,{\pos(520,1402)\fs112\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}9 GALAXIES!
+Dialogue: 0,0:00:02.40,0:00:03.30,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}AND YOU
+Dialogue: 0,0:00:03.30,0:00:04.10,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}ARE NEXT!
+Dialogue: 0,0:00:04.42,0:00:05.42,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}WAIT!
+Dialogue: 0,0:00:05.42,0:00:06.35,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}IT'S HIM?!
+Dialogue: 0,0:00:06.42,0:00:06.98,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}NOPE!
+Dialogue: 0,0:00:06.98,0:00:07.70,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}NOPE! NOPE!
+Dialogue: 0,0:00:07.70,0:00:08.25,D,,0,0,0,,{\pos(520,1402)\fs112\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}NOPE!!!
+Dialogue: 0,0:00:08.75,0:00:09.35,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}OH.
+Dialogue: 0,0:00:09.40,0:00:10.20,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}HI.
+Dialogue: 0,0:00:10.95,0:00:12.65,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}10,000 GODS!
+Dialogue: 0,0:00:13.05,0:00:14.85,D,,0,0,0,,{\pos(520,1402)\fs132\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}ATTAAAACK!!!
+Dialogue: 0,0:00:18.10,0:00:19.50,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}EXCUSE ME.
+Dialogue: 0,0:00:19.68,0:00:20.15,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}YOU SPILLED
+Dialogue: 0,0:00:20.15,0:00:20.83,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}MY TEA.
+Dialogue: 0,0:00:21.00,0:00:21.50,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}NOT...
+Dialogue: 0,0:00:21.50,0:00:22.05,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}EVEN...
+Dialogue: 0,0:00:22.05,0:00:23.35,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}A SCRATCH?!
+Dialogue: 0,0:00:23.95,0:00:24.68,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}I REALLY DON'T
+Dialogue: 0,0:00:24.68,0:00:25.45,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}LIKE FIGHTING.
+Dialogue: 0,0:00:30.60,0:00:31.70,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}ALL HAIL
+Dialogue: 0,0:00:31.70,0:00:32.85,D,,0,0,0,,{\pos(520,1402)\fs112\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}ZERO!!!
+Dialogue: 0,0:00:33.00,0:00:33.90,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}PLEASE,
+Dialogue: 0,0:00:33.90,0:00:34.38,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}GET UP.
+Dialogue: 0,0:00:34.42,0:00:34.85,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}I'M JUST
+Dialogue: 0,0:00:34.85,0:00:35.72,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}A NORMAL GUY.
+Dialogue: 0,0:00:36.65,0:00:37.25,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}WHAT...
+Dialogue: 0,0:00:37.25,0:00:38.15,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}IS...
+Dialogue: 0,0:00:38.15,0:00:38.85,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}THAT?!
+Dialogue: 0,0:00:39.15,0:00:39.90,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}OH NO...
+Dialogue: 0,0:00:39.85,0:00:40.63,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}HE WOKE UP.
+Dialogue: 0,0:00:41.25,0:00:42.00,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}THAT...
+Dialogue: 0,0:00:42.00,0:00:43.15,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}WAS JUST
+Dialogue: 0,0:00:43.15,0:00:43.80,D,,0,0,0,,{\pos(520,1402)\fs92\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}MY
+Dialogue: 0,0:00:43.80,0:00:46.90,D,,0,0,0,,{\pos(520,1402)\fs132\fscx70\fscy70\t(0,90,\fscx108\fscy108)\t(90,160,\fscx100\fscy100)}SHADOOOOW!!!
