@@ -56,13 +56,17 @@ const hanaP=(t,d0)=>{const d=d0||dadP(t);
  if(t<33.1)return pig(t);
  const held=t_=>{const wb=io(t_,39.7,40.5);const d1=dadP(t_),pu=io(t_,40,42.6),m=V(WX,Math.min(d1.wR.y,9),WZ_);if(t_>43)m.y=dadP(43).wR.y;m.z=WZ_+.50+.02*pu;m.y-=.02;const sw=.05*Math.sin(t_*2.6);const P=child(m.clone().add(V(0,-.10,0)),V(-1,0,0),V(0,1,0),V(0,0,-1),{ln:.10,kn:[.14,-.25,.25],an:[.10+.03*sw,-.50,.02-sw*.6],wL:[.17,-.02+.05*wb,.26-.12*wb],wR:[-.17,-.02+.05*wb,.26-.12*wb]});return P};
  const gr=t_=>{const m=V(WX+.05,TH+.52,WZ+.30),b=Math.sin(t_*16)*.02;const o=io(t_,45.0,45.6),P=child(m,V(-1,0,0),V(0,1,0),V(0,0,-1),{ln:.34-.04*o+.05*b,kn:[.16,.02,.30],an:[.13,-.24,.22],wL:[mix(.16,.30,o),mix(.0,.06+b,o),mix(.34,.52,o)],wR:[mix(-.16,-.30,o),mix(.0,.02-b,o),mix(.34,.54,o)]});return P};
- if(t<34.3){const w=io(t,33.1,34.2),P=lp(pig(Math.min(t,33.9)),held(t),w,HK);const a=Math.sin(PI*w);const sd=V(.62*a,.42*a,.05*a);for(const n of PT)P[n].add(sd);return P}
+ if(t<34.3){ // he carries her round his left side; she turns to face him, as one rigid body
+  const w=io(t,33.1,34.22),A=pig(Math.min(t,33.6)),B=held(t),c=d.mid,loc=(P,ry)=>{const o=P.pel.clone(),q={};for(const n of PT)q[n]=P[n].clone().sub(o).applyAxisAngle(V(0,1,0),-ry);return q},a=loc(A,0),b=loc(B,PI),ry=-PI*w;
+  const ang=p=>Math.atan2(p.x-c.x,-(p.z-c.z)),rad=p=>Math.hypot(p.x-c.x,p.z-c.z),th=mix(ang(A.pel),PI,w),r=mix(rad(A.pel),rad(B.pel),w)+.46*Math.sin(PI*w)**.8,o=V(c.x+Math.sin(th)*r,mix(A.pel.y,B.pel.y,w*w)+.03*Math.sin(PI*w),c.z-Math.cos(th)*r),P={};
+  for(const n of PT)P[n]=a[n].lerp(b[n],w).applyAxisAngle(V(0,1,0),ry).add(o);return fix(P,HK)}
  if(t<43.0)return held(t);
  const w=io(t,43.0,44.9),P=lp(held(t),gr(t),w,HK);const r=pulse(t,43.0,43.6,44.35,44.75);if(r>0){const h=d.wL.clone().add(V(.0,.10,.04));P.wR.lerp(h,r);P.eR=ik(P.sR,P.wR,D.ua*HK,D.fa*HK,P.eR)}return P};
 // carrier's hands follow the child
 const arms=(t,d,h)=>{const S=(q,g,w)=>{d['w'+q].lerp(g,w);d['e'+q]=ik(d['s'+q],d['w'+q],D.ua,D.fa,d['s'+q].clone().add(V(0,-.35,0)).addScaledVector(basis(d)[0],q=='L'?.55:-.55))};
  if(t<14.6){const b=basis(d);for(const q of['L','R'])S(q,h['a'+q].clone().addScaledVector(b[2],.06).add(V(0,.0,0)),1)}
  else if(t>24.5&&t<33.75){const w=io(t,24.55,24.95)*(1-io(t,33.15,33.7)),b=basis(d);for(const q of['L','R'])S(q,h['k'+q].clone().lerp(h['h'+q],.45).addScaledVector(b[1],-.085).addScaledVector(b[2],.02).addScaledVector(b[0],q=='L'?.02:-.02),w)}
+ if(t>33.15&&t<34.3){const b=basis(h),R_=(D.ua+D.fa)*.97,go=(q,g,w)=>{if(w<=0)return;const v=g.sub(d['s'+q]);if(v.length()>R_)v.setLength(R_);S(q,v.add(d['s'+q]),w)};const e=1-io(t,34.0,34.28);go('L',h.mid.clone().addScaledVector(b[0],-.17).addScaledVector(b[1],-.02),io(t,33.2,33.5)*e);go('R',h.mid.clone().addScaledVector(b[0],.17).addScaledVector(b[2],.10),io(t,33.45,33.8)*e)}
  return d};
 const heads=(t,d,h)=>{ // who looks at whom
  if(t<14.6){look(h,h.neck.clone().add(V(Math.sin(spin(t)),.0,Math.cos(spin(t)))),.6);const u=io(t,12.7,13.3);look(d,V(1.5,1,-10),u);look(h,V(1.5,1.2,-12),u)}
