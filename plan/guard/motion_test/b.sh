@@ -1,0 +1,1 @@
+(echo "import{FBXLoader}from'three/examples/jsm/loaders/FBXLoader.js';"; cat ../n17/head.js ../n17/p1.js ../n17/world.js ../n17/shots.js rig.js motion.js) > ep.js && npx esbuild ep.js --bundle --outfile=ep.b.js --log-level=warning
