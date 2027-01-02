@@ -1,0 +1,2 @@
+;SH.push([38.7,60,(u,t)=>{night(12,{key:3.2,lamp:1.2,ex:1.25});const L=window.CV||0;C([.10,1.02,-.62],[.10,1.08,CZ+.2],58,1.15,.45);baby(12.2,'cry',5,{w:.3,ay:1.2,az:.15,h:[-.06,0]});
+ X.hd[0].visible=true;hd(1.0,.34,CZ+.55,PI,.0,{k:1.28,ne:1});X.hd[0].position.set(.34,.42,CZ+2.25);X.hd[0].rotation.set(.10,PI+.10,0);X.pl[1].color.set('#ff5a1a');X.pl[1].position.set(.3,2.3,CZ+.1);X.pl[1].intensity=4;X.pl[2]&&(X.pl[2].color.set('#ffd8a0'),X.pl[2].position.set(-.3,1.2,-.3),X.pl[2].intensity=2.2);X.mt.visible=false}]);
