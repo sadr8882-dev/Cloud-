@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/850048788910/scratchpad/n17; for i in 0 31 20 9 29 39 $(seq 1 8) $(seq 10 19) $(seq 21 28) 30 $(seq 32 38); do echo $((i*96)); done | xargs -P4 -L1 bash one.sh; bash fin.sh && bash qa.sh guard.mp4
