@@ -5,17 +5,18 @@ const mkClip=async n=>{const fb=await new FBXLoader().loadAsync('/m/'+n+'.fbx'),
  const c0=J[0].hL.clone().add(J[0].hR).multiplyScalar(.5),c1=J[F].hL.clone().add(J[F].hR).multiplyScalar(.5),adv=loco?c1.z-c0.z:0;const A=[];J.forEach((q,i)=>{for(const k in q){q[k].x-=c0.x;q[k].z-=c0.z+adv*i/F}const P=retar(q,{a0:mn,wd:.02});P.hf=P.neck.clone().add(P.cz.clone().setY(P.cz.y*.35).normalize());P.hu=P.neck.clone().add(P.cy.clone().lerp(V(0,1,0),.5).normalize());P.so=P.wR.clone();P.sy=P.wR.clone().add(V(0,1,0));P.sx=P.wR.clone().add(V(1,0,0));A.push(P)});
  // gentle smoothing + seamless loop
  const a=new Float32Array((F+1)*NP*3);A.forEach((P,i)=>pack(P,a,i));let g=gauss(a,F+1,NP*3,1.5);if(!loco){const m=Math.min(30,F>>2);for(let i=0;i<m;i++){const w=sm(i/m),q=F-m+i;for(let c=0;c<NP*3;c++)g[q*NP*3+c]=mix(g[q*NP*3+c],g[i*NP*3+c],w)}}
+ if(loco){const m=9;for(let c=0;c<NP*3;c++){const e=g[c]-g[F*NP*3+c];for(let i=0;i<=m;i++){g[(F-m+i)*NP*3+c]+=e*.5*sm(i/m);g[(m-i)*NP*3+c]-=i==m?e*.5:e*.5*sm(i/m)}}}
  const off=loco?0:Math.min(30,F>>2);const kL=(D.th+D.sh)/(J[0].hL.distanceTo(J[0].kL)+J[0].kL.distanceTo(J[0].aL))*.985;CL[n]={a:g,F,L:F-off,adv:adv*kL,D:D0,o:off}};
 const clip=(n,u)=>{const c=CL[n],f=((u*60%c.L)+c.L)%c.L+c.o,i=Math.min(c.F-1,Math.floor(f)),k=f-i,P={},q=i*NP*3,a=c.a;PT.forEach((m,j)=>{const b=q+j*3,e=b+NP*3;P[m]=V(a[b]*(1-k)+a[e]*k,a[b+1]*(1-k)+a[e+1]*k,a[b+2]*(1-k)+a[e+2]*k)});return P};
 const run=(n,s)=>clip(n,s/CL[n].adv*CL[n].D); // phase from distance: the feet do not slip
 const xf=(P,x,y,z,ry,k=1)=>{const c=Math.cos(ry),s_=Math.sin(ry);for(const n of PT){const v=P[n],X_=v.x*k,Z=v.z*k;v.set(x+X_*c+Z*s_,y+v.y*k,z-X_*s_+Z*c)}return P};
 const fix=(P,k=1,f=V(0,0,.2))=>{for(const q of['L','R']){P['k'+q]=ik(P['h'+q],P['a'+q],D.th*k,D.sh*k,P['k'+q].clone().addScaledVector(f,k));P['e'+q]=ik(P['s'+q],P['w'+q],D.ua*k,D.fa*k,P['e'+q])}return P};
-const lp=(A,B,w,k=1)=>{if(w<=0)return A;if(w>=1)return B;for(const n of PT)A[n].lerp(B[n],w);return fix(A,k)};
+const lp=(A,B,w,k=1)=>{if(w<=0)return A;if(w>=1){for(const n of PT)A[n].copy(B[n]);return A}for(const n of PT)A[n].lerp(B[n],w);return fix(A,k,basis(A)[2].multiplyScalar(.8*w*(1-w)))};
 // posed body from a few handles (character space, full-size units)
 const stand=(o={})=>{const P={},p=o.p||[0,.915,0],ln_=o.l||[0,0],tw=o.tw||0;P.pel=V(...p);const up=V(ln_[0],1,ln_[1]).normalize(),hx=V(Math.cos(o.hy||0),0,-Math.sin(o.hy||0)),up0=V(ln_[0]*.5,1,ln_[1]*.5).normalize();P.mid=P.pel.clone().addScaledVector(up0,D.m0);const[cx,cy,cz]=fr(V(Math.cos(tw),0,-Math.sin(tw)),up);P.neck=P.mid.clone().addScaledVector(cy,D.m1);
  for(const q of['L','R']){const s_=q=='L'?1:-1;P['h'+q]=P.pel.clone().addScaledVector(hx,s_*D.hw);P['a'+q]=V(...(o['a'+q]||[s_*.17,D.an,0]));P['k'+q]=ik(P['h'+q],P['a'+q],D.th,D.sh,o['k'+q]?V(...o['k'+q]):P['h'+q].clone().add(V(s_*.08,-.3,.6)));P['t'+q]=P['a'+q].clone().add(V(...(o['t'+q]||[s_*.03,-.02,.2])));P['s'+q]=P.mid.clone().addScaledVector(cx,s_*D.sw).addScaledVector(cy,D.sy+(o.sh||0));const w=o['w'+q]?V(...o['w'+q]):P['s'+q].clone().add(V(s_*.07,-.60,.06));P['e'+q]=ik(P['s'+q],w,D.ua,D.fa,o['e'+q]?V(...o['e'+q]):P['s'+q].clone().add(V(s_*.35,-.45,-.25)));P['w'+q]=w}
  const h=o.h||[0,0];P.hf=P.neck.clone().add(V(Math.sin(h[1])*Math.cos(h[0]),-Math.sin(h[0]),Math.cos(h[1])*Math.cos(h[0])));P.hu=P.neck.clone().add(cy.clone().lerp(V(0,1,0),.6)).add(V(h[2]||0,0,0));P.so=P.wR.clone();P.sy=P.so.clone().add(V(0,1,0));P.sx=P.so.clone().add(V(1,0,0));return P};
-const look=(P,g,w=1,mx=1.15)=>{const f=V(...fr(P.sL.clone().sub(P.sR),P.neck.clone().sub(P.mid))[2].toArray()),d=g.clone().sub(P.neck).normalize(),c=P.hf.clone().sub(P.neck).normalize();d.copy(c.lerp(d,w)).normalize();const a=f.angleTo(d);if(a>mx)d.copy(f.lerp(d,mx/a)).normalize();P.hf=P.neck.clone().add(d);return P};
+const look=(P,g,w=1,mx=1.15)=>{const f=V(...fr(P.sL.clone().sub(P.sR),P.neck.clone().sub(P.mid))[2].toArray()),d=g.clone().sub(P.neck).normalize(),c=P.hf.clone().sub(P.neck).normalize();const a=f.angleTo(d);if(a>mx)d.copy(f.clone().lerp(d,mx/a)).normalize();d.copy(c.lerp(d,w)).normalize();P.hf=P.neck.clone().add(d);return P};
 const basis=P=>fr(P.sL.clone().sub(P.sR),P.neck.clone().sub(P.mid));
 const HK=.60;
 // child on the shoulders / on the back of the carrier
@@ -36,14 +37,14 @@ const dadP=t=>{let P;
   const ry=mix(PI+.25,0,tr),a=stand({p:[.02,.905+br-.30*kn,-.03-.05*kn],l:[0,.03+.06*sc*(1-tr)+.35*kn],wL:[mix(.40,.34,sc),mix(.98,.86,sc)-.1*kn,mix(.06,.16,sc)-.45*kn],wR:[mix(-.40,-.32,sc),mix(.98,.86,sc)-.1*kn,mix(.06,.16,sc)-.45*kn],aL:[.20,.105,mix(.02,.24*tr,tr)],aR:[-.20,.105,-.10*tr],h:[.30*(1-sc)-.06*sc,(-.45*(1-sc))*(1-tr)+.1*tr],tw:0});
   const sh=pulse(t,22.8,23.05,24.0,24.4);if(sh>0){const b=stand({p:[0,.88,0],l:[0,.16],wL:[.62,1.28+.05*Math.sin(t*14),.38],wR:[-.52,1.62+.06*Math.sin(t*13),.22],aL:[.20,.105,.24],aR:[-.20,.105,-.10],h:[-.05,0]});lp(a,b,sh)}
   P=xf(a,BX,hgJ(BX,BZ),BZ,ry);const u=io(t,24.6,T_run);return P}
- if(t<T_wall+.15){const s_=sRun(t),p=runPos(s_),w=io(t,T_run,T_run+.45)*(1-io(t,T_wall-.45,T_wall+.1));const R=run('m_run_neutral_01',s_+.2),st_=stand({p:[0,.89,-.02],l:[0,.14],aL:[.17,.105,.10],aR:[-.17,.105,-.10]});P=lp(st_,R,w);return xf(P,p.x,hgJ(p.x,p.z),p.z,Math.atan2(WX-BX,WZ_-BZ)*(1-io(t,31.5,32.7)))}
+ if(t<T_wall+.15){const s_=sRun(t),p=runPos(s_),w=io(t,T_run,T_run+.45)*(1-io(t,T_wall-.45,T_wall+.1));const R=run('m_run_neutral_01',s_+.2),st_=stand({p:[0,.89,-.02],l:[0,.14],aL:[.17,.105,.10],aR:[-.17,.105,-.10]});P=lp(st_,R,w);xf(P,p.x,hgJ(p.x,p.z),p.z,Math.atan2(WX-BX,WZ_-BZ)*(1-io(t,31.5,32.7)));if(t<T_run+.3)P=lp(dadP(T_run-1e-4),P,io(t,T_run,T_run+.3));return P}
  // at the wall
  const up=io(t,33.5,34.25),pu=io(t,40.0,42.6),dn=io(t,44.35,45.6),hit=io(t,46.9,47.5),tr=.012*Math.sin(t*23)*pulse(t,34,35,42.5,43.5)+.01*Math.sin(t*2.4);
  const hy=mix(1.50,2.02,up)+.20*pu,bend=pulse(t,33.05,33.5,33.7,34.15);
  P=stand({p:[0,.905-.16*bend+.03*pu+tr*.5,-.02+.02*pu],l:[0,.05*up+.12*bend-.05*dn],aL:[.23,.105,.14],aR:[-.22,.105,-.16],sh:.06*up*(1-dn),
   wL:[mix(.20,.34,dn),mix(hy+tr,1.02,dn),mix(.34,.12,dn)],wR:[mix(-.20,-.34,dn),mix(hy+tr,.98,dn),mix(.34,.10,dn)],eL:[.75,1.55,.25],eR:[-.75,1.55,.25],h:[-.52*up-.10*pu-.14*dn*(1-hit*.3),0]});
- {const wb=pulse(t,39.9,40.5,42.9,43.35);if(wb>0){P.wL.lerp(V(.52,1.40,.60),wb);P.eL=ik(P.sL,P.wL,D.ua,D.fa,V(.85,1.05,.1))}const rch=pulse(t,43.1,43.7,44.3,44.9);if(rch>0){P.wL.lerp(V(.13,2.24+.10*rch,.30),rch);P.eL=ik(P.sL,P.wL,D.ua,D.fa,V(.8,1.7,.2));P.wR.lerp(V(-.34,1.25,.25),rch);P.eR=ik(P.sR,P.wR,D.ua,D.fa,V(-.8,1.2,-.1))}}
- return xf(P,WX,0,WZ_,0)};
+ {const wb=pulse(t,39.9,40.5,42.9,43.35);if(wb>0){P.wL.lerp(V(.52,1.40,.60),wb);P.eL=ik(P.sL,P.wL,D.ua,D.fa,P.eL.clone().lerp(V(.85,1.05,.1),wb))}const rch=pulse(t,43.1,43.7,44.3,44.9);if(rch>0){P.wL.lerp(V(.13,2.24+.10*rch,.30),rch);P.eL=ik(P.sL,P.wL,D.ua,D.fa,P.eL.clone().lerp(V(.8,1.7,.2),rch));P.wR.lerp(V(-.34,1.25,.25),rch);P.eR=ik(P.sR,P.wR,D.ua,D.fa,P.eR.clone().lerp(V(-.8,1.2,-.1),rch))}}
+ xf(P,WX,0,WZ_,0);{const t1=T_wall+.15;if(t<t1+.4)P=lp(dadP(t1-1e-4),P,io(t,t1,t1+.4))}return P};
 const hanaP=(t,d0)=>{const d=d0||dadP(t);
  const ride=t_=>{const d1=d0&&t_==t?d:dadP(t_),[X_,Y,Z]=basis(d1),U=Y.clone().lerp(V(0,1,0),.55).normalize(),[x2,y2,z2]=fr(X_,U);const dl=dadP(Math.max(0,t_-.07)).mid.sub(d1.mid);const ex=io(t_,8.2,8.8)*(1-io(t_,12.2,12.8)),b=Math.sin(t_*9.2),r=pulse(t_,.2,.7,3.2,4);
   return child(d1.neck.clone().addScaledVector(y2,.155).addScaledVector(z2,-.19),x2,y2,z2,{ln:.10-.12*ex+dl.dot(z2)*2.2,lx:dl.dot(x2)*2.2+.04*Math.sin(t_*3.1),kn:[.27,-.05,.22],an:[.215,-.29,.27],wL:[mix(.20,.34+.05*b,Math.max(ex,r)),mix(.34,.80+.06*b,Math.max(ex,r)),mix(.20,.12,Math.max(ex,r))],wR:[mix(-.20,-.34+.05*b,Math.max(ex,r*.0)),mix(.34,.80-.06*b,Math.max(ex,r*0)),mix(.20,.12,ex)]})};
@@ -59,11 +60,11 @@ const hanaP=(t,d0)=>{const d=d0||dadP(t);
  if(t<34.3){ // he carries her round his left side; she turns to face him, as one rigid body
   const w=io(t,33.1,34.22),A=pig(Math.min(t,33.6)),B=held(t),c=d.mid,loc=(P,ry)=>{const o=P.pel.clone(),q={};for(const n of PT)q[n]=P[n].clone().sub(o).applyAxisAngle(V(0,1,0),-ry);return q},a=loc(A,0),b=loc(B,PI),ry=-PI*w;
   const ang=p=>Math.atan2(p.x-c.x,-(p.z-c.z)),rad=p=>Math.hypot(p.x-c.x,p.z-c.z),th=mix(ang(A.pel),PI,w),r=mix(rad(A.pel),rad(B.pel),w)+.46*Math.sin(PI*w)**.8,o=V(c.x+Math.sin(th)*r,mix(A.pel.y,B.pel.y,w*w)+.03*Math.sin(PI*w),c.z-Math.cos(th)*r),P={};
-  for(const n of PT)P[n]=a[n].lerp(b[n],w).applyAxisAngle(V(0,1,0),ry).add(o);return fix(P,HK)}
+  for(const n of PT)P[n]=a[n].lerp(b[n],w).applyAxisAngle(V(0,1,0),ry).add(o);return fix(P,HK,V(0,0,.8*w*(1-w)).applyAxisAngle(V(0,1,0),ry))}
  if(t<43.0)return held(t);
  const w=io(t,43.0,44.9),P=lp(held(t),gr(t),w,HK);const r=pulse(t,43.0,43.6,44.35,44.75);if(r>0){const h=d.wL.clone().add(V(.0,.10,.04));P.wR.lerp(h,r);P.eR=ik(P.sR,P.wR,D.ua*HK,D.fa*HK,P.eR)}return P};
 // carrier's hands follow the child
-const arms=(t,d,h)=>{const S=(q,g,w)=>{d['w'+q].lerp(g,w);d['e'+q]=ik(d['s'+q],d['w'+q],D.ua,D.fa,d['s'+q].clone().add(V(0,-.35,0)).addScaledVector(basis(d)[0],q=='L'?.55:-.55))};
+const arms=(t,d,h)=>{const S=(q,g,w)=>{d['w'+q].lerp(g,w);d['e'+q]=ik(d['s'+q],d['w'+q],D.ua,D.fa,d['e'+q].clone().lerp(d['s'+q].clone().add(V(0,-.35,0)).addScaledVector(basis(d)[0],q=='L'?.55:-.55),w))};
  if(t<14.6){const b=basis(d);for(const q of['L','R'])S(q,h['a'+q].clone().addScaledVector(b[2],.06).add(V(0,.0,0)),1)}
  else if(t>24.5&&t<33.75){const w=io(t,24.55,24.95)*(1-io(t,33.15,33.7)),b=basis(d);for(const q of['L','R'])S(q,h['k'+q].clone().lerp(h['h'+q],.45).addScaledVector(b[1],-.085).addScaledVector(b[2],.02).addScaledVector(b[0],q=='L'?.02:-.02),w)}
  if(t>33.15&&t<34.3){const b=basis(h),R_=(D.ua+D.fa)*.97,go=(q,g,w)=>{if(w<=0)return;const v=g.sub(d['s'+q]);if(v.length()>R_)v.setLength(R_);S(q,v.add(d['s'+q]),w)};const e=1-io(t,34.0,34.28);go('L',h.mid.clone().addScaledVector(b[0],-.17).addScaledVector(b[1],-.02),io(t,33.2,33.5)*e);go('R',h.mid.clone().addScaledVector(b[0],.17).addScaledVector(b[2],.10),io(t,33.45,33.8)*e)}
